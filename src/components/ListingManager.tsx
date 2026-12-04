@@ -1,0 +1,1441 @@
+
+  "use client";
+
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
+
+import { Modal } from "@/components/Modal";
+import {
+  Alert,
+  Button,
+  CallButton,
+  EmptyState,
+  Field,
+  Input,
+  Select,
+  Spinner,
+  Textarea,
+} from "@/components/ui";
+import type { DirectoryCategory } from "@/db/schema";
+import { ClientApiError, apiFetch, clearAdminToken } from "@/lib/client";
+import {
+  DIRECTORY_CATEGORIES,
+  SERVICE_TYPES,
+  getDirectoryCategory,
+  getServiceType,
+  isGlobalDirectoryCategory,
+} from "@/lib/directory";
+import type { DirectoryListingDTO, TownDTO } from "@/lib/types";
+import { displayPhone } from "@/lib/utils";
+
+type ListingWithOrder = DirectoryListingDTO & {
+  sortOrder?: number | null;
+  displayOrder?: number | null;
+  position?: number | null;
+  photoUrl?: string | null;
+  mapUrl?: string | null;
+};
+
+export type ScheduledPopupConfig = {
+  enabled: boolean;
+  title: string;
+  message: string;
+  photoUrl: string;
+  seconds: number;
+  startAt: string;
+  endAt: string;
+  updatedAt: string;
+};
+
+type FormState = {
+  townId: string;
+  category: DirectoryCategory;
+  serviceType: string;
+  name: string;
+  address: string;
+  phone: string;
+  notes: string;
+  photoUrl: string;
+  mapUrl: string;
+  sortOrder: string;
+  isActive: boolean;
+};
+
+const POPUP_STORAGE_KEY = "nattuvandi_promo_popup_v2";
+
+const emptyForm = (defaultTownId: string, nextOrder = 1): FormState => ({
+  townId: defaultTownId,
+  category: "shop",
+  serviceType: "workshop",
+  name: "",
+  address: "",
+  phone: "",
+  notes: "",
+  photoUrl: "",
+  mapUrl: "",
+  sortOrder: String(nextOrder),
+  isActive: true,
+});
+
+function toDatetimeLocalValue(isoOrLocal?: string): string {
+  if (!isoOrLocal) return "";
+  const d = new Date(isoOrLocal);
+  if (Number.isNaN(d.getTime())) return isoOrLocal.slice(0, 16);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function parsePopupFromNotes(notes?: string | null): ScheduledPopupConfig | null {
+  if (!notes) return null;
+  const match = notes.match(/\[POPUP:([\s\S]*?)\]/i);
+  if (!match?.[1]) return null;
+  try {
+    const parsed = JSON.parse(match[1]) as Partial<ScheduledPopupConfig>;
+    const secs =
+      typeof parsed.seconds === "number" && Number.isFinite(parsed.seconds)
+        ? Math.min(Math.max(Math.round(parsed.seconds), 1), 60)
+        : 5;
+    return {
+      enabled: Boolean(parsed.enabled),
+      title: String(parsed.title ?? ""),
+      message: String(parsed.message ?? ""),
+      photoUrl: String(parsed.photoUrl ?? ""),
+      seconds: secs,
+      startAt: String(parsed.startAt ?? ""),
+      endAt: String(parsed.endAt ?? ""),
+      updatedAt: String(parsed.updatedAt ?? ""),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function buildPopupNotesPayload(cfg: ScheduledPopupConfig): string {
+  return `[POPUP:${JSON.stringify(cfg)}]`;
+}
+
+function getItemOrder(item: ListingWithOrder, fallbackIndex: number): number {
+  const raw = item.sortOrder ?? item.displayOrder ?? item.position;
+  if (typeof raw === "number" && Number.isFinite(raw)) return raw;
+  return fallbackIndex + 1;
+}
+
+function parseMediaFromListing(item: ListingWithOrder): {
+  photoUrl: string;
+  mapUrl: string;
+  cleanNotes: string;
+} {
+  const rawNotes = item.notes ?? "";
+  let extractedPhoto = item.photoUrl ?? "";
+  let extractedMap = item.mapUrl ?? "";
+
+  const photoMatch = rawNotes.match(/\[PHOTO:([^\]]+)\]/i);
+  if (!extractedPhoto && photoMatch?.[1]) {
+    extractedPhoto = photoMatch[1].trim();
+  }
+
+  const mapMatch = rawNotes.match(/\[MAP:([^\]]+)\]/i);
+  if (!extractedMap && mapMatch?.[1]) {
+    extractedMap = mapMatch[1].trim();
+  }
+
+  const cleanNotes = rawNotes
+    .replace(/\[PHOTO:[^\]]+\]/gi, "")
+    .replace(/\[MAP:[^\]]+\]/gi, "")
+    .replace(/\[POPUP:[\s\S]*?\]/gi, "")
+    .trim();
+
+  return {
+    photoUrl: extractedPhoto,
+    mapUrl: extractedMap,
+    cleanNotes,
+  };
+}
+
+function buildNotesWithMedia(cleanNotes: string, photoUrl: string, mapUrl: string): string {
+  const parts: string[] = [];
+  if (cleanNotes.trim()) parts.push(cleanNotes.trim());
+  if (photoUrl.trim()) parts.push(`[PHOTO:${photoUrl.trim()}]`);
+  if (mapUrl.trim()) parts.push(`[MAP:${mapUrl.trim()}]`);
+  return parts.join(" ");
+}
+
+function getGoogleMapsHref(item: ListingWithOrder, explicitMapUrl: string): string {
+  const trimmed = explicitMapUrl.trim();
+  if (trimmed) {
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    return `https://${trimmed}`;
+  }
+  const query = [item.name, item.address, item.townName, "Kerala"]
+    .filter(Boolean)
+    .join(", ");
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}`;
+}
+
+function getAdminMatchScore(item: ListingWithOrder, q: string): number {
+  const name = item.name.toLowerCase();
+  const address = item.address.toLowerCase();
+  const town = item.townName.toLowerCase();
+  const phone = item.phone.toLowerCase();
+  const st = getServiceType(item.serviceType);
+  const stName = st?.name.toLowerCase() ?? "";
+  const stMl = st?.malayalam.toLowerCase() ?? "";
+
+  if (name.startsWith(q)) return 0;
+
+  const nameWords = name.split(/[\s,.-]+/);
+  if (nameWords.some((w) => w.startsWith(q))) return 1;
+
+  if (name.includes(q)) return 2;
+
+  if (
+    town.startsWith(q) ||
+    address.startsWith(q) ||
+    stName.startsWith(q) ||
+    stMl.startsWith(q)
+  ) {
+    return 3;
+  }
+
+  if (
+    address.includes(q) ||
+    phone.includes(q) ||
+    town.includes(q) ||
+    stName.includes(q) ||
+    stMl.includes(q)
+  ) {
+    return 4;
+  }
+
+  return -1;
+}
+
+export function ListingManager({
+  onSessionExpired,
+  subAdminOnly = false,
+}: {
+  onSessionExpired?: (err?: ClientApiError) => void;
+  subAdminOnly?: boolean;
+}) {
+  const [listings, setListings] = useState<ListingWithOrder[] | null>(null);
+  const [towns, setTowns] = useState<TownDTO[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [scopeFilter, setScopeFilter] = useState<string>("all");
+  const [catFilter, setCatFilter] = useState<DirectoryCategory | "all">("all");
+  const [serviceFilter, setServiceFilter] = useState<string>("all");
+  const [search, setSearch] = useState("");
+
+  const [editing, setEditing] = useState<ListingWithOrder | "new" | null>(null);
+  const [form, setForm] = useState<FormState>(emptyForm(""));
+  const [formError, setFormError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [orderDrafts, setOrderDrafts] = useState<Record<number, string>>({});
+
+  // Scheduled Popup Modal State
+  const [popupModalOpen, setPopupModalOpen] = useState(false);
+  const [popupListingId, setPopupListingId] = useState<number | null>(null);
+  const [popupSaving, setPopupSaving] = useState(false);
+  const [popupError, setPopupError] = useState<string | null>(null);
+  const [popupForm, setPopupForm] = useState<{
+    enabled: boolean;
+    title: string;
+    message: string;
+    photoUrl: string;
+    seconds: string;
+    startAt: string;
+    endAt: string;
+  }>({
+    enabled: false,
+    title: "",
+    message: "",
+    photoUrl: "",
+    seconds: "5",
+    startAt: "",
+    endAt: "",
+  });
+
+  // Photo preview modal state
+  const [viewingPhoto, setViewingPhoto] = useState<{
+    title: string;
+    subtitle: string;
+    photoUrl: string;
+    mapHref: string;
+  } | null>(null);
+
+  const syncOrders = useCallback((items: ListingWithOrder[]) => {
+    const drafts: Record<number, string> = {};
+    items.forEach((item, index) => {
+      drafts[item.id] = String(getItemOrder(item, index));
+    });
+    setOrderDrafts(drafts);
+  }, []);
+
+  const hydratePopupState = useCallback((items: ListingWithOrder[]) => {
+    const holder = items.find((item) => Boolean(parsePopupFromNotes(item.notes)));
+    if (holder) {
+      const parsed = parsePopupFromNotes(holder.notes);
+      if (parsed) {
+        setPopupListingId(holder.id);
+        setPopupForm({
+          enabled: parsed.enabled,
+          title: parsed.title,
+          message: parsed.message,
+          photoUrl: parsed.photoUrl,
+          seconds: String(parsed.seconds || 5),
+          startAt: toDatetimeLocalValue(parsed.startAt),
+          endAt: toDatetimeLocalValue(parsed.endAt),
+        });
+        return;
+      }
+    }
+    setPopupListingId(null);
+  }, []);
+
+  const load = useCallback(async () => {
+    try {
+      const [listingRes, townRes] = await Promise.all([
+        apiFetch<{ listings: ListingWithOrder[] }>("/api/admin/listings"),
+        apiFetch<{ towns: TownDTO[] }>("/api/admin/towns"),
+      ]);
+      const sorted = [...listingRes.listings].sort((a, b) => {
+        const ao = a.sortOrder ?? a.displayOrder ?? a.position ?? Number.MAX_SAFE_INTEGER;
+        const bo = b.sortOrder ?? b.displayOrder ?? b.position ?? Number.MAX_SAFE_INTEGER;
+        if (ao !== bo) return ao - bo;
+        return a.id - b.id;
+      });
+      setListings(sorted);
+      syncOrders(sorted);
+      hydratePopupState(sorted);
+      setTowns(townRes.towns);
+      setError(null);
+    } catch (err) {
+      if (err instanceof ClientApiError && err.status === 401) {
+        if (onSessionExpired) onSessionExpired(err);
+        else clearAdminToken();
+        return;
+      }
+      setError(err instanceof Error ? err.message : "Could not load directory listings");
+    }
+  }, [onSessionExpired, syncOrders, hydratePopupState]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const t = window.setTimeout(() => setNotice(null), 4500);
+    return () => window.clearTimeout(t);
+  }, [notice]);
+
+  const regularListings = useMemo(
+    () => (listings ?? []).filter((item) => !parsePopupFromNotes(item.notes)),
+    [listings],
+  );
+
+  const visible = useMemo(() => {
+    const q = search.trim().toLowerCase();
+
+    const filtered = regularListings.filter((item) => {
+      if (scopeFilter === "global" && !item.isGlobal) return false;
+      if (
+        scopeFilter !== "all" &&
+        scopeFilter !== "global" &&
+        String(item.townId) !== scopeFilter
+      ) {
+        return false;
+      }
+      if (catFilter !== "all" && item.category !== catFilter) return false;
+      if (
+        catFilter === "service" &&
+        serviceFilter !== "all" &&
+        (item.serviceType || "other") !== serviceFilter
+      ) {
+        return false;
+      }
+      return true;
+    });
+
+    if (!q) return filtered;
+
+    const scored = filtered
+      .map((item, originalIndex) => ({
+        item,
+        originalIndex,
+        score: getAdminMatchScore(item, q),
+      }))
+      .filter((entry) => entry.score !== -1);
+
+    scored.sort((a, b) => {
+      if (a.score !== b.score) return a.score - b.score;
+      return a.originalIndex - b.originalIndex;
+    });
+
+    return scored.map((entry) => entry.item);
+  }, [regularListings, scopeFilter, catFilter, serviceFilter, search]);
+
+  function openNew(presetCategory?: DirectoryCategory) {
+    const defaultTown =
+      scopeFilter !== "all" && scopeFilter !== "global"
+        ? scopeFilter
+        : towns[0]
+          ? String(towns[0].id)
+          : "";
+    const nextOrder = regularListings.length + 1;
+    setForm({
+      ...emptyForm(defaultTown, nextOrder),
+      category: presetCategory ?? (catFilter === "all" ? "shop" : catFilter),
+      serviceType: serviceFilter !== "all" ? serviceFilter : "workshop",
+    });
+    setFormError(null);
+    setEditing("new");
+  }
+
+  function openEdit(item: ListingWithOrder, index?: number) {
+    if (subAdminOnly) return;
+    const media = parseMediaFromListing(item);
+    setForm({
+      townId: item.townId ? String(item.townId) : towns[0] ? String(towns[0].id) : "",
+      category: item.category,
+      serviceType: item.serviceType ?? "workshop",
+      name: item.name,
+      address: item.address,
+      phone: item.phone,
+      notes: media.cleanNotes,
+      photoUrl: media.photoUrl,
+      mapUrl: media.mapUrl,
+      sortOrder: String(getItemOrder(item, index ?? 0)),
+      isActive: item.isActive,
+    });
+    setFormError(null);
+    setEditing(item);
+  }
+
+  function readImageFile(
+    e: ChangeEvent<HTMLInputElement>,
+    onLoaded: (dataUrl: string) => void,
+    setErr: (msg: string | null) => void,
+  ) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setErr("Please select a valid image file (JPG, PNG, WebP).");
+      return;
+    }
+    if (file.size > 1_500_000) {
+      setErr("Image is too large (max ~1.5 MB). Please choose a smaller file or paste a link.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        onLoaded(reader.result);
+        setErr(null);
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handlePhotoFileChange(e: ChangeEvent<HTMLInputElement>) {
+    readImageFile(
+      e,
+      (dataUrl) => setForm((prev) => ({ ...prev, photoUrl: dataUrl })),
+      setFormError,
+    );
+  }
+
+  function handlePopupPhotoFileChange(e: ChangeEvent<HTMLInputElement>) {
+    readImageFile(
+      e,
+      (dataUrl) => setPopupForm((prev) => ({ ...prev, photoUrl: dataUrl })),
+      setPopupError,
+    );
+  }
+
+  async function saveScheduledPopup(e: FormEvent) {
+    e.preventDefault();
+    if (subAdminOnly) return;
+    setPopupError(null);
+
+    const secs = Number(popupForm.seconds);
+    if (!Number.isFinite(secs) || secs < 1 || secs > 60) {
+      setPopupError("Please enter display duration between 1 and 60 seconds.");
+      return;
+    }
+
+    if (popupForm.startAt && popupForm.endAt) {
+      const sTime = new Date(popupForm.startAt).getTime();
+      const eTime = new Date(popupForm.endAt).getTime();
+      if (!Number.isNaN(sTime) && !Number.isNaN(eTime) && eTime <= sTime) {
+        setPopupError("End Date & Time must be after Start Date & Time.");
+        return;
+      }
+    }
+
+    const config: ScheduledPopupConfig = {
+      enabled: popupForm.enabled,
+      title: popupForm.title.trim(),
+      message: popupForm.message.trim(),
+      photoUrl: popupForm.photoUrl.trim(),
+      seconds: Math.round(secs),
+      startAt: popupForm.startAt ? new Date(popupForm.startAt).toISOString() : "",
+      endAt: popupForm.endAt ? new Date(popupForm.endAt).toISOString() : "",
+      updatedAt: new Date().toISOString(),
+    };
+
+    setPopupSaving(true);
+    try {
+      try {
+        window.localStorage.setItem(POPUP_STORAGE_KEY, JSON.stringify(config));
+      } catch {
+        // Ignore localStorage restrictions
+      }
+
+      const defaultTownId = towns[0]?.id ?? null;
+      const payload = {
+        townId: defaultTownId,
+        category: "emergency" as DirectoryCategory,
+        serviceType: null,
+        name: "System Promo Popup Config",
+        address: "Auto-managed announcement configuration",
+        phone: "0000000000",
+        notes: buildPopupNotesPayload(config),
+        isActive: false,
+      };
+
+      if (popupListingId !== null) {
+        await apiFetch(`/api/admin/listings/${popupListingId}`, {
+          method: "PATCH",
+          json: payload,
+        });
+      } else {
+        await apiFetch("/api/admin/listings", {
+          method: "POST",
+          json: payload,
+        });
+      }
+
+      setNotice(
+        config.enabled
+          ? `Saved scheduled popup (${config.seconds}s). Online customers will see it within the scheduled date & time.`
+          : "Saved popup settings (currently turned OFF).",
+      );
+      setPopupModalOpen(false);
+      await load();
+    } catch (err) {
+      if (err instanceof ClientApiError && err.status === 401 && onSessionExpired) {
+        onSessionExpired(err);
+        return;
+      }
+      setPopupError(err instanceof Error ? err.message : "Could not save popup settings");
+    } finally {
+      setPopupSaving(false);
+    }
+  }
+
+  const formIsGlobal = isGlobalDirectoryCategory(form.category);
+
+  async function persistOrder(updatedList: ListingWithOrder[], targetId: number, message: string) {
+    if (subAdminOnly) return;
+    const normalized = updatedList.map((item, idx) => ({
+      ...item,
+      sortOrder: idx + 1,
+      displayOrder: idx + 1,
+    }));
+    setListings(normalized);
+    syncOrders(normalized);
+    setBusyId(targetId);
+    setError(null);
+
+    try {
+      await Promise.all(
+        normalized.map((item, idx) =>
+          apiFetch(`/api/admin/listings/${item.id}`, {
+            method: "PATCH",
+            json: {
+              sortOrder: idx + 1,
+              displayOrder: idx + 1,
+            },
+          }).catch(() => null),
+        ),
+      );
+      setNotice(message);
+    } catch (err) {
+      if (err instanceof ClientApiError && err.status === 401 && onSessionExpired) {
+        onSessionExpired(err);
+        return;
+      }
+      setError(err instanceof Error ? err.message : "Could not save new order");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function moveRow(indexInVisible: number, direction: "up" | "down") {
+    if (subAdminOnly) return;
+    const currentItem = visible[indexInVisible];
+    const swapItem = visible[direction === "up" ? indexInVisible - 1 : indexInVisible + 1];
+    if (!currentItem || !swapItem) return;
+
+    const next = [...regularListings];
+    const fromIdx = next.findIndex((x) => x.id === currentItem.id);
+    const toIdx = next.findIndex((x) => x.id === swapItem.id);
+    if (fromIdx === -1 || toIdx === -1) return;
+
+    const [moved] = next.splice(fromIdx, 1);
+    next.splice(toIdx, 0, moved);
+    await persistOrder(
+      next,
+      currentItem.id,
+      `Moved "${currentItem.name}" ${direction === "up" ? "up" : "down"}.`,
+    );
+  }
+
+  async function applyCustomOrder(item: ListingWithOrder) {
+    if (subAdminOnly) return;
+    const rawVal = Number(orderDrafts[item.id]);
+    if (!Number.isFinite(rawVal) || rawVal < 1) {
+      setError("Please enter a valid order number (1 or higher).");
+      return;
+    }
+
+    const next = [...regularListings];
+    const currentIndex = next.findIndex((x) => x.id === item.id);
+    if (currentIndex === -1) return;
+
+    const [moved] = next.splice(currentIndex, 1);
+    const targetIndex = Math.min(Math.max(Math.round(rawVal) - 1, 0), next.length);
+    next.splice(targetIndex, 0, moved);
+
+    await persistOrder(
+      next,
+      item.id,
+      `Set "${item.name}" to position #${targetIndex + 1}.`,
+    );
+  }
+
+  async function submitForm(e: FormEvent) {
+    e.preventDefault();
+    if (!formIsGlobal && !form.townId) {
+      setFormError("Shops must be assigned to a specific town / village.");
+      return;
+    }
+    if (!form.name.trim() || !form.phone.trim() || !form.address.trim()) {
+      setFormError("Name, phone number, and address are required.");
+      return;
+    }
+
+    setSaving(true);
+    setFormError(null);
+    const parsedOrder = Number(form.sortOrder);
+    const mergedNotes = buildNotesWithMedia(form.notes, form.photoUrl, form.mapUrl);
+
+    try {
+      const payload = {
+        townId: formIsGlobal ? null : Number(form.townId),
+        category: form.category,
+        serviceType: form.category === "service" ? form.serviceType : null,
+        name: form.name.trim(),
+        address: form.address.trim(),
+        phone: form.phone.trim(),
+        notes: mergedNotes,
+        photoUrl: form.photoUrl.trim() || null,
+        mapUrl: form.mapUrl.trim() || null,
+        isActive: subAdminOnly ? true : form.isActive,
+        ...(Number.isFinite(parsedOrder) && parsedOrder >= 1
+          ? { sortOrder: Math.round(parsedOrder), displayOrder: Math.round(parsedOrder) }
+          : {}),
+      };
+
+      if (editing === "new") {
+        await apiFetch("/api/admin/listings", { method: "POST", json: payload });
+        setNotice(
+          formIsGlobal
+            ? `Added "${form.name.trim()}" globally across ALL towns & villages.`
+            : `Added "${form.name.trim()}" under that town.`,
+        );
+      } else if (editing && !subAdminOnly) {
+        await apiFetch(`/api/admin/listings/${editing.id}`, {
+          method: "PATCH",
+          json: payload,
+        });
+        setNotice(`Saved changes for "${form.name.trim()}".`);
+      }
+      setEditing(null);
+      await load();
+    } catch (err) {
+      if (err instanceof ClientApiError && err.status === 401 && onSessionExpired) {
+        onSessionExpired(err);
+        return;
+      }
+      setFormError(err instanceof Error ? err.message : "Could not save listing");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function toggleActive(item: ListingWithOrder) {
+    if (subAdminOnly) return;
+    setBusyId(item.id);
+    try {
+      await apiFetch(`/api/admin/listings/${item.id}`, {
+        method: "PATCH",
+        json: { isActive: !item.isActive },
+      });
+      setNotice(`${item.name} is now ${item.isActive ? "hidden" : "active"}.`);
+      await load();
+    } catch (err) {
+      if (err instanceof ClientApiError && err.status === 401) {
+        if (onSessionExpired) onSessionExpired(err);
+        else clearAdminToken();
+        return;
+      }
+      setError(err instanceof Error ? err.message : "Could not update listing");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function remove(item: ListingWithOrder) {
+    if (subAdminOnly) return;
+    if (!window.confirm(`Delete "${item.name}"? This cannot be undone.`)) return;
+    setBusyId(item.id);
+    setError(null);
+    try {
+      await apiFetch(`/api/admin/listings/${item.id}`, { method: "DELETE" });
+      setNotice(`Deleted "${item.name}".`);
+      await load();
+    } catch (err) {
+      if (err instanceof ClientApiError && err.status === 401) {
+        if (onSessionExpired) onSessionExpired(err);
+        else clearAdminToken();
+        return;
+      }
+      setError(err instanceof Error ? err.message : "Could not delete listing");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-lg font-extrabold text-slate-900">
+            Directory &amp; Services
+          </h2>
+          <p className="text-xs text-slate-500">
+            {listings
+              ? `${regularListings.length} total · 🌐 ${regularListings.filter((l) => l.isGlobal).length} common · 📍 ${regularListings.filter((l) => !l.isGlobal).length} town-specific`
+              : "Loading…"}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {!subAdminOnly ? (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setPopupError(null);
+                setPopupModalOpen(true);
+              }}
+            >
+              📢 Promo / Ad Popup
+            </Button>
+          ) : null}
+          <Button variant="outline" onClick={() => openNew("service")}>
+            🛠️ Add Service
+          </Button>
+          <Button onClick={() => openNew()}>＋ Add Listing</Button>
+        </div>
+      </div>
+
+      <div className="mt-3 rounded-xl bg-sky-50 px-3 py-2 text-xs text-sky-900 ring-1 ring-sky-200">
+        <strong>🌐 Global (Common to ALL towns):</strong> Govt Offices, Schools, Emergency Numbers, Hospitals, Hotels &amp; Services.{" "}
+        <strong>📍 Town-Specific:</strong> Shops &amp; Vehicles (നാട്ടുവണ്ടി).
+      </div>
+
+      {notice ? (
+        <div className="mt-3">
+          <Alert kind="success">{notice}</Alert>
+        </div>
+      ) : null}
+      {error ? (
+        <div className="mt-3">
+          <Alert kind="error">{error}</Alert>
+        </div>
+      ) : null}
+
+      {/* Filters */}
+      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        <Select
+          value={scopeFilter}
+          onChange={(e) => setScopeFilter(e.target.value)}
+          aria-label="Filter by scope or town"
+        >
+          <option value="all">All Locations (Global + Towns)</option>
+          <option value="global">🌐 Global / Common Across All Towns</option>
+          {towns.map((t) => (
+            <option key={t.id} value={String(t.id)}>
+              📍 {t.name} ({t.nameMl})
+            </option>
+          ))}
+        </Select>
+
+        <Select
+          value={catFilter}
+          onChange={(e) => {
+            setCatFilter(e.target.value as DirectoryCategory | "all");
+            setServiceFilter("all");
+          }}
+          aria-label="Filter by category"
+        >
+          <option value="all">All Categories</option>
+          {DIRECTORY_CATEGORIES.map((c) => (
+            <option key={c.slug} value={c.slug}>
+              {c.emoji} {c.name} ({c.scope === "global" ? "Global" : "Town"})
+            </option>
+          ))}
+        </Select>
+      </div>
+
+      {catFilter === "service" ? (
+        <div className="mt-2">
+          <Select
+            value={serviceFilter}
+            onChange={(e) => setServiceFilter(e.target.value)}
+            aria-label="Filter by service type"
+          >
+            <option value="all">All Service Types</option>
+            {SERVICE_TYPES.map((st) => (
+              <option key={st.slug} value={st.slug}>
+                {st.emoji} {st.name} ({st.malayalam})
+              </option>
+            ))}
+          </Select>
+        </div>
+      ) : null}
+
+      <div className="mt-2 flex items-center gap-2">
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Type 2–3 letters to find establishments fast…"
+        />
+        {search ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setSearch("")}
+          >
+            Clear
+          </Button>
+        ) : null}
+      </div>
+
+      <div className="mt-4 space-y-3">
+        {listings === null ? (
+          <div className="flex justify-center py-10 text-slate-400">
+            <Spinner />
+          </div>
+        ) : visible.length === 0 ? (
+          <EmptyState
+            emoji="📒"
+            title="No directory or service listings found"
+            text="Add a Global entry (Services, Govt, School, Emergency, Hospital, Hotel) or a Town-specific Shop."
+            action={<Button onClick={() => openNew()}>Add Listing</Button>}
+          />
+        ) : (
+          visible.map((item, idx) => {
+            const cat = getDirectoryCategory(item.category);
+            const st =
+              item.category === "service"
+                ? getServiceType(item.serviceType)
+                : undefined;
+            const media = parseMediaFromListing(item);
+            const mapsHref = getGoogleMapsHref(item, media.mapUrl);
+
+            const alternatingRowClass =
+              idx % 2 === 0
+                ? "bg-white border-slate-200"
+                : "bg-sky-100 border-sky-200";
+
+            return (
+              <div
+                key={item.id}
+                className={`rounded-2xl border p-4 shadow-sm transition ${alternatingRowClass}`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-slate-900 px-2 text-xs font-extrabold text-white">
+                      #{idx + 1}
+                    </span>
+
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ${
+                        cat?.badgeClass ??
+                        "bg-slate-100 text-slate-700 ring-slate-200"
+                      }`}
+                    >
+                      {cat?.emoji} {cat?.name}
+                    </span>
+
+                    {st ? (
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ${st.badgeClass}`}
+                      >
+                        {st.emoji} {st.name}
+                      </span>
+                    ) : null}
+
+                    {item.isGlobal ? (
+                      <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-800 ring-1 ring-sky-200">
+                        🌐 Global (All Towns)
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 ring-1 ring-emerald-200">
+                        📍 {item.townName}
+                      </span>
+                    )}
+
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                        item.isActive
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-rose-100 text-rose-800"
+                      }`}
+                    >
+                      {item.isActive ? "Active" : "Hidden"}
+                    </span>
+                  </div>
+
+                  {!subAdminOnly ? (
+                    <div className="flex items-center gap-1">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={idx === 0 || busyId === item.id}
+                        onClick={() => void moveRow(idx, "up")}
+                        aria-label={`Move ${item.name} up`}
+                      >
+                        ▲
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={idx === visible.length - 1 || busyId === item.id}
+                        onClick={() => void moveRow(idx, "down")}
+                        aria-label={`Move ${item.name} down`}
+                      >
+                        ▼
+                      </Button>
+                      <input
+                        type="number"
+                        min={1}
+                        value={orderDrafts[item.id] ?? String(idx + 1)}
+                        onChange={(e) =>
+                          setOrderDrafts((prev) => ({
+                            ...prev,
+                            [item.id]: e.target.value,
+                          }))
+                        }
+                        aria-label={`Order number for ${item.name}`}
+                        className="h-8 w-14 rounded-lg border border-slate-300 bg-white px-2 text-center text-xs font-bold text-slate-900"
+                      />
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        loading={busyId === item.id}
+                        onClick={() => void applyCustomOrder(item)}
+                      >
+                        Order
+                      </Button>
+                    </div>
+                  ) : null}
+                </div>
+
+                <h3 className="mt-2 font-bold text-slate-900">{item.name}</h3>
+                <p className="mt-0.5 text-sm text-slate-700">{item.address}</p>
+                {media.cleanNotes ? (
+                  <p className="mt-0.5 text-xs text-slate-600">{media.cleanNotes}</p>
+                ) : null}
+                <p className="mt-1 font-mono text-sm font-bold text-slate-900">
+                  📞 {displayPhone(item.phone)}
+                </p>
+
+                {/* Photo & Google Maps Action Links */}
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  {media.photoUrl ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setViewingPhoto({
+                          title: item.name,
+                          subtitle: item.address,
+                          photoUrl: media.photoUrl,
+                          mapHref: mapsHref,
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100"
+                    >
+                      <span>🖼️</span>
+                      <span>ഫോട്ടോ കാണുക (Photo)</span>
+                    </button>
+                  ) : null}
+
+                  <a
+                    href={mapsHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
+                  >
+                    <span>🗺️</span>
+                    <span>Google Map Route</span>
+                  </a>
+                </div>
+
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {!subAdminOnly ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => openEdit(item, idx)}
+                    >
+                      ✏️ Edit
+                    </Button>
+                  ) : null}
+                  {!subAdminOnly ? (
+                    <Button
+                      size="sm"
+                      variant={item.isActive ? "ghost" : "success"}
+                      loading={busyId === item.id}
+                      onClick={() => void toggleActive(item)}
+                    >
+                      {item.isActive ? "⏸ Hide" : "▶ Activate"}
+                    </Button>
+                  ) : null}
+                  <CallButton
+                    mobile={item.phone}
+                    size="sm"
+                    variant="ghost"
+                    label="Call"
+                  />
+                  {!subAdminOnly ? (
+                    <Button
+                      size="sm"
+                      variant="danger"
+                      className="ml-auto"
+                      disabled={busyId === item.id}
+                      onClick={() => void remove(item)}
+                    >
+                      Delete
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Scheduled Promo / New Service Popup Modal */}
+      {!subAdminOnly ? (
+        <Modal
+          open={popupModalOpen}
+          title="📢 Online Promo / New Service Popup"
+          onClose={() => setPopupModalOpen(false)}
+        >
+          <form onSubmit={saveScheduledPopup} className="space-y-4">
+            <div className="rounded-xl bg-sky-50 px-3 py-2 text-xs text-sky-900 ring-1 ring-sky-200">
+              <strong>Online Customers Only:</strong> Shows when customers open the page online within your Start &amp; End Date/Time, then auto-closes after your chosen seconds. Offline customers will not see popups.
+            </div>
+
+            <label className="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2.5 ring-1 ring-slate-200">
+              <input
+                type="checkbox"
+                checked={popupForm.enabled}
+                onChange={(e) =>
+                  setPopupForm((prev) => ({ ...prev, enabled: e.target.checked }))
+                }
+                className="h-5 w-5 accent-emerald-700"
+              />
+              <span className="text-sm font-semibold text-slate-800">
+                Enable Popup for Online Customers
+              </span>
+            </label>
+
+            <Field label="Heading / Title (ശീർഷകം)">
+              <Input
+                value={popupForm.title}
+                onChange={(e) =>
+                  setPopupForm((prev) => ({ ...prev, title: e.target.value }))
+                }
+                placeholder="e.g. പുതിയ സർവീസ് ആരംഭിച്ചു / Special Offer"
+              />
+            </Field>
+
+            <Field label="Notice / Letter / Details (അറിയിപ്പ് / വിവരങ്ങൾ)">
+              <Textarea
+                rows={3}
+                value={popupForm.message}
+                onChange={(e) =>
+                  setPopupForm((prev) => ({ ...prev, message: e.target.value }))
+                }
+                placeholder="Type your announcement, new service details, or letter text…"
+              />
+            </Field>
+
+            <Field
+              label="Photo / Poster / Screenshot (ഫോട്ടോ ലിങ്ക് അല്ലെങ്കിൽ ഫയൽ ബ്രൗസ്)"
+              hint="Paste an image/file URL or browse & select a small image file."
+            >
+              <div className="space-y-2">
+                <Input
+                  value={popupForm.photoUrl}
+                  onChange={(e) =>
+                    setPopupForm((prev) => ({ ...prev, photoUrl: e.target.value }))
+                  }
+                  placeholder="https://... or browse file below"
+                />
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePopupPhotoFileChange}
+                  className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-900 file:px-3 py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-slate-800"
+                />
+              </div>
+            </Field>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field
+                label="Start Date & Time (തുടങ്ങുന്ന തീയതി & സമയം)"
+                hint="Leave empty for immediate start"
+              >
+                <Input
+                  type="datetime-local"
+                  value={popupForm.startAt}
+                  onChange={(e) =>
+                    setPopupForm((prev) => ({ ...prev, startAt: e.target.value }))
+                  }
+                />
+              </Field>
+
+              <Field
+                label="End Date & Time (അവസാനിക്കുന്ന തീയതി & സമയം)"
+                hint="Leave empty for no end time"
+              >
+                <Input
+                  type="datetime-local"
+                  value={popupForm.endAt}
+                  onChange={(e) =>
+                    setPopupForm((prev) => ({ ...prev, endAt: e.target.value }))
+                  }
+                />
+              </Field>
+            </div>
+
+            <Field
+              label="Auto-Close Duration in Seconds (എത്ര സെക്കൻഡ് നിൽക്കണം)"
+              hint="Example: 2, 3, or 5 seconds"
+              required
+            >
+              <Input
+                type="number"
+                min={1}
+                max={60}
+                value={popupForm.seconds}
+                onChange={(e) =>
+                  setPopupForm((prev) => ({ ...prev, seconds: e.target.value }))
+                }
+                required
+              />
+            </Field>
+
+            {popupError ? <Alert kind="error">{popupError}</Alert> : null}
+
+            <div className="flex gap-2 pt-1">
+              <Button
+                type="button"
+                variant="outline"
+                className="flex-1"
+                onClick={() => setPopupModalOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" className="flex-1" loading={popupSaving}>
+                Save Popup
+              </Button>
+            </div>
+          </form>
+        </Modal>
+      ) : null}
+
+      {/* Add / Edit Modal */}
+      <Modal
+        open={editing !== null}
+        title={
+          editing === "new"
+            ? form.category === "service"
+              ? "Add Service Provider"
+              : "Add Directory Listing / Phone"
+            : form.category === "service"
+              ? "Edit Service Provider"
+              : "Edit Directory Listing"
+        }
+        onClose={() => setEditing(null)}
+      >
+        <form onSubmit={submitForm} className="space-y-4" noValidate>
+          <Field label="Category" required>
+            <Select
+              value={form.category}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  category: e.target.value as DirectoryCategory,
+                })
+              }
+            >
+              <optgroup label="🌐 Common Across ALL Towns (Global)">
+                {DIRECTORY_CATEGORIES.filter((c) => c.scope === "global").map(
+                  (c) => (
+                    <option key={c.slug} value={c.slug}>
+                      {c.emoji} {c.name} ({c.malayalam})
+                    </option>
+                  ),
+                )}
+              </optgroup>
+              <optgroup label="📍 Town / Village Specific">
+                {DIRECTORY_CATEGORIES.filter((c) => c.scope === "town").map(
+                  (c) => (
+                    <option key={c.slug} value={c.slug}>
+                      {c.emoji} {c.name} ({c.malayalam})
+                    </option>
+                  ),
+                )}
+              </optgroup>
+            </Select>
+          </Field>
+
+          {form.category === "service" ? (
+            <Field label="Service Type · സേവന വിഭാഗം" required>
+              <Select
+                value={form.serviceType}
+                onChange={(e) =>
+                  setForm({ ...form, serviceType: e.target.value })
+                }
+                required
+              >
+                {SERVICE_TYPES.map((st) => (
+                  <option key={st.slug} value={st.slug}>
+                    {st.emoji} {st.name} ({st.malayalam})
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          ) : null}
+
+          {formIsGlobal ? (
+            <div className="rounded-xl bg-sky-50 px-3 py-2.5 text-xs text-sky-900 ring-1 ring-sky-200">
+              🌐 <strong>Common / Global Item:</strong> This entry will automatically appear across{" "}
+              <strong>all towns &amp; villages</strong> regardless of which town the user selects.
+            </div>
+          ) : (
+            <Field label="Town / Village (Required for Shops)" required>
+              <Select
+                value={form.townId}
+                onChange={(e) => setForm({ ...form, townId: e.target.value })}
+                required
+              >
+                <option value="">Select town / village</option>
+                {towns.map((t) => (
+                  <option key={t.id} value={String(t.id)}>
+                    📍 {t.name} ({t.nameMl})
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
+
+          <Field
+            label={
+              form.category === "service"
+                ? "Service Provider / Business Name"
+                : "Establishment / Office Name"
+            }
+            required
+          >
+            <Input
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              placeholder={
+                form.category === "service"
+                  ? "e.g. CoolTech AC Service / Nandi Auto Workshop"
+                  : formIsGlobal
+                    ? "e.g. Payyoli Taluk Hospital / Police Helpline"
+                    : "e.g. Malabar Super Store"
+              }
+              required
+            />
+          </Field>
+
+          <Field
+            label="Phone Number"
+            required
+            hint="Supports 10-digit mobile, landline (04962690220), or emergency helpline (108, 112)"
+          >
+            <Input
+              type="tel"
+              inputMode="tel"
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              placeholder="e.g. 9846000000 or 04962690220"
+              required
+            />
+          </Field>
+
+          <Field label="Address / Service Area" required>
+            <Textarea
+              rows={2}
+              value={form.address}
+              onChange={(e) => setForm({ ...form, address: e.target.value })}
+              placeholder="e.g. Main Road, Nandi Bazar / Covers all nearby towns"
+              required
+            />
+          </Field>
+
+          <Field
+            label="Front View Photo Link / Upload (ഫോട്ടോ ലിങ്ക്)"
+            hint="Paste an image URL (https://...) or choose a small photo file."
+          >
+            <div className="space-y-2">
+              <Input
+                type="url"
+                value={form.photoUrl}
+                onChange={(e) => setForm({ ...form, photoUrl: e.target.value })}
+                placeholder="https://example.com/shop-front.jpg"
+              />
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handlePhotoFileChange}
+                className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-900 file:px-3 py-1.5 file:text-xs file:font-semibold file:text-white hover:file:bg-slate-800"
+              />
+            </div>
+          </Field>
+
+          <Field
+            label="Google Maps / Direction Link (മാപ്പ് ലിങ്ക്)"
+            hint="Optional: Paste Google Maps share/route link. If left empty, it auto-builds a route from Name & Address."
+          >
+            <Input
+              type="url"
+              value={form.mapUrl}
+              onChange={(e) => setForm({ ...form, mapUrl: e.target.value })}
+              placeholder="https://maps.google.com/?q=..."
+            />
+          </Field>
+
+          <Field label="Notes / Timings">
+            <Input
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+              placeholder="e.g. Home visit available · 9:00 AM – 8:00 PM"
+            />
+          </Field>
+
+          {!subAdminOnly ? (
+            <Field label="Display Order (1, 2, 3...)">
+              <Input
+                type="number"
+                min={1}
+                value={form.sortOrder}
+                onChange={(e) => setForm({ ...form, sortOrder: e.target.value })}
+                placeholder="1"
+              />
+            </Field>
+          ) : null}
+
+          {!subAdminOnly ? (
+            <label className="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-3 ring-1 ring-slate-200">
+              <input
+                type="checkbox"
+                checked={form.isActive}
+                onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
+                className="h-5 w-5 accent-emerald-700"
+              />
+              <span className="text-sm">
+                <span className="font-semibold text-slate-800">Active</span>
+                <span className="block text-xs text-slate-500">
+                  Visible to all users in the app.
+                </span>
+              </span>
+            </label>
+          ) : null}
+
+          {formError ? <Alert kind="error">{formError}</Alert> : null}
+
+          <div className="flex gap-2 pt-1">
+            <Button
+              type="button"
+              variant="outline"
+              className="flex-1"
+              onClick={() => setEditing(null)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" className="flex-1" loading={saving}>
+              {editing === "new" ? "Add Listing" : "Save Changes"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Photo Viewer Modal */}
+      <Modal
+        open={viewingPhoto !== null}
+        title={viewingPhoto?.title ?? "Photo Preview"}
+        onClose={() => setViewingPhoto(null)}
+      >
+        {viewingPhoto ? (
+          <div className="space-y-3">
+            <p className="text-xs text-slate-600">{viewingPhoto.subtitle}</p>
+            <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={viewingPhoto.photoUrl}
+                alt={viewingPhoto.title}
+                className="max-h-96 w-full object-contain"
+              />
+            </div>
+            <div className="flex flex-wrap justify-end gap-2 pt-1">
+              <a
+                href={viewingPhoto.mapHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-800"
+              >
+                <span>🗺️</span>
+                <span>Google Map Route തുറക്കുക</span>
+              </a>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setViewingPhoto(null)}
+              >
+                Close
+              </Button>
+            </div>
+          </div>
+        ) : null}
+      </Modal>
+    </div>
+  );
+}
