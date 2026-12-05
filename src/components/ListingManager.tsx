@@ -171,7 +171,6 @@ function buildNotesWithMedia(
   if (mapUrl.trim()) parts.push(`[MAP:${mapUrl.trim()}]`);
   return parts.join(" ");
 }
-}
 
 function getGoogleMapsHref(item: ListingWithOrder, explicitMapUrl: string): string {
   const trimmed = explicitMapUrl.trim();
