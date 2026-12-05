@@ -158,12 +158,19 @@ function parseMediaFromListing(item: ListingWithOrder): {
   };
 }
 
-function buildNotesWithMedia(cleanNotes: string, photoUrl: string, mapUrl: string): string {
+function buildNotesWithMedia(
+  cleanNotes: string,
+  photoUrl: string,
+  mapUrl: string,
+  subCategory = "",
+): string {
   const parts: string[] = [];
   if (cleanNotes.trim()) parts.push(cleanNotes.trim());
+  if (subCategory.trim()) parts.push(`[SUB:${subCategory.trim()}]`);
   if (photoUrl.trim()) parts.push(`[PHOTO:${photoUrl.trim()}]`);
   if (mapUrl.trim()) parts.push(`[MAP:${mapUrl.trim()}]`);
   return parts.join(" ");
+}
 }
 
 function getGoogleMapsHref(item: ListingWithOrder, explicitMapUrl: string): string {
@@ -636,7 +643,32 @@ export function ListingManager({
     setSaving(true);
     setFormError(null);
     const parsedOrder = Number(form.sortOrder);
-    const mergedNotes = buildNotesWithMedia(form.notes, form.photoUrl, form.mapUrl);
+    setSaving(true);
+    setFormError(null);
+    const parsedOrder = Number(form.sortOrder);
+    const mergedNotes = buildNotesWithMedia(
+      form.notes,
+      form.photoUrl,
+      form.mapUrl,
+      form.category === "shop" ? form.serviceType : "",
+    );
+
+    try {
+      const payload = {
+        townId: formIsGlobal ? null : Number(form.townId),
+        category: form.category,
+        serviceType: form.category === "service" ? form.serviceType : null,
+        name: form.name.trim(),
+        address: form.address.trim(),
+        phone: form.phone.trim(),
+        notes: mergedNotes,
+        photoUrl: form.photoUrl.trim() || null,
+        mapUrl: form.mapUrl.trim() || null,
+        isActive: subAdminOnly ? true : form.isActive,
+        ...(Number.isFinite(parsedOrder) && parsedOrder >= 1
+          ? { sortOrder: Math.round(parsedOrder), displayOrder: Math.round(parsedOrder) }
+          : {}),
+      };
 
     try {
       const payload = {
@@ -1277,6 +1309,46 @@ export function ListingManager({
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder={
                 form.category === "service"
+{(form.category === "service" || form.category === "shop") ? (
+  <Field
+    label={
+      form.category === "shop"
+        ? "Shop Sub-Section · കടയുടെ ഉപവിഭാഗം (ബേക്കറി / ഗാർമെന്റ്സ് / ഹാർഡ്‌വെയർ / സ്റ്റേഷണറി)"
+        : "Service Type · സേവന വിഭാഗം"
+    }
+    required
+  >
+    <Select
+      value={form.serviceType}
+      onChange={(e) => setForm({ ...form, serviceType: e.target.value })}
+      required
+    >
+      {form.category === "shop" ? (
+        <>
+          <option value="bakery">🥐 ബേക്കറികൾ (Bakeries &amp; Coolbars)</option>
+          <option value="garments">👕 ഗാർമെന്റ്സ് &amp; ടെക്സ്റ്റൈൽസ് (Garments)</option>
+          <option value="hardware">🔩 ഹാർഡ്‌വെയർ ഷോപ്പുകൾ (Hardware)</option>
+          <option value="stationery">✏️ സ്റ്റേഷണറി (Stationery &amp; Fancy)</option>
+          <option value="supermarket">🛒 സൂപ്പർമാർക്കറ്റ് &amp; പലചരക്ക് (Supermarket)</option>
+          <option value="medical">💊 മെഡിക്കൽ ഷോപ്പുകൾ (Medical)</option>
+          <option value="other_shop">🏪 മറ്റു കടകൾ (Other Shops)</option>
+        </>
+      ) : (
+        SERVICE_TYPES.map((st) => (
+          <option key={st.slug} value={st.slug}>
+            {st.emoji} {st.name} ({st.malayalam})
+          </option>
+        ))
+      )}
+    </Select>
+  </Field>
+) : null}
+const notesWithMedia = buildNotesWithMedia(
+  form.notes,
+  form.photoUrl,
+  form.mapUrl,
+  form.category === "shop" ? form.serviceType : "",
+);
                   ? "e.g. CoolTech AC Service / Nandi Auto Workshop"
                   : formIsGlobal
                     ? "e.g. Payyoli Taluk Hospital / Police Helpline"

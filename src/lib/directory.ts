@@ -1,4 +1,4 @@
-import type { DirectoryCategory } from "@/db/schema";
+import type { DirectoryCategory, DirectorySection } from "@/db/schema";
 
 export type DirectoryScope = "global" | "town";
 
@@ -12,10 +12,10 @@ export type DirectoryCategoryMeta = {
 };
 
 /**
- * 6 Global / Common categories (shared across ALL towns & villages):
- *   government, school, emergency, hospital, hotel, service
- * 1 Town-specific directory category:
- *   shop (alongside Vehicles / നാട്ടുവണ്ടി)
+ * Default Main Categories:
+ * - Global / Common across all towns: government, school, emergency, hospital, hotel, service
+ * - Town/Village-specific: shop
+ * (Additional custom categories can be created dynamically by Admin in `directory_sections`)
  */
 export const DIRECTORY_CATEGORIES: DirectoryCategoryMeta[] = [
   {
@@ -93,9 +93,82 @@ export const DIRECTORY_CATEGORY_SLUGS = DIRECTORY_CATEGORIES.map(
   (c) => c.slug,
 ) as [DirectoryCategory, ...DirectoryCategory[]];
 
-export function getDirectoryCategory(slug: string): DirectoryCategoryMeta | undefined {
+export function getDirectoryCategory(
+  slug: string,
+): DirectoryCategoryMeta | undefined {
   return DIRECTORY_CATEGORIES.find((c) => c.slug === slug);
 }
+
+/* ------------------------------ Sub-Sections ------------------------------ */
+
+export type SubCategoryMeta = {
+  slug: string;
+  parentCategory: string;
+  name: string;
+  malayalam: string;
+  emoji: string;
+  badgeClass: string;
+};
+
+/** Default sub-sections for Shops (Admin can add more dynamically) */
+export const DEFAULT_SHOP_SUB_CATEGORIES: SubCategoryMeta[] = [
+  {
+    slug: "bakery",
+    parentCategory: "shop",
+    name: "Bakeries & Coolbars",
+    malayalam: "ബേക്കറികൾ",
+    emoji: "🥐",
+    badgeClass: "bg-amber-100 text-amber-800 ring-amber-200",
+  },
+  {
+    slug: "garments",
+    parentCategory: "shop",
+    name: "Garments & Textiles",
+    malayalam: "ഗാർമെന്റ്സ് & ടെക്സ്റ്റൈൽസ്",
+    emoji: "👕",
+    badgeClass: "bg-pink-100 text-pink-800 ring-pink-200",
+  },
+  {
+    slug: "hardware",
+    parentCategory: "shop",
+    name: "Hardware & Electricals",
+    malayalam: "ഹാർഡ്‌വെയർ ഷോപ്പുകൾ",
+    emoji: "🔩",
+    badgeClass: "bg-slate-100 text-slate-800 ring-slate-200",
+  },
+  {
+    slug: "stationery",
+    parentCategory: "shop",
+    name: "Stationery & Fancy",
+    malayalam: "സ്റ്റേഷണറി",
+    emoji: "✏️",
+    badgeClass: "bg-blue-100 text-blue-800 ring-blue-200",
+  },
+  {
+    slug: "supermarket",
+    parentCategory: "shop",
+    name: "Supermarkets & Grocery",
+    malayalam: "സൂപ്പർമാർക്കറ്റ് & പലചരക്ക്",
+    emoji: "🛒",
+    badgeClass: "bg-emerald-100 text-emerald-800 ring-emerald-200",
+  },
+  {
+    slug: "medical",
+    parentCategory: "shop",
+    name: "Medical Stores",
+    malayalam: "മെഡിക്കൽ ഷോപ്പുകൾ",
+    emoji: "💊",
+    badgeClass: "bg-rose-100 text-rose-800 ring-rose-200",
+  },
+  {
+    slug: "other_shop",
+    parentCategory: "shop",
+    name: "Other Shops",
+    malayalam: "മറ്റു കടകൾ",
+    emoji: "🏪",
+    badgeClass: "bg-teal-100 text-teal-800 ring-teal-200",
+  },
+];
 
 /* ------------------------------ Service Types ----------------------------- */
 
@@ -157,21 +230,50 @@ export const SERVICE_TYPE_SLUGS = SERVICE_TYPES.map((s) => s.slug) as [
   ...string[],
 ];
 
-export function getServiceType(slug: string | null | undefined): ServiceTypeMeta | undefined {
+export function getServiceType(
+  slug: string | null | undefined,
+): ServiceTypeMeta | undefined {
   if (!slug) return undefined;
   return SERVICE_TYPES.find((s) => s.slug === slug);
 }
 
+/** Merge built-in sub-sections with custom sub-sections created by Admin */
+export function getSubCategoriesForCategory(
+  categorySlug: string,
+  customSections: DirectorySection[] = [],
+): SubCategoryMeta[] {
+  const builtIn: SubCategoryMeta[] =
+    categorySlug === "shop"
+      ? DEFAULT_SHOP_SUB_CATEGORIES
+      : categorySlug === "service"
+        ? SERVICE_TYPES.map((s) => ({
+            slug: s.slug,
+            parentCategory: "service",
+            name: s.name,
+            malayalam: s.malayalam,
+            emoji: s.emoji,
+            badgeClass: s.badgeClass,
+          }))
+        : [];
+
+  const customForCat: SubCategoryMeta[] = customSections
+    .filter((sec) => sec.parentSlug === categorySlug && sec.isActive)
+    .map((sec) => ({
+      slug: sec.slug,
+      parentCategory: categorySlug,
+      name: sec.title,
+      malayalam: sec.titleMl,
+      emoji: sec.emoji || "📌",
+      badgeClass: "bg-emerald-100 text-emerald-800 ring-emerald-200",
+    }));
+
+  const seen = new Set(builtIn.map((b) => b.slug));
+  return [...builtIn, ...customForCat.filter((c) => !seen.has(c.slug))];
+}
+
 /* --------------------------- Directory Sections --------------------------- */
 
-export type DirectorySectionSlug =
-  | "shops"
-  | "services"
-  | "emergency"
-  | "hospitals"
-  | "government"
-  | "schools"
-  | "hotels";
+export type DirectorySectionSlug = string;
 
 export type DirectorySectionMeta = {
   slug: DirectorySectionSlug;
@@ -195,7 +297,7 @@ export const DIRECTORY_SECTIONS: DirectorySectionMeta[] = [
     shortTitle: "Shops",
     malayalam: "കടകൾ & വ്യാപാരങ്ങൾ",
     shortMl: "കടകൾ & വ്യാപാരങ്ങൾ",
-    subtitle: "Supermarkets, Medicals, Hardware & Local Stores",
+    subtitle: "Bakeries, Garments, Hardware, Stationery & Stores",
     emoji: "🏪",
     gradient: "from-emerald-500 to-teal-700",
     scope: "town",
@@ -293,4 +395,27 @@ export function getDirectorySection(
   slug: string,
 ): DirectorySectionMeta | undefined {
   return DIRECTORY_SECTIONS.find((s) => s.slug === slug);
+}
+
+/** Convert custom DB sections (`parentSlug === null`) into DirectorySectionMeta */
+export function mapCustomMainSections(
+  customSections: DirectorySection[],
+): DirectorySectionMeta[] {
+  return customSections
+    .filter((s) => !s.parentSlug && s.isActive)
+    .map((s) => ({
+      slug: s.slug,
+      href: `/directory/${s.slug}`,
+      title: s.title,
+      shortTitle: s.title,
+      malayalam: s.titleMl,
+      shortMl: s.titleMl,
+      subtitle: `${s.title} (${s.titleMl})`,
+      emoji: s.emoji || "📌",
+      gradient: s.isTownSpecific
+        ? "from-emerald-500 to-teal-700"
+        : "from-sky-500 to-blue-700",
+      scope: s.isTownSpecific ? "town" : "global",
+      categories: [s.slug],
+    }));
 }

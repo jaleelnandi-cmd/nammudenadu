@@ -5,9 +5,13 @@ import { DirectoryList } from "@/components/DirectoryList";
 import { TownBar } from "@/components/TownSelector";
 import { Alert, AppShell } from "@/components/ui";
 import { db } from "@/db";
-import { directoryListings, towns } from "@/db/schema";
+import { directoryListings, directorySections, towns } from "@/db/schema";
 import { ensureSeeded } from "@/db/seed";
-import { getDirectorySection } from "@/lib/directory";
+import {
+  getDirectorySection,
+  getSubCategoriesForCategory,
+  mapCustomMainSections,
+} from "@/lib/directory";
 import { toDirectoryListingDTO } from "@/lib/dto";
 import { resolveServerTown } from "@/lib/towns";
 
@@ -30,10 +34,29 @@ export default async function DirectorySectionPage({
     redirect("/services");
   }
 
-  const section = getDirectorySection(sectionSlug);
+  await ensureSeeded().catch(() => undefined);
+
+  // Fetch custom sections & sub-sections created by Admin
+  const allCustomSections = await db
+    .select()
+    .from(directorySections)
+    .where(eq(directorySections.isActive, true))
+    .orderBy(asc(directorySections.sortOrder), asc(directorySections.title));
+
+  // Resolve either built-in section or custom admin-created main section
+  let section = getDirectorySection(sectionSlug);
+  if (!section) {
+    const customMains = mapCustomMainSections(allCustomSections);
+    section = customMains.find((s) => s.slug === sectionSlug);
+  }
   if (!section) notFound();
 
-  await ensureSeeded().catch(() => undefined);
+  const primaryCategory = section.categories[0] ?? section.slug;
+  const subCategories = getSubCategoriesForCategory(
+    primaryCategory,
+    allCustomSections,
+  );
+
   const query = await searchParams;
   const queryTown = typeof query.town === "string" ? query.town : undefined;
 
@@ -90,8 +113,13 @@ export default async function DirectorySectionPage({
       {section.scope === "global" ? (
         <div className="mb-4">
           <Alert kind="info">
-            🌐 <strong>Common across all towns:</strong> All {section.title.toLowerCase()} are
-            available for every town &amp; village in {selectedTown ? `${selectedTown.name} and surrounding areas` : "Nammude Nadu"}.
+            🌐 <strong>Common across all towns:</strong> All{" "}
+            {section.title.toLowerCase()} are available for every town &amp;
+            village in{" "}
+            {selectedTown
+              ? `${selectedTown.name} and surrounding areas`
+              : "Nammude Nadu"}
+            .
           </Alert>
         </div>
       ) : null}
@@ -99,6 +127,7 @@ export default async function DirectorySectionPage({
       <DirectoryList
         section={section}
         listings={listings}
+        subCategories={subCategories}
         selectedTownName={selectedTown?.name ?? null}
       />
     </AppShell>

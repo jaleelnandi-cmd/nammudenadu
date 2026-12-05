@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { and, eq, or, sql } from "drizzle-orm";
 
-import { MyBookingsLink } from "@/components/MyBookingsLink";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TownBar } from "@/components/TownSelector";
 import { db } from "@/db";
@@ -23,8 +22,8 @@ export const dynamic = "force-dynamic";
 
 /**
  * Compact Community Hub Home Screen ("നമ്മുടെ നാട്" / Nammude Nadu)
- *  - Fits Town Selector, Town-Specific Cards (നാട്ടുവണ്ടി & കടകൾ & വ്യാപാരങ്ങൾ),
- *    and all 6 Common Categories (3-column compact grid) comfortably on a mobile screen.
+ * - Fits Town Selector, Town-Specific Cards (നാട്ടുവണ്ടി & കടകൾ & വ്യാപാരങ്ങൾ),
+ *   and Common Categories comfortably on a mobile screen.
  */
 export default async function HomePage({
   searchParams,
@@ -115,12 +114,6 @@ export default async function HomePage({
           <span className="rounded-full bg-slate-950/45 px-2.5 py-0.5 text-[11px] font-semibold tracking-wider text-emerald-100 ring-1 ring-white/20 backdrop-blur-sm">
             Namaskaram 🙏
           </span>
-          <Link
-            href="/driver"
-            className="rounded-full bg-slate-950/55 px-3 py-1 text-[11px] font-bold text-white ring-1 ring-white/30 backdrop-blur-sm hover:bg-slate-950/75"
-          >
-            Driver Portal →
-          </Link>
         </div>
 
         <div className="relative mt-6 flex flex-col items-center text-center">
@@ -134,7 +127,7 @@ export default async function HomePage({
       </header>
 
       <main className="flex-1 px-3.5 pb-6 pt-3">
-        {/* Compact Town Selector & Quick My Bookings */}
+        {/* Compact Town Selector */}
         <div className="space-y-2">
           <TownBar
             towns={townList}
@@ -143,7 +136,6 @@ export default async function HomePage({
             promptOnFirstVisit
             compact
           />
-          <MyBookingsLink compact />
         </div>
 
         {/* Town-Specific Section: Compact 2-column row (നാട്ടുവണ്ടി + കടകൾ & വ്യാപാരങ്ങൾ) */}
@@ -203,7 +195,7 @@ export default async function HomePage({
                 </span>
               </div>
               <div className="mt-2">
-                <span className="block truncate text-sm font-extrabold leading-tight text-slate-900">
+                <span className="block text-sm font-extrabold leading-snug text-slate-900">
                   {shopSec.malayalam}
                 </span>
                 <span className="block text-[11px] font-semibold text-slate-600">
@@ -214,7 +206,7 @@ export default async function HomePage({
           ) : null}
         </div>
 
-        {/* Common Across All Towns: Compact 3-column × 2-row Grid */}
+        {/* Common Across All Towns */}
         <div className="mb-2 mt-4 flex items-center justify-between">
           <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-slate-600">
             🌐 Common Across All Towns
@@ -258,19 +250,6 @@ export default async function HomePage({
               </Link>
             );
           })}
-        </div>
-
-        {/* Compact Driver Portal Link */}
-        <div className="mt-4 flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5 ring-1 ring-slate-200">
-          <span className="text-xs font-semibold text-slate-700">
-            Are you a driver?
-          </span>
-          <Link
-            href="/driver"
-            className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
-          >
-            Driver Portal →
-          </Link>
         </div>
       </main>
 

@@ -4,7 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 
 import { Modal } from "@/components/Modal";
 import { Button, CallButton, EmptyState, Input } from "@/components/ui";
-import { getDirectoryCategory, type DirectorySectionMeta } from "@/lib/directory";
+import {
+  getDirectoryCategory,
+  type DirectorySectionMeta,
+  type SubCategoryMeta,
+} from "@/lib/directory";
 import type { DirectoryListingDTO } from "@/lib/types";
 import { displayPhone } from "@/lib/utils";
 
@@ -14,6 +18,7 @@ type ListingWithMedia = DirectoryListingDTO & {
   position?: number | null;
   photoUrl?: string | null;
   mapUrl?: string | null;
+  subCategory?: string | null;
 };
 
 export type PromoPopupConfig = {
@@ -62,6 +67,20 @@ function getWhatsAppHref(phone: string, text?: string): string | null {
   return base;
 }
 
+function resolveItemSubCategory(item: ListingWithMedia): string {
+  if (item.subCategory && item.subCategory.trim()) {
+    return item.subCategory.trim();
+  }
+  const subMatch = (item.notes ?? "").match(/\[SUB:([^\]]+)\]/i);
+  if (subMatch?.[1] && subMatch[1].trim()) {
+    return subMatch[1].trim();
+  }
+  if (item.serviceType && item.serviceType.trim()) {
+    return item.serviceType.trim();
+  }
+  return item.category === "shop" ? "other_shop" : "general";
+}
+
 function parseMediaFromListing(item: ListingWithMedia): {
   photoUrl: string;
   mapUrl: string;
@@ -84,6 +103,7 @@ function parseMediaFromListing(item: ListingWithMedia): {
   const cleanNotes = rawNotes
     .replace(/\[PHOTO:[^\]]+\]/gi, "")
     .replace(/\[MAP:[^\]]+\]/gi, "")
+    .replace(/\[SUB:[^\]]+\]/gi, "")
     .replace(/\[POPUP:[\s\S]*?\]/gi, "")
     .trim();
 
@@ -112,6 +132,7 @@ function getMatchScore(item: ListingWithMedia, q: string): number {
   const town = item.townName.toLowerCase();
   const phone = item.phone.toLowerCase();
   const notes = (item.notes ?? "").toLowerCase();
+  const subCat = resolveItemSubCategory(item).toLowerCase();
 
   if (name.startsWith(q)) return 0;
 
@@ -120,13 +141,14 @@ function getMatchScore(item: ListingWithMedia, q: string): number {
 
   if (name.includes(q)) return 2;
 
-  if (town.startsWith(q) || address.startsWith(q)) return 3;
+  if (town.startsWith(q) || address.startsWith(q) || subCat.startsWith(q)) return 3;
 
   if (
     address.includes(q) ||
     town.includes(q) ||
     phone.includes(q) ||
-    notes.includes(q)
+    notes.includes(q) ||
+    subCat.includes(q)
   ) {
     return 4;
   }
@@ -137,13 +159,16 @@ function getMatchScore(item: ListingWithMedia, q: string): number {
 export function DirectoryList({
   section,
   listings,
+  subCategories = [],
   selectedTownName,
 }: {
   section: DirectorySectionMeta;
   listings: ListingWithMedia[];
+  subCategories?: SubCategoryMeta[];
   selectedTownName: string | null;
 }) {
   const [search, setSearch] = useState("");
+  const [selectedSub, setSelectedSub] = useState<string>("all");
   const [cachedListings, setCachedListings] = useState<ListingWithMedia[]>([]);
   const [isOfflineView, setIsOfflineView] = useState(false);
   const [viewingPhoto, setViewingPhoto] = useState<{
@@ -159,7 +184,11 @@ export function DirectoryList({
 
   const cacheKey = `nattuvandi_dir_cache_${section.slug}_${selectedTownName ?? "all"}`;
 
-  // Detect popup config either from a dedicated/tagged listing or localStorage
+  // Reset sub-category filter when switching town/section
+  useEffect(() => {
+    setSelectedSub("all");
+  }, [section.slug, selectedTownName]);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!window.navigator.onLine) return;
@@ -199,7 +228,6 @@ export function DirectoryList({
     }
   }, [listings]);
 
-  // Countdown & auto-dismiss timer
   useEffect(() => {
     if (!activePopup) return;
     if (secondsLeft <= 0) {
@@ -265,8 +293,61 @@ export function DirectoryList({
     return base.filter((item) => !item.notes?.includes("[POPUP:"));
   }, [listings, cachedListings]);
 
+  // Sub-category counts & dynamic list
+  const subSectionItems = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of effectiveListings) {
+      const sub = resolveItemSubCategory(item);
+      counts.set(sub, (counts.get(sub) ?? 0) + 1);
+    }
+
+    const knownMap = new Map<string, SubCategoryMeta>();
+    for (const s of subCategories) {
+      knownMap.set(s.slug, s);
+    }
+
+    // Include any sub-categories found on existing listings
+    for (const [slug] of counts.entries()) {
+      if (!knownMap.has(slug) && slug !== "general") {
+        knownMap.set(slug, {
+          slug,
+          parentCategory: section.slug,
+          name: slug
+            .replace(/[-_]+/g, " ")
+            .replace(/\b\w/g, (ch) => ch.toUpperCase()),
+          malayalam: slug,
+          emoji: "🏷️",
+          badgeClass: "bg-emerald-100 text-emerald-800 ring-emerald-200",
+        });
+      }
+    }
+
+    const list = Array.from(knownMap.values()).map((meta) => ({
+      ...meta,
+      count: counts.get(meta.slug) ?? 0,
+    }));
+
+    return {
+      list,
+      totalCount: effectiveListings.length,
+    };
+  }, [effectiveListings, subCategories, section.slug]);
+
+  const showSubSections =
+    subSectionItems.list.length > 0 &&
+    (section.slug === "shops" ||
+      section.categories.includes("shop") ||
+      subSectionItems.list.some((s) => s.count > 0));
+
   const visible = useMemo(() => {
-    const ordered = [...effectiveListings].sort((a, b) => {
+    const bySub =
+      selectedSub === "all"
+        ? effectiveListings
+        : effectiveListings.filter(
+            (item) => resolveItemSubCategory(item) === selectedSub,
+          );
+
+    const ordered = [...bySub].sort((a, b) => {
       const ao = a.sortOrder ?? a.displayOrder ?? a.position ?? Number.MAX_SAFE_INTEGER;
       const bo = b.sortOrder ?? b.displayOrder ?? b.position ?? Number.MAX_SAFE_INTEGER;
       if (ao !== bo) return ao - bo;
@@ -290,7 +371,7 @@ export function DirectoryList({
     });
 
     return scored.map((entry) => entry.item);
-  }, [effectiveListings, search]);
+  }, [effectiveListings, selectedSub, search]);
 
   return (
     <div className="space-y-4">
@@ -357,6 +438,98 @@ export function DirectoryList({
         </div>
       ) : null}
 
+      {/* Sub-Section Selector Cards (e.g. Bakeries, Garments, Hardware, Stationery) */}
+      {showSubSections ? (
+        <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-3">
+          <div className="mb-2 flex items-center justify-between">
+            <span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">
+              🗂️ വിഭാഗങ്ങൾ തിരഞ്ഞെടുക്കുക (Sub-Sections)
+            </span>
+            {selectedSub !== "all" ? (
+              <button
+                type="button"
+                onClick={() => setSelectedSub("all")}
+                className="text-[11px] font-bold text-emerald-700 hover:underline"
+              >
+                Show All ({subSectionItems.totalCount})
+              </button>
+            ) : null}
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <button
+              type="button"
+              onClick={() => setSelectedSub("all")}
+              className={`flex items-center justify-between rounded-xl border px-3 py-2 text-left transition ${
+                selectedSub === "all"
+                  ? "border-emerald-600 bg-emerald-700 text-white shadow-sm"
+                  : "border-slate-200 bg-white text-slate-800 hover:border-emerald-300"
+              }`}
+            >
+              <span className="min-w-0">
+                <span className="block truncate text-xs font-extrabold">
+                  📋 എല്ലാം (All)
+                </span>
+                <span
+                  className={`block truncate text-[10px] ${
+                    selectedSub === "all" ? "text-emerald-100" : "text-slate-500"
+                  }`}
+                >
+                  All listings
+                </span>
+              </span>
+              <span
+                className={`ml-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                  selectedSub === "all"
+                    ? "bg-white/20 text-white"
+                    : "bg-slate-100 text-slate-700"
+                }`}
+              >
+                {subSectionItems.totalCount}
+              </span>
+            </button>
+
+            {subSectionItems.list.map((sub) => {
+              const active = selectedSub === sub.slug;
+              return (
+                <button
+                  key={sub.slug}
+                  type="button"
+                  onClick={() => setSelectedSub(sub.slug)}
+                  className={`flex items-center justify-between rounded-xl border px-3 py-2 text-left transition ${
+                    active
+                      ? "border-emerald-600 bg-emerald-700 text-white shadow-sm"
+                      : "border-slate-200 bg-white text-slate-800 hover:border-emerald-300"
+                  }`}
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-xs font-extrabold">
+                      {sub.emoji} {sub.malayalam}
+                    </span>
+                    <span
+                      className={`block truncate text-[10px] ${
+                        active ? "text-emerald-100" : "text-slate-500"
+                      }`}
+                    >
+                      {sub.name}
+                    </span>
+                  </span>
+                  <span
+                    className={`ml-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      active
+                        ? "bg-white/20 text-white"
+                        : "bg-emerald-50 text-emerald-800"
+                    }`}
+                  >
+                    {sub.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+
       <div className="relative flex items-center gap-2">
         <Input
           value={search}
@@ -379,25 +552,31 @@ export function DirectoryList({
         <EmptyState
           emoji={section.emoji}
           title={
-            section.scope === "town" && selectedTownName
-              ? `No ${section.title.toLowerCase()} listed in ${selectedTownName} yet`
-              : `No ${section.title.toLowerCase()} found`
+            selectedSub !== "all"
+              ? `ഈ വിഭാഗത്തിൽ നിലവിൽ വിവരങ്ങളൊന്നുമില്ല`
+              : section.scope === "town" && selectedTownName
+                ? `No ${section.title.toLowerCase()} listed in ${selectedTownName} yet`
+                : `No ${section.title.toLowerCase()} found`
           }
           text={
-            section.scope === "town"
-              ? "Try switching towns above or clearing your search. Admins can add new shops anytime."
-              : "Try clearing your search. Admins can add new entries anytime."
+            selectedSub !== "all"
+              ? "മറ്റൊരു സബ്-സെക്ഷൻ തിരഞ്ഞെടുക്കുകയോ 'എല്ലാം' ക്ലിക്ക് ചെയ്യുകയോ ചെയ്യുക."
+              : section.scope === "town"
+                ? "Try switching towns above or clearing your search. Admins can add new shops anytime."
+                : "Try clearing your search. Admins can add new entries anytime."
           }
         />
       ) : (
         <ul className="space-y-2.5">
           {visible.map((item, idx) => {
             const cat = getDirectoryCategory(item.category);
+            const subSlug = resolveItemSubCategory(item);
+            const subMeta = subSectionItems.list.find((s) => s.slug === subSlug);
             const media = parseMediaFromListing(item);
             const mapsHref = getGoogleMapsHref(item, media.mapUrl);
             const waHref = getWhatsAppHref(
               item.phone,
-              `നമസ്കാരം ${item.name}, നാട്ടുവണ്ടി ആപ്പിലൂടെ ബന്ധപ്പെടുന്നതാണ്.`,
+              `നമസ്കാരം ${item.name}, നമ്മുടെ നാട് ആപ്പിലൂടെ ബന്ധപ്പെടുന്നതാണ്.`,
             );
             const alternating =
               idx % 2 === 0
@@ -418,9 +597,17 @@ export function DirectoryList({
                           "bg-slate-100 text-slate-700 ring-slate-200"
                         }`}
                       >
-                        <span aria-hidden="true">{cat?.emoji}</span>
+                        <span aria-hidden="true">{cat?.emoji ?? "📌"}</span>
                         {cat?.name ?? item.category}
                       </span>
+
+                      {subMeta ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-900 ring-1 ring-amber-200">
+                          <span>{subMeta.emoji}</span>
+                          <span>{subMeta.malayalam}</span>
+                        </span>
+                      ) : null}
+
                       {item.isGlobal ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-800 ring-1 ring-sky-200">
                           🌐 All Towns (Common)
