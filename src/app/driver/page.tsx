@@ -37,8 +37,6 @@ export default async function DriverDashboardPage() {
               townId: driver.townId ?? null,
               townName: driverTown?.name ?? null,
               townNameMl: driverTown?.nameMl ?? null,
-              averageRating: Number(driver.averageRating ?? 0),
-              reviewCount: Number(driver.reviewCount ?? 0),
               isActive: driver.isActive,
             }
           : null

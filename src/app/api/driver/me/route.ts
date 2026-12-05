@@ -1,32 +1,17 @@
-import { eq } from "drizzle-orm";
+import { NextResponse } from "next/server";
 
-import { db } from "@/db";
-import { towns } from "@/db/schema";
-import { fail, ok } from "@/lib/api";
-import { getCurrentDriver } from "@/lib/auth";
-import { toDriverContact } from "@/lib/dto";
-
-export const dynamic = "force-dynamic";
-
-/** GET /api/driver/me – returns the auto-logged-in driver (or 401). */
 export async function GET() {
-  const driver = await getCurrentDriver();
-  if (!driver) return fail("Not logged in", 401);
+  return NextResponse.json({ error: "Feature removed." }, { status: 410 });
+}
 
-  let town: { name: string; nameMl: string } | null = null;
-  if (driver.townId) {
-    const [found] = await db
-      .select({ name: towns.name, nameMl: towns.nameMl })
-      .from(towns)
-      .where(eq(towns.id, driver.townId))
-      .limit(1);
-    if (found) town = found;
-  }
+export async function POST() {
+  return NextResponse.json({ error: "Feature removed." }, { status: 410 });
+}
 
-  return ok({
-    driver: {
-      ...toDriverContact(driver, town),
-      isActive: driver.isActive,
-    },
-  });
+export async function PATCH() {
+  return NextResponse.json({ error: "Feature removed." }, { status: 410 });
+}
+
+export async function DELETE() {
+  return NextResponse.json({ error: "Feature removed." }, { status: 410 });
 }

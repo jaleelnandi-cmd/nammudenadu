@@ -8,7 +8,8 @@ import type {
 } from "react";
 
 import { SiteFooter } from "@/components/SiteFooter";
-import type { BookingStatus, VehicleCategory } from "@/db/schema";
+import type { VehicleCategory } from "@/db/schema";
+import type { BookingStatus } from "@/lib/types";
 import { getCategory } from "@/lib/categories";
 import { STATUS_BADGE, STATUS_LABELS, formatMobile, telHref } from "@/lib/utils";
 

@@ -85,5 +85,5 @@ export function DriverShellGuard({
     );
   }
 
-  return <DriverDashboard initialDriver={driver} />;
+  return <DriverDashboard initialDriver={driver} onLogout={() => window.location.reload()} />;
 }

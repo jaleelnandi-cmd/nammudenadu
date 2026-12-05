@@ -1,11 +1,11 @@
-
-  "use client";
+"use client";
 
 import {
   useCallback,
   useEffect,
   useMemo,
   useState,
+  type ReactNode,
   type ChangeEvent,
   type FormEvent,
 } from "react";
@@ -228,7 +228,7 @@ export function ListingManager({
 }: {
   onSessionExpired?: (err?: ClientApiError) => void;
   subAdminOnly?: boolean;
-}) {
+}) : any {
   const [listings, setListings] = useState<ListingWithOrder[] | null>(null);
   const [towns, setTowns] = useState<TownDTO[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -642,9 +642,6 @@ export function ListingManager({
     setSaving(true);
     setFormError(null);
     const parsedOrder = Number(form.sortOrder);
-    setSaving(true);
-    setFormError(null);
-    const parsedOrder = Number(form.sortOrder);
     const mergedNotes = buildNotesWithMedia(
       form.notes,
       form.photoUrl,
@@ -668,7 +665,7 @@ export function ListingManager({
           ? { sortOrder: Math.round(parsedOrder), displayOrder: Math.round(parsedOrder) }
           : {}),
       };
-
+} catch {}
     try {
       const payload = {
         townId: formIsGlobal ? null : Number(form.townId),
@@ -711,7 +708,6 @@ export function ListingManager({
     } finally {
       setSaving(false);
     }
-  }
 
   async function toggleActive(item: ListingWithOrder) {
     if (subAdminOnly) return;
@@ -1307,7 +1303,9 @@ export function ListingManager({
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder={
-                form.category === "service"
+          form.category === "service" ? "Service / Business Name" : "Establishment / Office Name"
+        }
+      />
 {(form.category === "service" || form.category === "shop") ? (
   <Field
     label={
@@ -1348,13 +1346,6 @@ const notesWithMedia = buildNotesWithMedia(
   form.mapUrl,
   form.category === "shop" ? form.serviceType : "",
 );
-                  ? "e.g. CoolTech AC Service / Nandi Auto Workshop"
-                  : formIsGlobal
-                    ? "e.g. Payyoli Taluk Hospital / Police Helpline"
-                    : "e.g. Malabar Super Store"
-              }
-              required
-            />
           </Field>
 
           <Field
@@ -1509,4 +1500,5 @@ const notesWithMedia = buildNotesWithMedia(
       </Modal>
     </div>
   );
+}
 }

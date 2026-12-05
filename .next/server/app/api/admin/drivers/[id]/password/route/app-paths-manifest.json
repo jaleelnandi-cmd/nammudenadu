@@ -1,0 +1,3 @@
+{
+  "/api/admin/drivers/[id]/password/route": "app/api/admin/drivers/[id]/password/route.js"
+}

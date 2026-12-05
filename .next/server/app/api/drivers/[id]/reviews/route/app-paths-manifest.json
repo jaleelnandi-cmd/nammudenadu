@@ -1,0 +1,3 @@
+{
+  "/api/drivers/[id]/reviews/route": "app/api/drivers/[id]/reviews/route.js"
+}

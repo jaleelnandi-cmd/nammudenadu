@@ -1,4 +1,4 @@
-import type { BookingStatus } from "@/db/schema";
+import type { BookingStatus } from "@/lib/types";
 
 /** Short human-friendly reference derived from the booking UUID. */
 export function bookingRef(id: string) {

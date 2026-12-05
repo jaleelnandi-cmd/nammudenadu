@@ -11,7 +11,6 @@ import { GET as overview } from "@/app/api/admin/overview/route";
 import { GET as listDrivers, POST as createDriver } from "@/app/api/admin/drivers/route";
 import { PATCH as updateDriver, DELETE as deleteDriver } from "@/app/api/admin/drivers/[id]/route";
 import { POST as resetDriverPassword } from "@/app/api/admin/drivers/[id]/password/route";
-import { POST as updateBooking } from "@/app/api/admin/bookings/[id]/route";
 import { GET as listTowns, POST as createTown } from "@/app/api/admin/towns/route";
 import { PATCH as updateTown, DELETE as deleteTown } from "@/app/api/admin/towns/[id]/route";
 import { GET as listListings, POST as createListing } from "@/app/api/admin/listings/route";
@@ -67,7 +66,7 @@ export async function POST(req: Request) {
     if (!checked.success) return fail("Invalid admin request.", 400);
     const input = checked.data;
 
-    const runOperation = async () => {
+    const runOperation = async (): Promise<Response> => {
       if (input.action !== "session.end") await requireAdmin();
 
       const makeRequest = (path: string, method: string, payload?: unknown) => new Request(new URL(path, req.url), {
@@ -97,7 +96,7 @@ export async function POST(req: Request) {
           if (input.category) query.set("category", input.category);
           response = await listDrivers(makeRequest(`/api/admin/drivers?${query}`, "GET"));
           break;
-        }
+      }
         case "drivers.create": response = await createDriver(makeRequest("/api/admin/drivers", "POST", input.payload ?? {})); break;
         case "drivers.update": response = await updateDriver(makeRequest("/api/admin/drivers", "PATCH", input.payload ?? {}), driverParams()); break;
         case "drivers.delete": response = await deleteDriver(makeRequest("/api/admin/drivers", "DELETE"), driverParams()); break;
@@ -117,23 +116,19 @@ export async function POST(req: Request) {
         case "listings.update": response = await updateListing(makeRequest("/api/admin/listings", "PATCH", input.payload ?? {}), listingParams()); break;
         case "listings.delete": response = await deleteListing(makeRequest("/api/admin/listings", "DELETE"), listingParams()); break;
         case "settings.update": response = await updateSettings(makeRequest("/api/admin/settings", "POST", input.payload ?? {})); break;
-        case "bookings.update": {
-          if (!input.bookingId) throw new ApiError(400, "Booking ID is required.");
-          response = await updateBooking(makeRequest("/api/admin/bookings", "POST", input.payload ?? {}), {
-            params: Promise.resolve({ id: input.bookingId }),
-          });
-          break;
-        }
+        default:
+          throw new ApiError(400, "Unsupported admin RPC action.");
       }
+
       response.headers.set("Cache-Control", "private, no-store, max-age=0");
       response.headers.set("X-Content-Type-Options", "nosniff");
       return response;
-    };
 
     if (input.sessionToken !== undefined) {
-      return await withAdminSessionToken(input.sessionToken, runOperation);
+      return await withAdminSessionToken(String(input.sessionToken), runOperation);
     }
     return await runOperation();
+    };
   } catch (err) {
     return handleApiError(err);
   }

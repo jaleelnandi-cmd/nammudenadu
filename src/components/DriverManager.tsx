@@ -340,10 +340,7 @@ export function DriverManager({ onSessionExpired }: { onSessionExpired?: (error?
                         {d.isActive ? "Active" : "Inactive"}
                       </span>
                       <DriverRatingBadge
-                        averageRating={d.averageRating}
-                        reviewCount={d.reviewCount}
                         compact
-                        onClick={() => setReviewsDriver(d)}
                       />
                     </div>
                     <p className="text-sm text-slate-700">

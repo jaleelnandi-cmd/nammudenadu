@@ -1,12 +1,17 @@
 import { NextResponse } from "next/server";
 
-import { DRIVER_COOKIE, clearSessionCookie } from "@/lib/auth";
+export async function GET() {
+  return NextResponse.json({ error: "Feature removed." }, { status: 410 });
+}
 
-export const dynamic = "force-dynamic";
+export async function POST() {
+  return NextResponse.json({ error: "Feature removed." }, { status: 410 });
+}
 
-/** POST /api/driver/logout – explicit logout clears the persistent session. */
-export async function POST(req: Request) {
-  const res = NextResponse.json({ ok: true });
-  clearSessionCookie(res, DRIVER_COOKIE, req);
-  return res;
+export async function PATCH() {
+  return NextResponse.json({ error: "Feature removed." }, { status: 410 });
+}
+
+export async function DELETE() {
+  return NextResponse.json({ error: "Feature removed." }, { status: 410 });
 }

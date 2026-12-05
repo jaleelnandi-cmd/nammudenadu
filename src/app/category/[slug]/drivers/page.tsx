@@ -53,8 +53,6 @@ export default async function DriverDirectoryPage({
         vehicleNotes: drivers.vehicleNotes,
         vehicleCategory: drivers.vehicleCategory,
         townId: drivers.townId,
-        averageRating: drivers.averageRating,
-        reviewCount: drivers.reviewCount,
       },
       town: {
         name: towns.name,

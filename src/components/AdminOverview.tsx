@@ -1,60 +1,67 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Alert, EmptyState, SectionTitle, Spinner } from "@/components/ui";
+import { apiFetch, ClientApiError } from "@/lib/client";
+import type { AdminOverviewResponse } from "@/lib/types";
 
-import { BookingCard } from "@/components/BookingCard";
-import { Alert, Button, EmptyState, SectionTitle, Spinner } from "@/components/ui";
-import { apiFetch, clearAdminToken, ClientApiError } from "@/lib/client";
-import type { AdminOverviewResponse, BookingDTO } from "@/lib/types";
-import { usePolling } from "@/lib/use-polling";
+function StatCard({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: number;
+  tone: "slate" | "sky" | "emerald" | "amber";
+}) {
+  const toneClass: Record<typeof tone, string> = {
+    slate: "bg-slate-50 text-slate-900 ring-slate-200",
+    sky: "bg-sky-50 text-sky-900 ring-sky-200",
+    emerald: "bg-emerald-50 text-emerald-900 ring-emerald-200",
+    amber: "bg-amber-50 text-amber-900 ring-amber-200",
+  };
+  return (
+    <div className={`rounded-2xl p-4 ring-1 ${toneClass[tone]}`}>
+      <div className="text-xs font-semibold opacity-75">{label}</div>
+      <div className="mt-1 text-2xl font-extrabold">{value}</div>
+    </div>
+  );
+}
 
-/** Admin Overview – live stats, active trips and recent bookings (polls every 6s). */
-export function AdminOverview({ onSessionExpired }: { onSessionExpired?: (error?: ClientApiError) => void } = {}) {
-  const router = useRouter();
-  const fetcher = useCallback(() => apiFetch<AdminOverviewResponse>("/api/admin/overview"), []);
-  const { data, error, loading, lastUpdated, refresh } = usePolling(fetcher, {
-    intervalMs: 6000,
-    onUnauthorized: (error) => {
-      if (onSessionExpired) onSessionExpired(error);
-      else {
-        clearAdminToken();
-        router.replace("/admin/login");
-      }
-    },
-  });
-  const [busyId, setBusyId] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+export function AdminOverview({
+  onSessionExpired,
+}: {
+  onSessionExpired?: (err?: ClientApiError) => void;
+}) {
+  const [data, setData] = useState<AdminOverviewResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  async function bookingAction(b: BookingDTO, action: "cancel" | "complete") {
-    const text = action === "cancel" ? "Cancel this booking?" : "Mark this trip as completed?";
-    if (!window.confirm(text)) return;
-    setBusyId(b.id);
-    setNotice(null);
+  const load = useCallback(async () => {
     try {
-      await apiFetch(`/api/admin/bookings/${b.id}`, { method: "POST", json: { action } });
+      const res = await apiFetch<AdminOverviewResponse>("/api/admin/overview");
+      setData(res);
+      setError(null);
     } catch (err) {
-      setNotice(err instanceof Error ? err.message : "Action failed");
-    } finally {
-      setBusyId(null);
-      void refresh();
+      if (err instanceof ClientApiError && err.status === 401) {
+        if (onSessionExpired) onSessionExpired(err);
+        return;
+      }
+      setError(err instanceof Error ? err.message : "Could not load overview");
     }
-  }
+  }, [onSessionExpired]);
 
-  if (loading && !data) {
+  useEffect(() => {
+    void load();
+    const timer = window.setInterval(() => {
+      void load();
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [load]);
+
+  if (!data && !error) {
     return (
-      <div className="flex justify-center py-16 text-slate-400">
+      <div className="flex justify-center py-12 text-slate-400">
         <Spinner />
-      </div>
-    );
-  }
-
-  if (error && !data) {
-    return (
-      <div className="space-y-4 py-6">
-        <Alert kind="error">{error}</Alert>
-        <p className="text-sm text-slate-600">The overview could not be loaded. Your session is still saved.</p>
-        <Button onClick={() => void refresh()}>Retry loading overview</Button>
       </div>
     );
   }
@@ -62,89 +69,24 @@ export function AdminOverview({ onSessionExpired }: { onSessionExpired?: (error?
   const stats = data?.stats;
 
   return (
-    <div>
-      <div className="flex items-center justify-between text-xs text-slate-500">
-        <span>{error ? `Connection problem – retrying (${error})` : "Live overview"}</span>
-        <button type="button" onClick={() => void refresh()} className="font-semibold text-emerald-700">
-          {lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString("en-IN")}` : "Refresh"}
-        </button>
-      </div>
-
-      {notice ? (
-        <div className="mt-3">
-          <Alert kind="error">{notice}</Alert>
-        </div>
-      ) : null}
+    <div className="space-y-6">
+      {error ? <Alert kind="error">{error}</Alert> : null}
 
       {stats ? (
-        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
-          <Stat label="Towns" value={stats.totalTowns} tone="emerald" />
-          <Stat label="Directory places" value={stats.totalListings} tone="sky" />
-          <Stat label="Open requests" value={stats.openBookings} tone="amber" />
-          <Stat label="Active trips" value={stats.activeTrips} tone="emerald" />
-          <Stat label="Completed today" value={stats.completedToday} tone="slate" />
-          <Stat label="Active drivers" value={stats.activeDrivers} tone="sky" />
-          <Stat label="Total drivers" value={stats.totalDrivers} tone="slate" />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <StatCard label="Total drivers" value={stats.totalDrivers} tone="slate" />
+          <StatCard label="Active drivers" value={stats.activeDrivers} tone="sky" />
+          <StatCard label="Total towns" value={stats.totalTowns} tone="emerald" />
+          <StatCard label="Total listings" value={stats.totalListings} tone="amber" />
         </div>
       ) : null}
 
-      <SectionTitle>Active Trips (locked)</SectionTitle>
-      {data?.activeTrips.length ? (
-        <div className="grid gap-3 md:grid-cols-2">
-          {data.activeTrips.map((b) => (
-            <BookingCard key={b.id} booking={b} showCustomer showDriver highlight>
-              <Button size="sm" loading={busyId === b.id} onClick={() => void bookingAction(b, "complete")}>
-                Mark completed
-              </Button>
-              <Button size="sm" variant="ghost" disabled={busyId === b.id} onClick={() => void bookingAction(b, "cancel")}>
-                Cancel
-              </Button>
-            </BookingCard>
-          ))}
-        </div>
-      ) : (
-        <EmptyState emoji="🛣️" title="No active trips" text="Locked trips appear here with driver and customer details." />
-      )}
-
-      <SectionTitle>Recent Bookings</SectionTitle>
-      {data?.recentBookings.length ? (
-        <div className="grid gap-3 md:grid-cols-2">
-          {data.recentBookings.map((b) => (
-            <BookingCard key={b.id} booking={b} showCustomer showDriver>
-              {b.status === "open" ? (
-                <Button size="sm" variant="outline" loading={busyId === b.id} onClick={() => void bookingAction(b, "cancel")}>
-                  Cancel stale request
-                </Button>
-              ) : null}
-            </BookingCard>
-          ))}
-        </div>
-      ) : (
-        <EmptyState emoji="🧾" title="No bookings yet" text="Customer requests will show up here." />
-      )}
-    </div>
-  );
-}
-
-function Stat({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: number;
-  tone: "amber" | "emerald" | "slate" | "sky";
-}) {
-  const tones = {
-    amber: "bg-amber-50 text-amber-900 ring-amber-200",
-    emerald: "bg-emerald-50 text-emerald-900 ring-emerald-200",
-    slate: "bg-slate-50 text-slate-900 ring-slate-200",
-    sky: "bg-sky-50 text-sky-900 ring-sky-200",
-  }[tone];
-  return (
-    <div className={`rounded-2xl p-3 ring-1 ${tones}`}>
-      <p className="text-2xl font-extrabold tabular-nums">{value}</p>
-      <p className="text-xs font-medium opacity-80">{label}</p>
+      <SectionTitle>Directory Status</SectionTitle>
+      <EmptyState
+        emoji="📍"
+        title="Directory & Services Active"
+        text="Manage towns, global & town-specific listings, service providers, and promo popups from the tabs above."
+      />
     </div>
   );
 }

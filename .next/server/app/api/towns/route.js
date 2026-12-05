@@ -1,0 +1,12 @@
+var R=require("../../../chunks/[turbopack]_runtime.js")("server/app/api/towns/route.js")
+R.c("server/chunks/[root-of-the-server]__006834p_rujlp._.js")
+R.c("server/chunks/_0qkq20fqj5uf9._.js")
+R.c("server/chunks/node_modules_next_1qqukcthp4yek._.js")
+R.c("server/chunks/_1m-yugd8w-_58._.js")
+R.c("server/chunks/_0he7robo02lbw._.js")
+R.c("server/chunks/[root-of-the-server]__15bjnu5yieigz._.js")
+R.c("server/chunks/_0ou19ckavqtzd._.js")
+R.c("server/chunks/_1jkrxpk5rp2hf._.js")
+R.c("server/chunks/_next-internal_server_app_api_towns_route_actions_0zu7c16ncvocu.js")
+R.m(54565)
+module.exports=R.m(54565).exports

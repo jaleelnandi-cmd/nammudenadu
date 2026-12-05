@@ -5,9 +5,6 @@ import { useState } from "react";
 import {
   DriverRatingBadge,
   DriverReviewsModal,
-  RateDriverModal,
-  type RateDriverTarget,
-  type ReviewSavedPayload,
 } from "@/components/StarRating";
 import { Alert, Button, MobileText, buttonClass } from "@/components/ui";
 import type { CategoryMeta } from "@/lib/categories";
@@ -38,7 +35,6 @@ export function DriverDirectoryList({
 }) {
   const [drivers, setDrivers] = useState<DriverContact[]>(initialDrivers);
   const [calledDriverId, setCalledDriverId] = useState<number | null>(null);
-  const [rateTarget, setRateTarget] = useState<RateDriverTarget | null>(null);
   const [reviewsDriver, setReviewsDriver] = useState<DriverContact | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
@@ -60,34 +56,6 @@ export function DriverDirectoryList({
         if (res.callId) saveDriverCallId(d.id, res.callId);
       })
       .catch(() => undefined);
-  }
-
-  function openCallRating(d: DriverContact) {
-    setRateTarget({
-      source: "call",
-      driver: d,
-      callId: getDriverCallId(d.id),
-    });
-  }
-
-  function handleReviewSubmitted(payload: ReviewSavedPayload) {
-    setDrivers((prev) =>
-      prev.map((d) =>
-        d.id === payload.driverStats.driverId
-          ? {
-              ...d,
-              averageRating: payload.driverStats.averageRating,
-              reviewCount: payload.driverStats.reviewCount,
-            }
-          : d,
-      ),
-    );
-    setToast(
-      payload.updated
-        ? "Thank you! Your rating has been updated."
-        : "Thank you for rating! നന്ദി 🙏",
-    );
-    window.setTimeout(() => setToast(null), 4500);
   }
 
   return (
@@ -124,9 +92,6 @@ export function DriverDirectoryList({
                       {d.name}
                     </p>
                     <DriverRatingBadge
-                      averageRating={d.averageRating}
-                      reviewCount={d.reviewCount}
-                      onClick={() => setReviewsDriver(d)}
                     />
                   </div>
                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
@@ -148,12 +113,6 @@ export function DriverDirectoryList({
                 </div>
               </div>
 
-              {justCalled ? (
-                <div className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-amber-200">
-                  Called <strong>{firstName}</strong>? Share a quick star rating after your call or ride!
-                </div>
-              ) : null}
-
               <div className="mt-3 flex gap-2">
                 <a
                   href={telHref(d.mobile)}
@@ -171,33 +130,16 @@ export function DriverDirectoryList({
                   </svg>
                   Call {firstName}
                 </a>
-                <Button
-                  type="button"
-                  variant={justCalled ? "primary" : "outline"}
-                  size="lg"
-                  onClick={() => openCallRating(d)}
-                  className="shrink-0 px-3.5"
-                >
-                  ★ Rate
-                </Button>
               </div>
             </li>
           );
         })}
       </ul>
 
-      <RateDriverModal
-        open={rateTarget !== null}
-        target={rateTarget}
-        onClose={() => setRateTarget(null)}
-        onSubmitted={handleReviewSubmitted}
-      />
-
       <DriverReviewsModal
         open={reviewsDriver !== null}
         driver={reviewsDriver}
         onClose={() => setReviewsDriver(null)}
-        onRateClick={(d) => openCallRating(d)}
       />
     </>
   );
