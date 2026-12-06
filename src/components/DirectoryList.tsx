@@ -450,130 +450,101 @@ export function DirectoryList({
         </div>
       ) : null}
 
-      {showSubSections ? (
+      {showSubSections && selectedSub === "all" ? (
         <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-3.5">
           <div className="mb-3 flex items-center justify-between">
             <span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">
               🗂️ വിഭാഗങ്ങൾ തിരഞ്ഞെടുക്കുക (Sub-Sections)
             </span>
-            {selectedSub !== "all" ? (
-              <button
-                type="button"
-                onClick={() => setSelectedSub("all")}
-                className="text-[11px] font-bold text-emerald-700 hover:underline"
-              >
-                Show All ({subSectionItems.totalCount})
-              </button>
-            ) : null}
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <button
               type="button"
               onClick={() => setSelectedSub("all")}
-              className={`group flex cursor-pointer flex-col items-center justify-between rounded-2xl border p-3.5 text-center transition ${
-                selectedSub === "all"
-                  ? "border-emerald-600 bg-emerald-700 text-white shadow-md"
-                  : "border-slate-200/90 bg-white text-slate-800 shadow-sm hover:-translate-y-0.5 hover:border-emerald-300"
-              }`}
+              className="group flex cursor-pointer flex-col items-center justify-between rounded-2xl border border-emerald-600 bg-emerald-700 p-3.5 text-center text-white shadow-md transition"
             >
               <span className="text-2xl leading-none">📋</span>
               <span className="mt-2 block text-xs font-extrabold leading-snug break-words">
                 എല്ലാം (All)
               </span>
-              <span
-                className={`mt-0.5 block text-[10px] leading-tight break-words ${
-                  selectedSub === "all" ? "text-emerald-100" : "text-slate-500"
-                }`}
-              >
+              <span className="mt-0.5 block text-[10px] leading-tight text-emerald-100 break-words">
                 All listings
               </span>
-              <span
-                className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                  selectedSub === "all"
-                    ? "bg-white/20 text-white"
-                    : "bg-emerald-50 text-emerald-800"
-                }`}
-              >
+              <span className="mt-2 inline-block rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-bold text-white">
                 {subSectionItems.totalCount}
               </span>
             </button>
 
-            {subSectionItems.list.map((sub) => {
-              const active = selectedSub === sub.slug;
-              return (
-                <button
-                  key={sub.slug}
-                  type="button"
-                  onClick={() => {
-                    setSelectedSub(sub.slug);
-                    window.setTimeout(() => {
-                      document
-                        .getElementById("active-subsection-panel")
-                        ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-                    }, 50);
-                  }}
-                  className={`group flex cursor-pointer flex-col items-center justify-between rounded-2xl border p-3.5 text-center transition ${
-                    active
-                      ? "border-emerald-600 bg-emerald-700 text-white shadow-md"
-                      : "border-slate-200/90 bg-white text-slate-800 shadow-sm hover:-translate-y-0.5 hover:border-emerald-300"
-                  }`}
-                >
-                  <span className="text-2xl leading-none">{sub.emoji}</span>
-                  <span className="mt-2 block text-xs font-extrabold leading-snug break-words">
-                    {sub.malayalam}
-                  </span>
-                  <span
-                    className={`mt-0.5 block text-[10px] leading-tight break-words ${
-                      active ? "text-emerald-100" : "text-slate-500"
-                    }`}
-                  >
-                    {sub.name}
-                  </span>
-                  <span
-                    className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                      active
-                        ? "bg-white/20 text-white"
-                        : "bg-emerald-50 text-emerald-800"
-                    }`}
-                  >
-                    {sub.count}
-                  </span>
-                </button>
-              );
-            })}
+            {subSectionItems.list.map((sub) => (
+              <button
+                key={sub.slug}
+                type="button"
+                onClick={() => {
+                  setSelectedSub(sub.slug);
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                className="group flex cursor-pointer flex-col items-center justify-between rounded-2xl border border-slate-200/90 bg-white p-3.5 text-center text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300"
+              >
+                <span className="text-2xl leading-none">{sub.emoji}</span>
+                <span className="mt-2 block text-xs font-extrabold leading-snug break-words">
+                  {sub.malayalam}
+                </span>
+                <span className="mt-0.5 block text-[10px] leading-tight text-slate-500 break-words">
+                  {sub.name}
+                </span>
+                <span className="mt-2 inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                  {sub.count}
+                </span>
+              </button>
+            ))}
           </div>
         </div>
       ) : null}
 
-      {selectedSub !== "all" ? (
-        <div id="active-subsection-panel" className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5">
-          <div className="text-xs font-bold text-amber-950">
-            <span>തിരഞ്ഞെടുത്ത വിഭാഗം: </span>
-            <span className="font-extrabold">
-              {subSectionItems.list.find((s) => s.slug === selectedSub)?.malayalam ??
-                selectedSub}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <a
-              href={`/add-number?section=${encodeURIComponent(section.slug)}&sub=${encodeURIComponent(selectedSub)}${selectedTownName ? `&town=${encodeURIComponent(selectedTownName)}` : ""}`}
-              className="inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-800"
-            >
-              <span>＋</span>
-              <span>ഈ വിഭാഗത്തിൽ നമ്പർ ചേർക്കുക</span>
-            </a>
-            <button
-              type="button"
-              onClick={() => setSelectedSub("all")}
-              className="cursor-pointer rounded-xl border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100"
-            >
-              എല്ലാം കാണുക
-            </button>
-          </div>
-        </div>
-      ) : null}
+      {showSubSections && selectedSub !== "all" ? (() => {
+        const activeSubMeta = subSectionItems.list.find((s) => s.slug === selectedSub);
+        return (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 p-4 text-white shadow-md">
+              <div className="flex items-center gap-3">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white text-3xl shadow-sm">
+                  <span aria-hidden="true">{activeSubMeta?.emoji ?? "🏷️"}</span>
+                </div>
+                <div>
+                  <p className="text-lg font-extrabold leading-tight">
+                    {activeSubMeta?.malayalam ?? selectedSub}
+                  </p>
+                  <p className="text-xs text-emerald-100">
+                    {activeSubMeta?.name ?? selectedSub} · {activeSubMeta?.count ?? 0} listings
+                  </p>
+                </div>
+              </div>
 
+              <button
+                type="button"
+                onClick={() => setSelectedSub("all")}
+                className="cursor-pointer shrink-0 rounded-xl bg-white/15 px-3 py-2 text-xs font-extrabold text-white backdrop-blur-sm hover:bg-white/25"
+              >
+                ← എല്ലാ വിഭാഗങ്ങളും
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5">
+              <span className="text-xs font-bold text-emerald-950">
+                ഈ വിഭാഗത്തിൽ പുതിയ നമ്പർ ചേർക്കണോ?
+              </span>
+              <a
+                href={`/add-number?section=${encodeURIComponent(section.slug)}&sub=${encodeURIComponent(selectedSub)}${selectedTownName ? `&town=${encodeURIComponent(selectedTownName)}` : ""}`}
+                className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-800"
+              >
+                <span>＋</span>
+                <span>Add Number</span>
+              </a>
+            </div>
+          </div>
+        );
+      })() : null}
       <div className="relative flex items-center gap-2">
         <Input
           value={search}
