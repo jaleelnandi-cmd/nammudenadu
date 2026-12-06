@@ -237,6 +237,8 @@ export function ListingManager({
   const [catFilter, setCatFilter] = useState<DirectoryCategory | "all">("all");
   const [serviceFilter, setServiceFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "approved" | "pending">("all");
+  const [expandedId, setExpandedId] = useState<number | null>(null);
 
   const [editing, setEditing] = useState<ListingWithOrder | "new" | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm(""));
@@ -360,6 +362,8 @@ export function ListingManager({
         return false;
       }
       if (catFilter !== "all" && item.category !== catFilter) return false;
+      if (statusFilter === "approved" && !item.isActive) return false;
+      if (statusFilter === "pending" && item.isActive) return false;
       if (
         catFilter === "service" &&
         serviceFilter !== "all" &&
@@ -900,6 +904,33 @@ export function ListingManager({
         </Select>
       </div>
 
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        <button
+          type="button"
+            className={
+              `rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${statusFilter === "all" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`
+            }
+            >
+          📋 All ({regularListings.length})
+        </button>
+        <button
+          type="button"
+            className={
+              `rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${statusFilter === "approved" ? "bg-emerald-700 text-white" : "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200 hover:bg-emerald-100"}`
+            }
+            >
+          ✅ Approved ({regularListings.filter((l) => l.isActive).length})
+        </button>
+        <button
+          type="button"
+            className={
+              `rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${statusFilter === "pending" ? "bg-amber-600 text-white" : "bg-amber-50 text-amber-950 ring-1 ring-amber-300 hover:bg-amber-100"}`
+            }
+            >
+          🟡 Pending ({regularListings.filter((l) => !l.isActive).length})
+        </button>
+      </div>
+
       {catFilter === "service" ? (
         <div className="mt-2">
           <Select
@@ -1056,14 +1087,40 @@ export function ListingManager({
                   ) : null}
                 </div>
 
-                <h3 className="mt-2 font-bold text-slate-900">{item.name}</h3>
-                <p className="mt-0.5 text-sm text-slate-700">{item.address}</p>
-                {media.cleanNotes ? (
-                  <p className="mt-0.5 text-xs text-slate-600">{media.cleanNotes}</p>
-                ) : null}
-                <p className="mt-1 font-mono text-sm font-bold text-slate-900">
-                  📞 {displayPhone(item.phone)}
-                </p>
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() =>
+                    setExpandedId((prev) => (prev === item.id ? null : item.id))
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setExpandedId((prev) => (prev === item.id ? null : item.id));
+                    }
+                  }}
+                  className="mt-2 cursor-pointer rounded-xl p-1 -mx-1 hover:bg-black/5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="font-bold text-slate-900">{item.name}</h3>
+                    <span className="font-mono text-xs font-extrabold text-slate-800">
+                      📞 {displayPhone(item.phone)}
+                    </span>
+                  </div>
+                  {expandedId === item.id ? (
+                    <div className="mt-1.5 space-y-1 border-t border-slate-200/70 pt-1.5 text-xs text-slate-700">
+                      <p>📍 {item.address}</p>
+                      <p className="font-mono font-bold text-slate-900">
+                        📱 Full Number: {item.phone}
+                      </p>
+                      {media.cleanNotes ? <p>📝 {media.cleanNotes}</p> : null}
+                    </div>
+                  ) : (
+                    <p className="mt-0.5 text-xs text-slate-600">
+                      {item.address} · <span className="underline">Click to view full details</span>
+                    </p>
+                  )}
+                </div>
 
                 {/* Photo & Google Maps Action Links */}
                 <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -1113,7 +1170,7 @@ export function ListingManager({
                       loading={busyId === item.id}
                       onClick={() => void toggleActive(item)}
                     >
-                      {item.isActive ? "⏸ Hide" : "▶ Activate"}
+                      {item.isActive ? "⏸ Hide" : "✅ Approve"}
                     </Button>
                   ) : null}
                   <CallButton

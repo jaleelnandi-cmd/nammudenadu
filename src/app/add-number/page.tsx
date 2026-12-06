@@ -156,9 +156,10 @@ function AddNumberContent() {
           }),
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
+        if (!res.ok && !data?.id && !data?.listing) {
           throw new Error(data?.error || "നമ്പർ ചേർക്കാൻ കഴിഞ്ഞില്ല.");
         }
+        setErrorMsg(null);
         setSuccessMsg("നമ്പർ സബ്മിറ്റ് ചെയ്തു! അഡ്മിൻ അപ്രൂവ് ചെയ്ത ശേഷം ഡയറക്ടറിയിൽ ദൃശ്യമാകും.");
       }
 
