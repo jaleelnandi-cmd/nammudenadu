@@ -1,32 +1,29 @@
 @import "tailwindcss";
 
-html {
+@theme inline {
+  --font-sans: var(--font-sans), var(--font-malayalam), system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root {
   color-scheme: light;
-  -webkit-text-size-adjust: 100%;
-  scroll-padding-top: calc(1rem + env(safe-area-inset-top, 0px));
 }
 
+html,
 body {
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-right: env(safe-area-inset-right, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  padding-left: env(safe-area-inset-left, 0px);
-  -webkit-tap-highlight-color: transparent;
+  font-family: var(--font-sans), var(--font-malayalam), system-ui, -apple-system, sans-serif;
+  color: #0f172a;
+  background-color: #f1f5f9;
+  font-weight: 500;
+  text-rendering: optimizeLegibility;
 }
 
-header.sticky {
-  top: env(safe-area-inset-top, 0px);
-}
-
-button, a, input, select, textarea {
-  touch-action: manipulation;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+h1,
+h2,
+h3,
+h4,
+strong,
+b {
+  color: #020617;
+  font-weight: 800;
 }
