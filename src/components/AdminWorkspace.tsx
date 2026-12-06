@@ -72,6 +72,7 @@ type Notice = { text: string; kind: "warning" | "info"; retry: boolean };
 
 export function AdminWorkspace({ initialTab = "overview" }: { initialTab?: AdminTab }) {
   const [admin, setAdmin] = useState<AdminIdentityWithRole | null>(null);
+  const [pendingOverviewCount, setPendingOverviewCount] = useState<number>(0);
   const [tab, setTab] = useState<AdminTab>(initialTab);
   const [checking, setChecking] = useState(false);
   const [resetting, setResetting] = useState(false);
@@ -150,6 +151,22 @@ export function AdminWorkspace({ initialTab = "overview" }: { initialTab?: Admin
         if (!controller.signal.aborted && generation.current === attempt) setChecking(false);
       });
   }, []);
+
+  useEffect(() => {
+    if (!admin) return;
+    let cancelled = false;
+    apiFetch<{ listings?: Array<{ isActive?: boolean; notes?: string | null }> }>("/api/admin/listings")
+      .then((data) => {
+        if (cancelled) return;
+        const list = Array.isArray(data?.listings) ? data.listings : [];
+        const cnt = list.filter((x) => !x.isActive).length;
+        void cnt;
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [admin, tab]);
 
   useEffect(() => {
     restore();
