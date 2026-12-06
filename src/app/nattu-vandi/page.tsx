@@ -2,14 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { and, eq, sql } from "drizzle-orm";
 
-import { MyBookingsLink } from "@/components/MyBookingsLink";
 import { TownBar } from "@/components/TownSelector";
 import { AppShell } from "@/components/ui";
 import { db } from "@/db";
 import { drivers } from "@/db/schema";
 import { ensureSeeded } from "@/db/seed";
 import { CATEGORIES } from "@/lib/categories";
-import { VEHICLE_HUB_NAME, VEHICLE_HUB_NAME_EN, VEHICLE_HUB_TAGLINE } from "@/lib/config";
+import {
+  VEHICLE_HUB_NAME,
+  VEHICLE_HUB_NAME_EN,
+  VEHICLE_HUB_TAGLINE,
+} from "@/lib/config";
 import { resolveServerTown } from "@/lib/towns";
 
 export const metadata: Metadata = {
@@ -27,9 +30,8 @@ const VEHICLE_IMAGES: Record<string, string> = {
 };
 
 /**
- * Dedicated Vehicle Booking Sub-Hub ("നാട്ടുവണ്ടി" / Nattu Vandi)
- * Filtered by the currently selected town/village, with links to My Bookings,
- * the 5 vehicle types, and Driver Portal.
+ * Dedicated Vehicle Sub-Hub ("നാട്ടുവണ്ടി" / Nattu Vandi)
+ * Filtered by the currently selected town/village, showing available vehicle types.
  */
 export default async function NattuVandiPage({
   searchParams,
@@ -71,14 +73,6 @@ export default async function NattuVandiPage({
           : "All local vehicles & drivers"
       }
       back="/"
-      right={
-        <Link
-          href="/driver"
-          className="rounded-full bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-slate-800"
-        >
-          Driver
-        </Link>
-      }
     >
       <div className="mb-4 rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-600 p-4 text-white shadow-sm">
         <p className="text-xs font-bold uppercase tracking-wider text-emerald-100">
@@ -96,9 +90,7 @@ export default async function NattuVandiPage({
         />
       </div>
 
-      <MyBookingsLink />
-
-      <h2 className="mb-3 mt-6 text-sm font-bold uppercase tracking-wide text-slate-500">
+      <h2 className="mb-3 mt-5 text-sm font-bold uppercase tracking-wide text-slate-500">
         Choose a vehicle type
       </h2>
 
