@@ -5,7 +5,7 @@ import { ApiError, fail, handleApiError } from "@/lib/api";
 import { requireAdmin } from "@/lib/guards";
 
 import { GET as checkSession } from "@/app/api/admin/me/route";
-import { POST s endSession } from "@/app/api/admin/logout/route";
+import { POST as endSession } from "@/app/api/admin/logout/route";
 import { GET as overview } from "@/app/api/admin/overview/route";
 import { GET as listDrivers, POST as createDriver } from "@/app/api/admin/drivers/route";
 import { PATCH as updateDriver, DELETE as deleteDriver } from "@/app/api/admin/drivers/[id]/route";
