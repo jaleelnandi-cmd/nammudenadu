@@ -74,6 +74,30 @@ export const DIRECTORY_CATEGORIES: DirectoryCategoryMeta[] = [
     scope: "town",
     badgeClass: "bg-emerald-100 text-emerald-800 ring-emerald-200",
   },
+  {
+    slug: "representatives",
+    name: "Public Representatives",
+    malayalam: "ജനപ്രതിനിധികൾ",
+    emoji: "🤝",
+    scope: "global",
+    badgeClass: "bg-sky-100 text-sky-800 ring-sky-200",
+  },
+  {
+    slug: "home_products",
+    name: "Home Products",
+    malayalam: "വീട്ടിലെ ഉൽപ്പന്നം",
+    emoji: "🧺",
+    scope: "global",
+    badgeClass: "bg-lime-100 text-lime-800 ring-lime-200",
+  },
+  {
+    slug: "institutions_finance",
+    name: "Institutions, Banks & Finance",
+    malayalam: "പൊതുസ്ഥാപനങ്ങൾ · ബാങ്ക് & ഫിനാൻഷ്യൽ",
+    emoji: "🏦",
+    scope: "global",
+    badgeClass: "bg-cyan-100 text-cyan-800 ring-cyan-200",
+  },
 ];
 
 export const GLOBAL_DIRECTORY_CATEGORIES: DirectoryCategory[] = [
@@ -83,6 +107,9 @@ export const GLOBAL_DIRECTORY_CATEGORIES: DirectoryCategory[] = [
   "hospital",
   "hotel",
   "service",
+  "representatives",
+  "home_products",
+  "institutions_finance",
 ];
 
 export function isGlobalDirectoryCategory(category: DirectoryCategory): boolean {
@@ -380,6 +407,45 @@ export const DIRECTORY_SECTIONS: DirectorySectionMeta[] = [
     gradient: "from-orange-500 to-amber-700",
     scope: "global",
     categories: ["hotel"],
+  },
+  {
+    slug: "representatives",
+    href: "/directory/representatives",
+    title: "Public Representatives",
+    shortTitle: "Representatives",
+    malayalam: "ജനപ്രതിനിധികൾ",
+    shortMl: "ജനപ്രതിനിധികൾ",
+    subtitle: "Janapratinidhikal & Public / Social Workers",
+    emoji: "🤝",
+    gradient: "from-sky-500 to-blue-700",
+    scope: "global",
+    categories: ["representatives"],
+  },
+  {
+    slug: "home_products",
+    href: "/directory/home_products",
+    title: "Home Products",
+    shortTitle: "Home Products",
+    malayalam: "വീട്ടിലെ ഉൽപ്പന്നം",
+    shortMl: "വീട്ടിലെ ഉൽപ്പന്നം",
+    subtitle: "Homemade Products & Local Makers Contact",
+    emoji: "🧺",
+    gradient: "from-lime-500 to-emerald-700",
+    scope: "global",
+    categories: ["home_products"],
+  },
+  {
+    slug: "institutions_finance",
+    href: "/directory/institutions_finance",
+    title: "Institutions, Banks & Finance",
+    shortTitle: "Banks & Finance",
+    malayalam: "പൊതുസ്ഥാപനങ്ങൾ · ബാങ്ക് & ഫിനാൻഷ്യൽ",
+    shortMl: "ബാങ്ക് & സ്ഥാപനങ്ങൾ",
+    subtitle: "Public Institutions, Banks, Co-op & Financial Services",
+    emoji: "🏦",
+    gradient: "from-cyan-500 to-teal-700",
+    scope: "global",
+    categories: ["institutions_finance"],
   },
 ];
 

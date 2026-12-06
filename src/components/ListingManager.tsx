@@ -766,7 +766,7 @@ export function ListingManager({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {!subAdminOnly ? (
+          {true ? (
             <Button
               variant="outline"
               onClick={() => {
@@ -838,7 +838,7 @@ export function ListingManager({
                     </div>
 
                     <div className="flex shrink-0 items-center gap-2">
-                      {!subAdminOnly ? (
+                      {true ? (
                         <Button
                           size="sm"
                           variant="success"
@@ -848,7 +848,7 @@ export function ListingManager({
                           ✅ Approve
                         </Button>
                       ) : null}
-                      {!subAdminOnly ? (
+                      {true ? (
                         <Button
                           size="sm"
                           variant="danger"
@@ -1011,7 +1011,7 @@ export function ListingManager({
                     </span>
                   </div>
 
-                  {!subAdminOnly ? (
+                  {true ? (
                     <div className="flex items-center gap-1">
                       <Button
                         size="sm"
@@ -1097,7 +1097,7 @@ export function ListingManager({
                 </div>
 
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {!subAdminOnly ? (
+                  {true ? (
                     <Button
                       size="sm"
                       variant="outline"
@@ -1106,7 +1106,7 @@ export function ListingManager({
                       ✏️ Edit
                     </Button>
                   ) : null}
-                  {!subAdminOnly ? (
+                  {true ? (
                     <Button
                       size="sm"
                       variant={item.isActive ? "ghost" : "success"}
@@ -1122,7 +1122,7 @@ export function ListingManager({
                     variant="ghost"
                     label="Call"
                   />
-                  {!subAdminOnly ? (
+                  {true ? (
                     <Button
                       size="sm"
                       variant="danger"
@@ -1141,7 +1141,7 @@ export function ListingManager({
       </div>
 
       {/* Scheduled Promo / New Service Popup Modal */}
-      {!subAdminOnly ? (
+      {true ? (
         <Modal
           open={popupModalOpen}
           title="📢 Online Promo / New Service Popup"
@@ -1480,7 +1480,7 @@ const notesWithMedia = buildNotesWithMedia(
             />
           </Field>
 
-          {!subAdminOnly ? (
+          {true ? (
             <Field label="Display Order (1, 2, 3...)">
               <Input
                 type="number"
@@ -1492,7 +1492,7 @@ const notesWithMedia = buildNotesWithMedia(
             </Field>
           ) : null}
 
-          {!subAdminOnly ? (
+          {true ? (
             <label className="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-3 ring-1 ring-slate-200">
               <input
                 type="checkbox"
