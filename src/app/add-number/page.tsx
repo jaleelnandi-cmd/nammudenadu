@@ -159,7 +159,7 @@ function AddNumberContent() {
         if (!res.ok) {
           throw new Error(data?.error || "നമ്പർ ചേർക്കാൻ കഴിഞ്ഞില്ല.");
         }
-        setSuccessMsg("ഡയറക്ടറി നമ്പർ വിജയകരമായി ചേർത്തു!");
+        setSuccessMsg("നമ്പർ സബ്മിറ്റ് ചെയ്തു! അഡ്മിൻ അപ്രൂവ് ചെയ്ത ശേഷം ഡയറക്ടറിയിൽ ദൃശ്യമാകും.");
       }
 
       setName("");

@@ -3,18 +3,19 @@ import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
 import { db } from "@/db";
 import { directoryListings, towns } from "@/db/schema";
 import { ensureSeeded } from "@/db/seed";
-import { fail, handleApiError, ok } from "@/lib/api";
-import { getDirectoryCategory, getDirectorySection } from "@/lib/directory";
+import { ApiError, fail, handleApiError, ok, parseJson } from "@/lib/api";
+import {
+  getDirectoryCategory,
+  getDirectorySection,
+  isGlobalDirectoryCategory,
+} from "@/lib/directory";
 import { toDirectoryListingDTO } from "@/lib/dto";
+import { createListingSchema } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
 /**
  * GET /api/directory?town=<slug|all>&section=<slug>&category=<cat> (public)
- *  - Global categories (government, school, emergency, hospital, hotel):
- *    ALWAYS returned across ALL towns/villages regardless of selected town.
- *  - Town-specific categories (shop):
- *    Filtered strictly by the selected town/village (or all active towns when town=all).
  */
 export async function GET(req: Request) {
   try {
@@ -47,7 +48,6 @@ export async function GET(req: Request) {
 
     if (!isGlobalScope) {
       if (townSlug && townSlug !== "all") {
-        // Town-specific items match selected town, while global items still appear
         conditions.push(
           or(
             eq(directoryListings.isGlobal, true),
@@ -60,7 +60,6 @@ export async function GET(req: Request) {
         );
       }
     } else {
-      // Global items appear regardless of town, even if townId is null or linked
       conditions.push(
         or(
           eq(directoryListings.isGlobal, true),
@@ -80,6 +79,73 @@ export async function GET(req: Request) {
     return ok({
       listings: rows.map((r) => toDirectoryListingDTO(r.listing, r.town)),
     });
+  } catch (err) {
+    return handleApiError(err);
+  }
+}
+
+/**
+ * POST /api/directory (public submission -> saved as pending approval isActive: false
+ * so admin can approve or remove in /admin)
+ */
+export async function POST(req: Request) {
+  try {
+    await ensureSeeded();
+    const data = await parseJson(req, createListingSchema);
+
+    const isGlobal = isGlobalDirectoryCategory(data.category);
+    let town: typeof towns.$inferSelect | null = null;
+
+    if (!isGlobal) {
+      let resolvedTownId = data.townId ?? null;
+      if (!resolvedTownId) {
+        const [firstTown] = await db
+          .select()
+          .from(towns)
+          .where(eq(towns.isActive, true))
+          .limit(1);
+        resolvedTownId = firstTown?.id ?? null;
+      }
+
+      if (!resolvedTownId) {
+        throw new ApiError(400, "Please select a town/village.");
+      }
+
+      const [found] = await db
+        .select()
+        .from(towns)
+        .where(eq(towns.id, resolvedTownId))
+        .limit(1);
+
+      if (!found) {
+        throw new ApiError(404, "Selected town/village was not found.");
+      }
+      town = found;
+    }
+
+    const [created] = await db
+      .insert(directoryListings)
+      .values({
+        townId: isGlobal ? null : town!.id,
+        isGlobal,
+        category: data.category,
+        serviceType: data.category === "service" ? (data.serviceType ?? "general") : null,
+        name: data.name,
+        address: data.address || "Nandi Bazar",
+        phone: data.phone,
+        notes: data.notes ?? null,
+        // Pending admin approval by default so admin can approve or remove
+        isActive: false,
+      })
+      .returning();
+
+    return ok(
+      {
+        pendingApproval: true,
+        listing: toDirectoryListingDTO(created, town),
+      },
+      { status: 201 },
+    );
   } catch (err) {
     return handleApiError(err);
   }
