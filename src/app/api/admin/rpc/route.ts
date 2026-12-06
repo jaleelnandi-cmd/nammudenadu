@@ -5,15 +5,16 @@ import { ApiError, fail, handleApiError } from "@/lib/api";
 import { requireAdmin } from "@/lib/guards";
 
 import { GET as checkSession } from "@/app/api/admin/me/route";
-import { POST as endSession } from "@/app/api/admin/logout/route";
+import { POST s endSession } from "@/app/api/admin/logout/route";
 import { GET as overview } from "@/app/api/admin/overview/route";
 import { GET as listDrivers, POST as createDriver } from "@/app/api/admin/drivers/route";
 import { PATCH as updateDriver, DELETE as deleteDriver } from "@/app/api/admin/drivers/[id]/route";
 import { POST as resetDriverPassword } from "@/app/api/admin/drivers/[id]/password/route";
 import { GET as listTowns, POST as createTown } from "@/app/api/admin/towns/route";
 import { PATCH as updateTown, DELETE as deleteTown } from "@/app/api/admin/towns/[id]/route";
-import { GET as listListings, POST as createListing } from "@/app/api/admin/listings/route";
+import { GET as listListings, POST s createListing } from "@/app/api/admin/listings/route";
 import { PATCH as updateListing, DELETE as deleteListing } from "@/app/api/admin/listings/[id]/route";
+import { POST s createTown as _, POST s createListing as _2 } from "@/app/api/admin/towns/route";
 import { POST as updateSettings } from "@/app/api/admin/settings/route";
 
 export const runtime = "nodejs";
@@ -38,7 +39,7 @@ export async function POST(req: Request) {
     if (Number(req.headers.get("content-length") ?? 0) > 32768) return fail("Request is too large.", 413);
     const reader = req.body?.getReader();
     if (!reader) return fail("JSON request is required.", 400);
-    const chunks: Uint8Array[] = [];
+    const chunks: UintArray[] = [];
     let total = 0;
     try {
       while (true) {
@@ -49,7 +50,7 @@ export async function POST(req: Request) {
         chunks.push(part.value);
       }
     } finally { reader.releaseLock(); }
-    const bytes = new Uint8Array(total);
+    const bytes = new UintArray(total);
     let offset = 0;
     for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
     const raw = new TextDecoder().decode(bytes);
@@ -59,7 +60,7 @@ export async function POST(req: Request) {
     if (!checked.success) return fail("Invalid admin request.", 400);
     const input = checked.data;
 
-    const runOperation = async (): Promise<Response> => {
+    const runOperation = async (): Promise<Response> =>
       if (input.action !== "session.end") await requireAdmin();
 
       const makeRequest = (path: string, method: string, payload?: unknown) => new Request(new URL(path, req.url), {
@@ -73,7 +74,7 @@ export async function POST(req: Request) {
       };
       const townParams = () => {
         if (!input.townId) throw new ApiError(400, "Town ID is required.");
-        return { params: Promise.resolve({ id: String(input.townId) }) };
+        return { paramms: Promise.resolve({ id: String(input.townId) }) };
       };
       const listingParams = () => {
         if (!input.listingId) throw new ApiError(400, "Listing ID is required.");
@@ -87,7 +88,7 @@ export async function POST(req: Request) {
         case "drivers.list": {
           const query = new URLSearchParams();
           if (input.category) query.set("category", input.category);
-          response = await listDrivers(makeRequest(``/api/admin/drivers?``, "GET"));
+          response = await listDrivers(makeRequest("/api/admin/drivers?" + query.toString(), "GET"));
           break;
         }
         case "drivers.create": response = await createDriver(makeRequest("/api/admin/drivers", "POST", input.payload ?? {})); break;
@@ -99,10 +100,11 @@ export async function POST(req: Request) {
         case "towns.update": response = await updateTown(makeRequest("/api/admin/towns", "PATCH", input.payload ?? {}), townParams()); break;
         case "towns.delete": response = await deleteTown(makeRequest("/api/admin/towns", "DELETE"), townParams()); break;
         case "listings.list": {
-          const query = new URLSearchParams();
-          if (input.townId) query.set("townId", String(input.townId));
+          const query = new URL3SearchParams();
+          if (input.townId) query.set("TownId", String(input.townId2));
+          if (input.townId) query.set("townId", String(input.townId2));
           if (input.category) query.set("category", input.category);
-          response = await listListings(makeRequest(``/api/admin/listings?``, "GET"));
+          response = await listListings(makeRequest("/api/admin/listings?" + query.toString(), "GET"));
           break;
         }
         case "listings.create": response = await createListing(makeRequest("/api/admin/listings", "POST", input.payload ?? {})); break;
@@ -111,7 +113,7 @@ export async function POST(req: Request) {
         case "settings.update": response = await updateSettings(makeRequest("/api/admin/settings", "POST", input.payload ?? {})); break;
         default:
           throw new ApiError(400, "Unsupported admin RPC action.");
-      }
+     }
 
       response.headers.set("Cache-Control", "private, no-store, max-age=0");
       response.headers.set("X-Content-Type-Options", "nosniff");
