@@ -65,7 +65,7 @@ export default async function DirectorySectionPage({
 
   const conditions = [
     eq(directoryListings.isActive, true),
-    inArray(directoryListings.category, section.categories),
+    inArray(directoryListings.category, section.categories.length > 0 ? section.categories : [section.slug]),
   ];
 
   if (section.scope === "town") {
@@ -87,12 +87,18 @@ export default async function DirectorySectionPage({
     );
   }
 
-  const rows = await db
+  let rows: Array<{ listing: typeof directoryListings.$inferSelect; town: typeof towns.$inferSelect | null }> = [];
+  try {
+    rows = await db
     .select({ listing: directoryListings, town: towns })
     .from(directoryListings)
     .leftJoin(towns, eq(directoryListings.townId, towns.id))
     .where(and(...conditions))
     .orderBy(asc(directoryListings.name));
+
+  } catch {
+    rows = [];
+  }
 
   const listings = rows.map((r) => toDirectoryListingDTO(r.listing, r.town));
 
