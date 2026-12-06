@@ -185,13 +185,13 @@ function getGoogleMapsHref(item: ListingWithOrder, explicitMapUrl: string): stri
 }
 
 function getAdminMatchScore(item: ListingWithOrder, q: string): number {
-  const name = item.name.toLowerCase();
-  const address = item.address.toLowerCase();
-  const town = item.townName.toLowerCase();
-  const phone = item.phone.toLowerCase();
+  const name = String(item.name ?? "").toLowerCase();
+  const address = String(item.address ?? "").toLowerCase();
+  const town = String(item.townName ?? "").toLowerCase();
+  const phone = String(item.phone ?? "").toLowerCase();
   const st = getServiceType(item.serviceType);
-  const stName = st?.name.toLowerCase() ?? "";
-  const stMl = st?.malayalam.toLowerCase() ?? "";
+  const stName = String(st?.name ?? "").toLowerCase();
+  const stMl = String(st?.malayalam ?? "").toLowerCase();
 
   if (name.startsWith(q)) return 0;
 
