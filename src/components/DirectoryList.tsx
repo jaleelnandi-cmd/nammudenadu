@@ -471,7 +471,7 @@ export function DirectoryList({
             <button
               type="button"
               onClick={() => setSelectedSub("all")}
-              className={`group flex flex-col items-center justify-between rounded-2xl border p-3.5 text-center transition ${
+              className={`group flex cursor-pointer flex-col items-center justify-between rounded-2xl border p-3.5 text-center transition ${
                 selectedSub === "all"
                   ? "border-emerald-600 bg-emerald-700 text-white shadow-md"
                   : "border-slate-200/90 bg-white text-slate-800 shadow-sm hover:-translate-y-0.5 hover:border-emerald-300"
@@ -506,7 +506,7 @@ export function DirectoryList({
                   key={sub.slug}
                   type="button"
                   onClick={() => setSelectedSub(sub.slug)}
-                  className={`group flex flex-col items-center justify-between rounded-2xl border p-3.5 text-center transition ${
+                  className={`group flex cursor-pointer flex-col items-center justify-between rounded-2xl border p-3.5 text-center transition ${
                     active
                       ? "border-emerald-600 bg-emerald-700 text-white shadow-md"
                       : "border-slate-200/90 bg-white text-slate-800 shadow-sm hover:-translate-y-0.5 hover:border-emerald-300"
@@ -535,6 +535,34 @@ export function DirectoryList({
                 </button>
               );
             })}
+          </div>
+        </div>
+      ) : null}
+
+      {selectedSub !== "all" ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5">
+          <div className="text-xs font-bold text-amber-950">
+            <span>തിരഞ്ഞെടുത്ത വിഭാഗം: </span>
+            <span className="font-extrabold">
+              {subSectionItems.list.find((s) => s.slug === selectedSub)?.malayalam ??
+                selectedSub}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <a
+              href={`/add-number?section=${encodeURIComponent(section.slug)}&sub=${encodeURIComponent(selectedSub)}${selectedTownName ? `&town=${encodeURIComponent(selectedTownName)}` : ""}`}
+              className="inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-800"
+            >
+              <span>＋</span>
+              <span>ഈ വിഭാഗത്തിൽ നമ്പർ ചേർക്കുക</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => setSelectedSub("all")}
+              className="cursor-pointer rounded-xl border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100"
+            >
+              എല്ലാം കാണുക
+            </button>
           </div>
         </div>
       ) : null}
