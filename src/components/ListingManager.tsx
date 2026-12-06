@@ -1458,12 +1458,6 @@ export function ListingManager({
     </Select>
   </Field>
 ) : null}
-const notesWithMedia = buildNotesWithMedia(
-  form.notes,
-  form.photoUrl,
-  form.mapUrl,
-  form.category === "shop" ? form.serviceType : "",
-);
           </Field>
 
           <Field
