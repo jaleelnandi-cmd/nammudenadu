@@ -22,8 +22,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * Compact Community Hub Home Screen ("നമ്മുടെ നാട്" / Nammude Nadu)
- * - Fits Town Selector, Town-Specific Cards (നാട്ടുവണ്ടി & കടകൾ & വ്യാപാരങ്ങൾ),
- *   and Common Categories comfortably on a mobile screen.
+ * - Features custom Nammude Naadu emblem banner & light Indian tricolor background.
  */
 export default async function HomePage({
   searchParams,
@@ -102,31 +101,33 @@ export default async function HomePage({
     : "";
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-white sm:my-6 sm:min-h-[calc(100dvh-3rem)] sm:rounded-3xl sm:shadow-xl sm:ring-1 sm:ring-slate-200">
-      {/* Compact Hero */}
-      <header
-        className="relative flex min-h-[164px] flex-col justify-between overflow-hidden bg-[#0e3f60] bg-cover bg-center px-4 pb-3.5 pt-3.5 text-white sm:rounded-t-3xl"
-        style={{ backgroundImage: "url('/images/hero-bg.png')" }}
-      >
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/60 via-slate-950/15 to-emerald-950/90" />
+    <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden bg-white sm:my-6 sm:min-h-[calc(100dvh-3rem)] sm:rounded-3xl sm:shadow-xl sm:ring-1 sm:ring-slate-200">
+      {/* Light Indian Flag Watercolor Background */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat opacity-25"
+        style={{ backgroundImage: "url('/publictricolor-bg.png.png')" }}
+      />
+      {/* Soft white overlay so text and cards stay crisp and readable */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/40 via-white/65 to-white/75"
+      />
 
-        <div className="relative flex items-center justify-between gap-2">
-          <span className="rounded-full bg-slate-950/45 px-2.5 py-0.5 text-[11px] font-semibold tracking-wider text-emerald-100 ring-1 ring-white/20 backdrop-blur-sm">
-            Namaskaram 🙏
-          </span>
-        </div>
-
-        <div className="relative mt-6 flex flex-col items-center text-center">
-          <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
-            {APP_NAME}
-          </h1>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-amber-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
-            {APP_NAME_EN}
-          </p>
-        </div>
+      {/* Custom Nammude Naadu Banner Header */}
+      <header className="relative z-10 w-full overflow-hidden border-b border-sky-200/80 bg-[#d8eeff] sm:rounded-t-3xl">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/publiclogo-banner.png.png"
+          alt={`${APP_NAME} · ${APP_NAME_EN}`}
+          className="block h-auto w-full object-cover"
+        />
+        <span className="absolute left-3 top-2.5 rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-blue-950 shadow-sm ring-1 ring-blue-200/80 backdrop-blur-sm">
+          Namaskaram 🙏
+        </span>
       </header>
 
-      <main className="flex-1 px-3.5 pb-6 pt-3">
+      <main className="relative z-10 flex-1 px-3.5 pb-6 pt-3">
         {/* Compact Town Selector */}
         <div className="space-y-2">
           <TownBar
@@ -140,10 +141,10 @@ export default async function HomePage({
 
         {/* Town-Specific Section: Compact 2-column row (നാട്ടുവണ്ടി + കടകൾ & വ്യാപാരങ്ങൾ) */}
         <div className="mb-2 mt-4 flex items-center justify-between">
-          <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-slate-600">
+          <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">
             📍 {selectedTown ? `${selectedTown.name} Services` : "Town Services"}
           </h2>
-          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 ring-1 ring-emerald-200">
+          <span className="rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-emerald-800 shadow-2xs ring-1 ring-emerald-200">
             Town-specific
           </span>
         </div>
@@ -155,10 +156,10 @@ export default async function HomePage({
             className="group flex flex-col justify-between rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 p-3 text-white shadow-sm transition hover:brightness-105 active:scale-[0.98]"
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 p-1">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1 shadow-xs">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/images/vehicles/auto.png"
+                  src="/auto.png"
                   alt=""
                   className="max-h-full max-w-full object-contain"
                 />
@@ -181,7 +182,7 @@ export default async function HomePage({
           {shopSec ? (
             <Link
               href={`${shopSec.href}${townParam}`}
-              className="group flex flex-col justify-between rounded-2xl border border-emerald-200 bg-gradient-to-br from-white to-emerald-50/70 p-3 text-slate-900 shadow-sm transition hover:border-emerald-300 active:scale-[0.98]"
+              className="group flex flex-col justify-between rounded-2xl border border-emerald-200 bg-white/90 p-3 text-slate-900 shadow-sm backdrop-blur-[2px] transition hover:border-emerald-300 active:scale-[0.98]"
             >
               <div className="flex items-center justify-between gap-2">
                 <span
@@ -208,10 +209,10 @@ export default async function HomePage({
 
         {/* Common Across All Towns */}
         <div className="mb-2 mt-4 flex items-center justify-between">
-          <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-slate-600">
+          <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">
             🌐 Common Across All Towns
           </h2>
-          <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-sky-800 ring-1 ring-sky-200">
+          <span className="rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-sky-800 shadow-2xs ring-1 ring-sky-200">
             All towns
           </span>
         </div>
@@ -228,7 +229,7 @@ export default async function HomePage({
               <Link
                 key={sec.slug}
                 href={href}
-                className="group flex flex-col items-center justify-between rounded-2xl border border-slate-200 bg-white px-2 py-2.5 text-center shadow-sm transition hover:border-emerald-300 hover:bg-blue-50/40 active:scale-[0.98]"
+                className="group flex flex-col items-center justify-between rounded-2xl border border-slate-200/90 bg-white/90 px-2 py-2.5 text-center shadow-sm backdrop-blur-[2px] transition hover:border-emerald-300 hover:bg-white active:scale-[0.98]"
               >
                 <span
                   aria-hidden="true"
@@ -253,7 +254,9 @@ export default async function HomePage({
         </div>
       </main>
 
-      <SiteFooter showAdmin />
+      <div className="relative z-10">
+        <SiteFooter showAdmin />
+      </div>
     </div>
   );
 }

@@ -17,6 +17,15 @@ export const metadata: Metadata = {
 };
 export const dynamic = "force-dynamic";
 
+const VEHICLE_IMAGES: Record<string, string> = {
+  auto: "/auto.png",
+  car: "/car.png",
+  goods: "/goods vehicle.png",
+  "goods-vehicle": "/goods vehicle.png",
+  traveller: "/traveller.png",
+  bus: "/bus.png",
+};
+
 /**
  * Dedicated Vehicle Booking Sub-Hub ("നാട്ടുവണ്ടി" / Nattu Vandi)
  * Filtered by the currently selected town/village, with links to My Bookings,
@@ -97,6 +106,8 @@ export default async function NattuVandiPage({
         {CATEGORIES.map((cat) => {
           const isFullWidth = cat.slug === "bus";
           const driverCount = countMap.get(cat.slug) ?? 0;
+          const imageSrc = VEHICLE_IMAGES[cat.slug] ?? cat.image ?? "/car.png";
+
           return (
             <Link
               key={cat.slug}
@@ -114,7 +125,7 @@ export default async function NattuVandiPage({
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={cat.image}
+                  src={imageSrc}
                   alt={cat.name}
                   className="max-h-full max-w-full object-contain transition duration-200 group-hover:scale-105"
                 />

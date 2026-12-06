@@ -438,10 +438,10 @@ export function DirectoryList({
         </div>
       ) : null}
 
-      {/* Sub-Section Selector Cards (e.g. Bakeries, Garments, Hardware, Stationery) */}
+      {/* Sub-Section Selector Cards (Square Card Style, No Text Cut) */}
       {showSubSections ? (
-        <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-3">
-          <div className="mb-2 flex items-center justify-between">
+        <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-3.5">
+          <div className="mb-3 flex items-center justify-between">
             <span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">
               🗂️ വിഭാഗങ്ങൾ തിരഞ്ഞെടുക്കുക (Sub-Sections)
             </span>
@@ -456,33 +456,32 @@ export function DirectoryList({
             ) : null}
           </div>
 
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <button
               type="button"
               onClick={() => setSelectedSub("all")}
-              className={`flex items-center justify-between rounded-xl border px-3 py-2 text-left transition ${
+              className={`group flex flex-col items-center justify-between rounded-2xl border p-3.5 text-center transition ${
                 selectedSub === "all"
-                  ? "border-emerald-600 bg-emerald-700 text-white shadow-sm"
-                  : "border-slate-200 bg-white text-slate-800 hover:border-emerald-300"
+                  ? "border-emerald-600 bg-emerald-700 text-white shadow-md"
+                  : "border-slate-200/90 bg-white text-slate-800 shadow-sm hover:-translate-y-0.5 hover:border-emerald-300"
               }`}
             >
-              <span className="min-w-0">
-                <span className="block truncate text-xs font-extrabold">
-                  📋 എല്ലാം (All)
-                </span>
-                <span
-                  className={`block truncate text-[10px] ${
-                    selectedSub === "all" ? "text-emerald-100" : "text-slate-500"
-                  }`}
-                >
-                  All listings
-                </span>
+              <span className="text-2xl leading-none">📋</span>
+              <span className="mt-2 block text-xs font-extrabold leading-snug break-words">
+                എല്ലാം (All)
               </span>
               <span
-                className={`ml-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                className={`mt-0.5 block text-[10px] leading-tight break-words ${
+                  selectedSub === "all" ? "text-emerald-100" : "text-slate-500"
+                }`}
+              >
+                All listings
+              </span>
+              <span
+                className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
                   selectedSub === "all"
                     ? "bg-white/20 text-white"
-                    : "bg-slate-100 text-slate-700"
+                    : "bg-emerald-50 text-emerald-800"
                 }`}
               >
                 {subSectionItems.totalCount}
@@ -496,26 +495,25 @@ export function DirectoryList({
                   key={sub.slug}
                   type="button"
                   onClick={() => setSelectedSub(sub.slug)}
-                  className={`flex items-center justify-between rounded-xl border px-3 py-2 text-left transition ${
+                  className={`group flex flex-col items-center justify-between rounded-2xl border p-3.5 text-center transition ${
                     active
-                      ? "border-emerald-600 bg-emerald-700 text-white shadow-sm"
-                      : "border-slate-200 bg-white text-slate-800 hover:border-emerald-300"
+                      ? "border-emerald-600 bg-emerald-700 text-white shadow-md"
+                      : "border-slate-200/90 bg-white text-slate-800 shadow-sm hover:-translate-y-0.5 hover:border-emerald-300"
                   }`}
                 >
-                  <span className="min-w-0">
-                    <span className="block truncate text-xs font-extrabold">
-                      {sub.emoji} {sub.malayalam}
-                    </span>
-                    <span
-                      className={`block truncate text-[10px] ${
-                        active ? "text-emerald-100" : "text-slate-500"
-                      }`}
-                    >
-                      {sub.name}
-                    </span>
+                  <span className="text-2xl leading-none">{sub.emoji}</span>
+                  <span className="mt-2 block text-xs font-extrabold leading-snug break-words">
+                    {sub.malayalam}
                   </span>
                   <span
-                    className={`ml-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    className={`mt-0.5 block text-[10px] leading-tight break-words ${
+                      active ? "text-emerald-100" : "text-slate-500"
+                    }`}
+                  >
+                    {sub.name}
+                  </span>
+                  <span
+                    className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
                       active
                         ? "bg-white/20 text-white"
                         : "bg-emerald-50 text-emerald-800"
@@ -534,196 +532,3 @@ export function DirectoryList({
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder={`Type 2–3 letters to find ${section.title.toLowerCase()} fast…`}
-        />
-        {search ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => setSearch("")}
-          >
-            Clear
-          </Button>
-        ) : null}
-      </div>
-
-      {visible.length === 0 ? (
-        <EmptyState
-          emoji={section.emoji}
-          title={
-            selectedSub !== "all"
-              ? `ഈ വിഭാഗത്തിൽ നിലവിൽ വിവരങ്ങളൊന്നുമില്ല`
-              : section.scope === "town" && selectedTownName
-                ? `No ${section.title.toLowerCase()} listed in ${selectedTownName} yet`
-                : `No ${section.title.toLowerCase()} found`
-          }
-          text={
-            selectedSub !== "all"
-              ? "മറ്റൊരു സബ്-സെക്ഷൻ തിരഞ്ഞെടുക്കുകയോ 'എല്ലാം' ക്ലിക്ക് ചെയ്യുകയോ ചെയ്യുക."
-              : section.scope === "town"
-                ? "Try switching towns above or clearing your search. Admins can add new shops anytime."
-                : "Try clearing your search. Admins can add new entries anytime."
-          }
-        />
-      ) : (
-        <ul className="space-y-2.5">
-          {visible.map((item, idx) => {
-            const cat = getDirectoryCategory(item.category);
-            const subSlug = resolveItemSubCategory(item);
-            const subMeta = subSectionItems.list.find((s) => s.slug === subSlug);
-            const media = parseMediaFromListing(item);
-            const mapsHref = getGoogleMapsHref(item, media.mapUrl);
-            const waHref = getWhatsAppHref(
-              item.phone,
-              `നമസ്കാരം ${item.name}, നമ്മുടെ നാട് ആപ്പിലൂടെ ബന്ധപ്പെടുന്നതാണ്.`,
-            );
-            const alternating =
-              idx % 2 === 0
-                ? "border-slate-200 bg-white"
-                : "border-blue-200 bg-[#EFF6FF]";
-
-            return (
-              <li
-                key={item.id}
-                className={`rounded-2xl border p-4 shadow-sm ${alternating}`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ${
-                          cat?.badgeClass ??
-                          "bg-slate-100 text-slate-700 ring-slate-200"
-                        }`}
-                      >
-                        <span aria-hidden="true">{cat?.emoji ?? "📌"}</span>
-                        {cat?.name ?? item.category}
-                      </span>
-
-                      {subMeta ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-900 ring-1 ring-amber-200">
-                          <span>{subMeta.emoji}</span>
-                          <span>{subMeta.malayalam}</span>
-                        </span>
-                      ) : null}
-
-                      {item.isGlobal ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-800 ring-1 ring-sky-200">
-                          🌐 All Towns (Common)
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 ring-1 ring-emerald-200">
-                          📍 {item.townName}
-                        </span>
-                      )}
-                    </div>
-
-                    <h3 className="mt-2 text-base font-extrabold text-slate-900">
-                      {item.name}
-                    </h3>
-                    <p className="mt-1 text-sm text-slate-600">{item.address}</p>
-                    {media.cleanNotes ? (
-                      <p className="mt-1 text-xs text-slate-500">ℹ️ {media.cleanNotes}</p>
-                    ) : null}
-                    <p className="mt-2 font-mono text-sm font-bold text-slate-800">
-                      📞 {displayPhone(item.phone)}
-                    </p>
-
-                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                      {media.photoUrl ? (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setViewingPhoto({
-                              title: item.name,
-                              subtitle: item.address,
-                              photoUrl: media.photoUrl,
-                              mapHref: mapsHref,
-                            })
-                          }
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100"
-                        >
-                          <span>🖼️</span>
-                          <span>ഫോട്ടോ കാണുക (Photo)</span>
-                        </button>
-                      ) : null}
-
-                      <a
-                        href={mapsHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
-                      >
-                        <span>🗺️</span>
-                        <span>Google Map Route</span>
-                      </a>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                  <CallButton
-                    mobile={item.phone}
-                    label={`Call · ${displayPhone(item.phone)}`}
-                    size="lg"
-                    className="flex-1"
-                  />
-                  {waHref ? (
-                    <a
-                      href={waHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-extrabold text-white shadow-sm hover:bg-emerald-700"
-                    >
-                      <span>💬</span>
-                      <span>WhatsApp</span>
-                    </a>
-                  ) : null}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      <Modal
-        open={viewingPhoto !== null}
-        title={viewingPhoto?.title ?? "Photo Preview"}
-        onClose={() => setViewingPhoto(null)}
-      >
-        {viewingPhoto ? (
-          <div className="space-y-3">
-            <p className="text-xs text-slate-600">{viewingPhoto.subtitle}</p>
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={viewingPhoto.photoUrl}
-                alt={viewingPhoto.title}
-                className="max-h-96 w-full object-contain"
-              />
-            </div>
-            <div className="flex flex-wrap justify-end gap-2 pt-1">
-              <a
-                href={viewingPhoto.mapHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-800"
-              >
-                <span>🗺️</span>
-                <span>Google Map Route തുറക്കുക</span>
-              </a>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setViewingPhoto(null)}
-              >
-                Close
-              </Button>
-            </div>
-          </div>
-        ) : null}
-      </Modal>
-    </div>
-  );
-}
