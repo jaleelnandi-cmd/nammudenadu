@@ -9,7 +9,6 @@ import { POST as endSession } from "@/app/api/admin/logout/route";
 import { GET as overview } from "@/app/api/admin/overview/route";
 import { GET as listDrivers, POST as createDriver } from "@/app/api/admin/drivers/route";
 import { PATCH as updateDriver, DELETE as deleteDriver } from "@/app/api/admin/drivers/[id]/route";
-import { POST as resetDriverPassword } from "@/app/api/admin/drivers/[id]/password/route";
 import { GET as listTowns, POST as createTown } from "@/app/api/admin/towns/route";
 import { PATCH as updateTown, DELETE as deleteTown } from "@/app/api/admin/towns/[id]/route";
 import { GET as listListings, POST as createListing } from "@/app/api/admin/listings/route";
@@ -25,7 +24,6 @@ const envelope = z.object({
   driverId: z.number().int().positive().max(2147483647).optional(),
   townId: z.number().int().positive().max(2147483647).optional(),
   listingId: z.number().int().positive().max(2147483647).optional(),
-  bookingId: z.string().uuid().optional(),
   category: z.string().max(32).optional(),
   payload: z.unknown().optional(),
 }).strict();
@@ -93,7 +91,6 @@ export async function POST(req: Request) {
         case "drivers.create": response = await createDriver(makeRequest("/api/admin/drivers", "POST", input.payload ?? {})); break;
         case "drivers.update": response = await updateDriver(makeRequest("/api/admin/drivers", "PATCH", input.payload ?? {}), driverParams()); break;
         case "drivers.delete": response = await deleteDriver(makeRequest("/api/admin/drivers", "DELETE"), driverParams()); break;
-        case "drivers.password": response = await resetDriverPassword(makeRequest("/api/admin/drivers", "POST", input.payload ?? {}), driverParams()); break;
         case "towns.list": response = await listTowns(); break;
         case "towns.create": response = await createTown(makeRequest("/api/admin/towns", "POST", input.payload ?? {})); break;
         case "towns.update": response = await updateTown(makeRequest("/api/admin/towns", "PATCH", input.payload ?? {}), townParams()); break;
