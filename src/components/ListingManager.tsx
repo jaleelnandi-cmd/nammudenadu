@@ -800,6 +800,73 @@ export function ListingManager({
         </div>
       ) : null}
 
+      {/* Pending Approval Highlight Box */}
+      {(() => {
+        const pendingItems = regularListings.filter((item) => !item.isActive);
+        if (listings === null || pendingItems.length === 0) return null;
+        const townNameById = new Map(towns.map((t) => [t.id, t.name]));
+
+        return (
+          <div className="mt-4 rounded-2xl border-2 border-amber-300 bg-amber-50/90 p-3.5 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-sm font-extrabold text-amber-950">
+                  ⏳ Pending Approval ({pendingItems.length})
+                </p>
+                <p className="text-xs text-amber-800">
+                  പുതിയതായി ചേർത്ത നമ്പറുകൾ. Approve ചെയ്താൽ ലൈവ് ഡയറക്ടറിയിൽ കാണും; വേണ്ടാത്തവ Remove ചെയ്യാം.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-3 space-y-2">
+              {pendingItems.map((item) => {
+                const townLabel = item.townId ? townNameById.get(item.townId) : null;
+                return (
+                  <div
+                    key={`pending-${item.id}`}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-white px-3 py-2.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-extrabold text-slate-900">
+                        {item.name}
+                      </p>
+                      <p className="text-xs text-slate-600">
+                        📞 {item.phone} · {item.category}
+                        {townLabel ? ` · 📍 ${townLabel}` : item.isGlobal ? " · 🌐 All Towns" : ""}
+                      </p>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-2">
+                      {!subAdminOnly ? (
+                        <Button
+                          size="sm"
+                          variant="success"
+                          loading={busyId === item.id}
+                          onClick={() => void toggleActive(item)}
+                        >
+                          ✅ Approve
+                        </Button>
+                      ) : null}
+                      {!subAdminOnly ? (
+                        <Button
+                          size="sm"
+                          variant="danger"
+                          loading={busyId === item.id}
+                          onClick={() => void remove(item)}
+                        >
+                          🗑️ Remove
+                        </Button>
+                      ) : null}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Filters */}
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         <Select
