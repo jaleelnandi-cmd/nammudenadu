@@ -505,7 +505,14 @@ export function DirectoryList({
                 <button
                   key={sub.slug}
                   type="button"
-                  onClick={() => setSelectedSub(sub.slug)}
+                  onClick={() => {
+                    setSelectedSub(sub.slug);
+                    window.setTimeout(() => {
+                      document
+                        .getElementById("active-subsection-panel")
+                        ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                    }, 50);
+                  }}
                   className={`group flex cursor-pointer flex-col items-center justify-between rounded-2xl border p-3.5 text-center transition ${
                     active
                       ? "border-emerald-600 bg-emerald-700 text-white shadow-md"
@@ -540,7 +547,7 @@ export function DirectoryList({
       ) : null}
 
       {selectedSub !== "all" ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5">
+        <div id="active-subsection-panel" className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5">
           <div className="text-xs font-bold text-amber-950">
             <span>തിരഞ്ഞെടുത്ത വിഭാഗം: </span>
             <span className="font-extrabold">
