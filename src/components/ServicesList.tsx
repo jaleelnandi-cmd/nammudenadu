@@ -13,7 +13,7 @@ import { displayPhone } from "@/lib/utils";
  *  - Supports filtering by Service Type sub-category:
  *      Workshop, AC Service, Fridge & Washing Machine, Dish/DTH, CCTV, Other
  *  - Search by provider name, service type, address, notes, or phone
- *  - Direct clickable phone number (`tel:` link)
+ *  - Card-based UI matching Nattu Vandi style
  */
 export function ServicesList({
   listings,
@@ -106,47 +106,51 @@ export function ServicesList({
           }
         />
       ) : (
-        <ul className="space-y-2.5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {visible.map((item, idx) => {
             const st = getServiceType(item.serviceType ?? "other");
             const alternating =
               idx % 2 === 0
-                ? "border-slate-200 bg-white"
-                : "border-blue-200 bg-[#EFF6FF]";
+                ? "border-slate-200/90 bg-white"
+                : "border-blue-200/90 bg-[#EFF6FF]";
             return (
-              <li
+              <article
                 key={item.id}
-                className={`rounded-2xl border p-4 shadow-sm ${alternating}`}
+                className={`group flex flex-col justify-between rounded-2xl border p-4 shadow-[0_6px_20px_-6px_rgba(15,23,42,0.14)] transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-lg ${alternating}`}
               >
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ${
-                      st?.badgeClass ??
-                      "bg-violet-100 text-violet-800 ring-violet-200"
-                    }`}
-                  >
-                    <span aria-hidden="true">{st?.emoji ?? "🛠️"}</span>
-                    <span>
-                      {st ? `${st.name} · ${st.malayalam}` : "Local Service"}
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ${
+                        st?.badgeClass ??
+                        "bg-violet-100 text-violet-800 ring-violet-200"
+                      }`}
+                    >
+                      <span aria-hidden="true">{st?.emoji ?? "🛠️"}</span>
+                      <span>
+                        {st ? `${st.name} · ${st.malayalam}` : "Local Service"}
+                      </span>
                     </span>
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-800 ring-1 ring-sky-200">
-                    🌐 All Towns (Common)
-                  </span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-800 ring-1 ring-sky-200">
+                      🌐 All Towns
+                    </span>
+                  </div>
+
+                  <h3 className="mt-2.5 text-base font-extrabold text-slate-900">
+                    {item.name}
+                  </h3>
+                  <p className="mt-1 text-sm text-slate-600">{item.address}</p>
+                  {item.notes ? (
+                    <p className="mt-1.5 rounded-xl bg-slate-50/90 px-2.5 py-1.5 text-xs text-slate-600 ring-1 ring-slate-200/70">
+                      ℹ️ {item.notes}
+                    </p>
+                  ) : null}
                 </div>
 
-                <h3 className="mt-2 text-base font-extrabold text-slate-900">
-                  {item.name}
-                </h3>
-                <p className="mt-1 text-sm text-slate-600">{item.address}</p>
-                {item.notes ? (
-                  <p className="mt-1 text-xs text-slate-500">ℹ️ {item.notes}</p>
-                ) : null}
-                <p className="mt-2 font-mono text-sm font-bold text-slate-800">
-                  📞 {displayPhone(item.phone)}
-                </p>
-
-                <div className="mt-3">
+                <div className="mt-3.5 border-t border-slate-200/70 pt-3">
+                  <p className="mb-2 font-mono text-sm font-bold text-slate-800">
+                    📞 {displayPhone(item.phone)}
+                  </p>
                   <CallButton
                     mobile={item.phone}
                     label={`Call · ${displayPhone(item.phone)}`}
@@ -154,10 +158,10 @@ export function ServicesList({
                     className="w-full"
                   />
                 </div>
-              </li>
+              </article>
             );
           })}
-        </ul>
+        </div>
       )}
     </div>
   );
