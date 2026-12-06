@@ -111,6 +111,19 @@ export default async function CategoryPage({
         </div>
       </div>
 
+      <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5">
+        <span className="text-xs font-bold text-emerald-950">
+          പുതിയ വാഹനം / നമ്പർ ചേർക്കണോ?
+        </span>
+        <a
+          href="/add-number"
+          className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-800"
+        >
+          <span>＋</span>
+          <span>Add Number</span>
+        </a>
+      </div>
+
       {list.length === 0 ? (
         <EmptyState
           emoji={category.emoji}

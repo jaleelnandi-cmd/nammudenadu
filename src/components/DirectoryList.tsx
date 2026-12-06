@@ -427,6 +427,19 @@ export function DirectoryList({
         </div>
       ) : null}
 
+      <div className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5">
+        <span className="text-xs font-bold text-emerald-950">
+          നിങ്ങളുടെ കടയോ സർവീസിനോ നമ്പർ ചേർക്കണോ?
+        </span>
+        <a
+          href="/add-number"
+          className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-800"
+        >
+          <span>＋</span>
+          <span>Add Number</span>
+        </a>
+      </div>
+
       {isOfflineView ? (
         <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">
           📴 ഓഫ്‌ലൈൻ മോഡ്: മുമ്പ് ഓപ്പൺ ചെയ്ത് സേവ് ചെയ്ത ഫോൺ നമ്പറുകളും വിവരങ്ങളും കാണിക്കുന്നു.
