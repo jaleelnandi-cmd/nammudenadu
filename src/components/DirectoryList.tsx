@@ -432,7 +432,11 @@ export function DirectoryList({
           നിങ്ങളുടെ കടയോ സർവീസിനോ നമ്പർ ചേർക്കണോ?
         </span>
         <a
-          href="/add-number"
+          href={
+            selectedSub !== "all"
+              ? `/add-number?section=${encodeURIComponent(section.slug)}&sub=${encodeURIComponent(selectedSub)}${selectedTownName ? `&town=${encodeURIComponent(selectedTownName)}` : ""}`
+              : `/add-number?section=${encodeURIComponent(section.slug)}${selectedTownName ? `&town=${encodeURIComponent(selectedTownName)}` : ""}`
+          }
           className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-800"
         >
           <span>＋</span>

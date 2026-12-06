@@ -75,6 +75,12 @@ export default async function CategoryPage({
     ? `?town=${encodeURIComponent(selectedTown.slug)}`
     : "";
 
+  const addParams = new URLSearchParams();
+  addParams.set("type", "vehicle");
+  addParams.set("category", category.slug);
+  if (selectedTown) addParams.set("town", selectedTown.slug);
+  const addHref = `/add-number?${addParams.toString()}`;
+
   return (
     <AppShell
       title={category.name}
@@ -96,13 +102,8 @@ export default async function CategoryPage({
       <div
         className={`mb-4 flex items-center gap-4 rounded-2xl bg-gradient-to-r ${category.gradient} p-4 text-white shadow-md`}
       >
-        <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={category.image}
-            alt={category.name}
-            className="max-h-full max-w-full object-contain"
-          />
+        <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 text-4xl shadow-sm">
+          <span aria-hidden="true">{category.emoji}</span>
         </div>
         <div>
           <p className="text-xl font-extrabold">{category.name}</p>
@@ -116,7 +117,7 @@ export default async function CategoryPage({
           പുതിയ വാഹനം / നമ്പർ ചേർക്കണോ?
         </span>
         <a
-          href="/add-number"
+          href={addHref}
           className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-800"
         >
           <span>＋</span>
