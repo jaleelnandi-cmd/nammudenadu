@@ -4,7 +4,6 @@ import { withAdminSessionToken } from "@/lib/admin-request-context";
 import { ApiError, fail, handleApiError } from "@/lib/api";
 import { requireAdmin } from "@/lib/guards";
 
-// Reuse the existing authorized handlers and their validation/business rules.
 import { GET as checkSession } from "@/app/api/admin/me/route";
 import { POST as endSession } from "@/app/api/admin/logout/route";
 import { GET as overview } from "@/app/api/admin/overview/route";
@@ -21,8 +20,6 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const envelope = z.object({
-  // Optional: when omitted, the server verifies the HttpOnly session cookie.
-  // When provided, that explicit token is strictly authoritative.
   sessionToken: z.string().min(1).max(512).optional(),
   action: z.enum(ADMIN_RPC_ACTIONS),
   driverId: z.number().int().positive().max(2147483647).optional(),
@@ -33,10 +30,6 @@ const envelope = z.object({
   payload: z.unknown().optional(),
 }).strict();
 
-/**
- * Credential-bearing POST transport for gateways that strip Cookie/Authorization
- * and custom session headers.
- */
 export async function POST(req: Request) {
   try {
     if (!req.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
@@ -94,9 +87,9 @@ export async function POST(req: Request) {
         case "drivers.list": {
           const query = new URLSearchParams();
           if (input.category) query.set("category", input.category);
-          response = await listDrivers(makeRequest(`/api/admin/drivers?${query}`, "GET"));
+          response = await listDrivers(makeRequest(``/api/admin/drivers?``, "GET"));
           break;
-      }
+        }
         case "drivers.create": response = await createDriver(makeRequest("/api/admin/drivers", "POST", input.payload ?? {})); break;
         case "drivers.update": response = await updateDriver(makeRequest("/api/admin/drivers", "PATCH", input.payload ?? {}), driverParams()); break;
         case "drivers.delete": response = await deleteDriver(makeRequest("/api/admin/drivers", "DELETE"), driverParams()); break;
@@ -109,7 +102,7 @@ export async function POST(req: Request) {
           const query = new URLSearchParams();
           if (input.townId) query.set("townId", String(input.townId));
           if (input.category) query.set("category", input.category);
-          response = await listListings(makeRequest(`/api/admin/listings?${query}`, "GET"));
+          response = await listListings(makeRequest(``/api/admin/listings?``, "GET"));
           break;
         }
         case "listings.create": response = await createListing(makeRequest("/api/admin/listings", "POST", input.payload ?? {})); break;
@@ -123,12 +116,12 @@ export async function POST(req: Request) {
       response.headers.set("Cache-Control", "private, no-store, max-age=0");
       response.headers.set("X-Content-Type-Options", "nosniff");
       return response;
+    };
 
     if (input.sessionToken !== undefined) {
       return await withAdminSessionToken(String(input.sessionToken), runOperation);
     }
     return await runOperation();
-    };
   } catch (err) {
     return handleApiError(err);
   }
