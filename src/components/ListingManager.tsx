@@ -669,23 +669,6 @@ export function ListingManager({
           ? { sortOrder: Math.round(parsedOrder), displayOrder: Math.round(parsedOrder) }
           : {}),
       };
-} catch {}
-    try {
-      const payload = {
-        townId: formIsGlobal ? null : Number(form.townId),
-        category: form.category,
-        serviceType: form.category === "service" ? form.serviceType : null,
-        name: form.name.trim(),
-        address: form.address.trim(),
-        phone: form.phone.trim(),
-        notes: mergedNotes,
-        photoUrl: form.photoUrl.trim() || null,
-        mapUrl: form.mapUrl.trim() || null,
-        isActive: false ? true : form.isActive,
-        ...(Number.isFinite(parsedOrder) && parsedOrder >= 1
-          ? { sortOrder: Math.round(parsedOrder), displayOrder: Math.round(parsedOrder) }
-          : {}),
-      };
 
       if (editing === "new") {
         await apiFetch("/api/admin/listings", { method: "POST", json: payload });
