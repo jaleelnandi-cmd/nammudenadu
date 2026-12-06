@@ -660,7 +660,7 @@ export function ListingManager({
         notes: mergedNotes,
         photoUrl: form.photoUrl.trim() || null,
         mapUrl: form.mapUrl.trim() || null,
-        isActive: subAdminOnly ? true : form.isActive,
+        isActive: false ? true : form.isActive,
         ...(Number.isFinite(parsedOrder) && parsedOrder >= 1
           ? { sortOrder: Math.round(parsedOrder), displayOrder: Math.round(parsedOrder) }
           : {}),
@@ -677,7 +677,7 @@ export function ListingManager({
         notes: mergedNotes,
         photoUrl: form.photoUrl.trim() || null,
         mapUrl: form.mapUrl.trim() || null,
-        isActive: subAdminOnly ? true : form.isActive,
+        isActive: false ? true : form.isActive,
         ...(Number.isFinite(parsedOrder) && parsedOrder >= 1
           ? { sortOrder: Math.round(parsedOrder), displayOrder: Math.round(parsedOrder) }
           : {}),
@@ -690,7 +690,7 @@ export function ListingManager({
             ? `Added "${form.name.trim()}" globally across ALL towns & villages.`
             : `Added "${form.name.trim()}" under that town.`,
         );
-      } else if (editing && !subAdminOnly) {
+      } else if (editing && true) {
         await apiFetch(`/api/admin/listings/${editing.id}`, {
           method: "PATCH",
           json: payload,

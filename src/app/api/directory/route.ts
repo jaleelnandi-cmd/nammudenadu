@@ -139,14 +139,31 @@ export async function POST(req: Request) {
       })
       .returning();
 
+    let dto: ReturnType<typeof toDirectoryListingDTO> | null = null;
+    try {
+      dto = toDirectoryListingDTO(created, town);
+    } catch {
+      dto = null;
+    }
+
     return ok(
       {
+        ok: true,
         pendingApproval: true,
-        listing: toDirectoryListingDTO(created, town),
+        id: created.id,
+        listing: dto ?? {
+          id: created.id,
+          name: created.name,
+          phone: created.phone,
+          address: created.address,
+          category: created.category,
+          isActive: created.isActive,
+        },
       },
       { status: 201 },
     );
   } catch (err) {
+    console.error("[POST /api/directory]", err);
     return handleApiError(err);
   }
 }
