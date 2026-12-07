@@ -184,9 +184,13 @@ function getGoogleMapsHref(item: ListingWithOrder, explicitMapUrl: string): stri
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}`;
 }
 
-function getLast9Digits(phone: string | null | undefined): string {
-  const digits = String(phone ?? "").replace(/\D/g, "");
-  return digits.length >= 9 ? digits.slice(-9) : "";
+function getLast9Digits(phone: unknown): string {
+  try {
+    const digits = String(phone ?? "").replace(/\D/g, "");
+    return digits.length >= 9 ? digits.slice(-9) : "";
+  } catch {
+    return "";
+  }
 }
 
 function getAdminMatchScore(item: ListingWithOrder, q: string): number {
