@@ -409,6 +409,34 @@ export function ListingManager({
     }
   }
 
+  const [downloadingBackup, setDownloadingBackup] = useState(false);
+
+  async function downloadBackup() {
+    setDownloadingBackup(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/backup", { cache: "no-store" });
+      if (!res.ok) {
+        throw new Error("Could not download backup");
+      }
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const today = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `nammudenadu-backup-${today}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+      setNotice("Backup JSON downloaded.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not download backup");
+    } finally {
+      setDownloadingBackup(false);
+    }
+  }
+
   async function toggleOpenAdd() {
     setTogglingOpenAdd(true);
     try {
@@ -674,6 +702,15 @@ export function ListingManager({
           <Button type="button" variant="outline" size="sm" onClick={openEditSubSectionModal}>
             Edit Sub
           </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            loading={downloadingBackup}
+            onClick={() => void downloadBackup()}
+          >
+            📥 Backup
+          </Button>
           <Button type="button" size="sm" onClick={openNew}>
             + Add Number
           </Button>
@@ -881,12 +918,12 @@ export function ListingManager({
 
                     <div className="mt-1 text-sm font-bold text-slate-800">
                       📞 {displayPhone(item.phone) || item.phone}
-                      {item.address ? (
-                        <span className="ml-2 text-xs font-normal text-slate-600">
-                          · {item.address}
-                        </span>
-                      ) : null}
                     </div>
+                    {item.address ? (
+                      <div className="mt-0.5 truncate whitespace-nowrap text-xs font-medium text-slate-600">
+                        📍 {item.address}
+                      </div>
+                    ) : null}
                   </div>
 
                   {/* Quick Move + Edit + Delete */}
