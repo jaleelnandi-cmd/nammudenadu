@@ -313,7 +313,8 @@ export function ListingManager({
         apiFetch<{ listings: ListingWithOrder[] }>("/api/admin/listings"),
         apiFetch<{ towns: TownDTO[] }>("/api/admin/towns"),
       ]);
-      const sorted = [...listingRes.listings].sort((a, b) => {
+      const rawListings = Array.isArray(listingRes?.listings) ? listingRes.listings : [];
+      const sorted = [...rawListings].sort((a, b) => {
         const ao = a.sortOrder ?? a.displayOrder ?? a.position ?? Number.MAX_SAFE_INTEGER;
         const bo = b.sortOrder ?? b.displayOrder ?? b.position ?? Number.MAX_SAFE_INTEGER;
         if (ao !== bo) return ao - bo;
@@ -322,7 +323,7 @@ export function ListingManager({
       setListings(sorted);
       syncOrders(sorted);
       hydratePopupState(sorted);
-      setTowns(townRes.towns);
+      setTowns(Array.isArray(townRes?.towns) ? townRes.towns : []);
       setError(null);
     } catch (err) {
       if (err instanceof ClientApiError && err.status === 401) {
