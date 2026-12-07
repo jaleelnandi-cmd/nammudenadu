@@ -82,7 +82,7 @@ export function AdminWorkspace({ initialTab = "overview" }: { initialTab?: Admin
   const generation = useRef(0);
   const tabRef = useRef(initialTab);
 
-  const subAdminMode = isDataEntrySubAdmin(admin);
+  const subAdminMode = false;
 
   const cancelCheck = useCallback(() => {
     generation.current++;
@@ -260,23 +260,6 @@ export function AdminWorkspace({ initialTab = "overview" }: { initialTab?: Admin
     );
   }
 
-  if (subAdminMode) {
-    return (
-      <AppShell
-        title="Data Entry Panel"
-        subtitle={`Sub-Admin · ${admin.username}`}
-        back="/"
-        right={<AdminLogoutButton onLoggedOut={signedOut} />}
-        wide
-      >
-        <div className="mb-4 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 ring-1 ring-amber-200">
-          ✏️ Data Entry Mode: You can add new listings, phone numbers, addresses, photos, and map links. Deleting, hiding, ordering, popups, and settings are restricted to Main Admin.
-        </div>
-        <ListingManager onSessionExpired={expired} subAdminOnly />
-      </AppShell>
-    );
-  }
-
   return (
     <AppShell title="Admin Panel" subtitle={`Signed in as ${admin.username}`} back="/" right={<AdminLogoutButton onLoggedOut={signedOut} />} wide>
       <AdminNav activeTab={tab} onChange={(next) => {
@@ -299,7 +282,6 @@ export function AdminWorkspace({ initialTab = "overview" }: { initialTab?: Admin
       ) : (
         <AdminOverview onSessionExpired={expired} />
       )}
-      <p className="mt-6 text-center text-xs text-slate-400"><a href="/admin/basic" className="hover:underline">Basic admin view</a> · Admin access v5</p>
     </AppShell>
   );
 }

@@ -244,6 +244,9 @@ export function ListingManager({
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "approved" | "pending">("all");
   const [repeatsOnly, setRepeatsOnly] = useState(false);
+  const [sectionMenuOpen, setSectionMenuOpen] = useState(false);
+  const [openAddEnabled, setOpenAddEnabled] = useState<boolean | null>(null);
+  const [togglingOpenAdd, setTogglingOpenAdd] = useState(false);
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
   const [editing, setEditing] = useState<ListingWithOrder | "new" | null>(null);
@@ -343,6 +346,12 @@ export function ListingManager({
 
   useEffect(() => {
     void load();
+    void fetch("/api/open-add")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && typeof d.enabled === "boolean") setOpenAddEnabled(d.enabled);
+      })
+      .catch(() => null);
   }, [load]);
 
   useEffect(() => {
@@ -747,6 +756,24 @@ export function ListingManager({
     }
   }
 
+  async function toggleOpenAdd() {
+    setTogglingOpenAdd(true);
+    try {
+      const nextVal = !(openAddEnabled !== false);
+      const res = await apiFetch<{ enabled?: boolean }>("/api/open-add", {
+        method: "POST",
+        json: { enabled: nextVal },
+      });
+      const updated = typeof res?.enabled === "boolean" ? res.enabled : nextVal;
+      setOpenAddEnabled(updated);
+      setNotice(updated ? "Public Open Add is now ON." : "Public Open Add is now STOPPED.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not update Open Add setting");
+    } finally {
+      setTogglingOpenAdd(false);
+    }
+  }
+
   async function remove(item: ListingWithOrder) {
     if (subAdminOnly) return;
     if (!window.confirm(`Delete "${item.name}"? This cannot be undone.`)) return;
@@ -882,6 +909,74 @@ export function ListingManager({
           </div>
         );
       })()}
+
+      {/* Simple Total Numbers + Section Menu + Stop Open Add */}
+      <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setSectionMenuOpen((o) => !o)}
+            className="flex items-center gap-3 rounded-xl bg-white px-4 py-2.5 text-left shadow-sm ring-1 ring-slate-200 hover:bg-emerald-50/60"
+          >
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                Total Numbers — Click to open Section Menu
+              </div>
+              <div className="text-xl font-black text-slate-900">
+                {regularListings.length} <span className="text-xs font-semibold text-emerald-700">({sectionMenuOpen ? "Hide Sections ▲" : "Open Sections ▼"})</span>
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            disabled={togglingOpenAdd}
+            onClick={() => void toggleOpenAdd()}
+            className={`rounded-xl px-3.5 py-2.5 text-xs font-extrabold transition ${openAddEnabled === false ? "bg-rose-700 text-white hover:bg-rose-800" : "bg-amber-100 text-amber-950 ring-1 ring-amber-300 hover:bg-amber-200"}`}
+          >
+            {togglingOpenAdd
+              ? "Updating…"
+              : openAddEnabled === false
+                ? "⛔ Open Add Stopped (Click to Allow)"
+                : "🛑 Stop Open Add"}
+          </button>
+        </div>
+
+        {sectionMenuOpen ? (
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <button
+              type="button"
+              onClick={() => {
+                setCatFilter("all");
+                setSectionMenuOpen(false);
+              }}
+              className={`rounded-xl border px-3 py-2 text-left text-xs font-bold ${catFilter === "all" ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-white text-slate-800 hover:bg-slate-100"}`}
+            >
+              <div>All Sections</div>
+              <div className="mt-0.5 text-sm font-black">{regularListings.length}</div>
+            </button>
+            {DIRECTORY_CATEGORIES.map((c) => {
+              const cnt = regularListings.filter((item) => item.category === c.slug).length;
+              const active = catFilter === c.slug;
+              return (
+                <button
+                  key={c.slug}
+                  type="button"
+                  onClick={() => {
+                    setCatFilter(c.slug);
+                    setServiceFilter("all");
+                    setSectionMenuOpen(false);
+                  }}
+                  className={`rounded-xl border px-3 py-2 text-left text-xs font-bold ${active ? "border-emerald-700 bg-emerald-700 text-white" : "border-slate-200 bg-white text-slate-800 hover:bg-emerald-50"}`}
+                >
+                  <div>{c.emoji} {c.name}</div>
+                  <div className="mt-0.5 text-sm font-black">{cnt}</div>
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
 
       {/* Filters */}
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
