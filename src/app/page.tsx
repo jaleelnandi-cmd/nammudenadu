@@ -1,3 +1,4 @@
+import { GlobalHomeSearch } from "@/components/GlobalHomeSearch";
 import Link from "next/link";
 import { and, eq, or, sql } from "drizzle-orm";
 
@@ -128,6 +129,7 @@ export default async function HomePage({
       </header>
 
       <main className="relative z-10 flex-1 px-3.5 pb-6 pt-3">
+      <GlobalHomeSearch />
         {/* Compact Town Selector */}
         <div className="space-y-2">
           <TownBar
