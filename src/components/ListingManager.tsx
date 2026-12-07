@@ -890,19 +890,22 @@ export function ListingManager({
       <div className="mt-2 flex flex-wrap gap-1.5">
         <button
           type="button"
-            className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${statusFilter === "all" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
+          onClick={() => setStatusFilter("all")}
+          className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${statusFilter === "all" ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
             >
               📋 All ({regularListings.length})
         </button>
         <button
           type="button"
-            className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${statusFilter === "approved" ? "bg-emerald-700 text-white" : "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200 hover:bg-emerald-100"}`}
+          onClick={() => setStatusFilter("approved")}
+          className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${statusFilter === "approved" ? "bg-emerald-700 text-white" : "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200 hover:bg-emerald-100"}`}
             >
               ✅ Approved ({regularListings.filter((l) => l.isActive).length})
         </button>
         <button
           type="button"
-            className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${statusFilter === "pending" ? "bg-amber-600 text-white" : "bg-amber-50 text-amber-950 ring-1 ring-amber-300 hover:bg-amber-100"}`}
+          onClick={() => setStatusFilter("pending")}
+          className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${statusFilter === "pending" ? "bg-amber-600 text-white" : "bg-amber-50 text-amber-950 ring-1 ring-amber-300 hover:bg-amber-100"}`}
             >
               🟡 Pending ({regularListings.filter((l) => !l.isActive).length})
         </button>
