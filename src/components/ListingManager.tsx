@@ -184,6 +184,11 @@ function getGoogleMapsHref(item: ListingWithOrder, explicitMapUrl: string): stri
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}`;
 }
 
+function getLast9Digits(phone: string | null | undefined): string {
+  const digits = String(phone ?? "").replace(/\D/g, "");
+  return digits.length >= 9 ? digits.slice(-9) : "";
+}
+
 function getAdminMatchScore(item: ListingWithOrder, q: string): number {
   const name = String(item.name ?? "").toLowerCase();
   const address = String(item.address ?? "").toLowerCase();
@@ -238,6 +243,7 @@ export function ListingManager({
   const [serviceFilter, setServiceFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "approved" | "pending">("all");
+  const [repeatsOnly, setRepeatsOnly] = useState(false);
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
   const [editing, setEditing] = useState<ListingWithOrder | "new" | null>(null);
@@ -350,6 +356,24 @@ export function ListingManager({
     [listings],
   );
 
+  const last9CountMap = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of regularListings) {
+      const k = getLast9Digits(item.phone);
+      if (k) counts.set(k, (counts.get(k) ?? 0) + 1);
+    }
+    return counts;
+  }, [regularListings]);
+
+  const repeatCount = useMemo(
+    () =>
+      regularListings.filter((item) => {
+        const k = getLast9Digits(item.phone);
+        return k ? (last9CountMap.get(k) ?? 0) > 1 : false;
+      }).length,
+    [regularListings, last9CountMap],
+  );
+
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
 
@@ -365,6 +389,10 @@ export function ListingManager({
       if (catFilter !== "all" && item.category !== catFilter) return false;
       if (statusFilter === "approved" && !item.isActive) return false;
       if (statusFilter === "pending" && item.isActive) return false;
+      if (repeatsOnly) {
+        const k = getLast9Digits(item.phone);
+        if (!k || (last9CountMap.get(k) ?? 0) <= 1) return false;
+      }
       if (
         catFilter === "service" &&
         serviceFilter !== "all" &&
@@ -391,7 +419,7 @@ export function ListingManager({
     });
 
     return scored.map((entry) => entry.item);
-  }, [regularListings, scopeFilter, catFilter, serviceFilter, search]);
+  }, [regularListings, scopeFilter, catFilter, serviceFilter, search, statusFilter, repeatsOnly, last9CountMap]);
 
   function openNew(presetCategory?: DirectoryCategory) {
     const defaultTown =
@@ -910,6 +938,13 @@ export function ListingManager({
             >
               🟡 Pending ({regularListings.filter((l) => !l.isActive).length})
         </button>
+        <button
+          type="button"
+          onClick={() => setRepeatsOnly((v) => !v)}
+          className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition ${repeatsOnly ? "bg-rose-700 text-white" : "bg-rose-50 text-rose-900 ring-1 ring-rose-200 hover:bg-rose-100"}`}
+        >
+          🔁 Repeats ({repeatCount})
+        </button>
       </div>
 
       {catFilter === "service" ? (
@@ -977,6 +1012,8 @@ export function ListingManager({
                 : undefined;
             const media = parseMediaFromListing(item);
             const mapsHref = getGoogleMapsHref(item, media.mapUrl);
+            const l9 = getLast9Digits(item.phone);
+            const isRepeat9 = Boolean(l9 && (last9CountMap.get(l9) ?? 0) > 1);
 
             const alternatingRowClass =
               idx % 2 === 0
