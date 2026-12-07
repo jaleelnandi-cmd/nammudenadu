@@ -1396,16 +1396,20 @@ export function ListingManager({
             <Select
               value={subParent}
               onChange={(e) => {
-                const nextParent = e.target.value;
-                setSubParent(nextParent);
-                const list = getSubListForParent(nextParent);
-                if (subMode === "edit" && list[0]) {
-                  setSubTargetSlug(list[0].slug);
-                  setSubName(list[0].name);
-                  setSubNameMl(list[0].malayalam);
-                  setSubEmoji(list[0].emoji);
-                }
-              }}
+      const nextParent = e.target.value;
+      setSubParent(nextParent);
+      const list = getSectionSubOptions(nextParent);
+      const first = list[0];
+      if (first) {
+        setSubName(first.name);
+        setSubNameMl(first.malayalam ?? "");
+        setSubEmoji(first.emoji ?? "📁");
+      } else {
+        setSubName("");
+        setSubNameMl("");
+        setSubEmoji("📁");
+      }
+    }}
             >
               {allCategories.map((c) => (
                 <option key={c.slug} value={c.slug}>
