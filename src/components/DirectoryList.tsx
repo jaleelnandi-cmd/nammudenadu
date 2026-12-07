@@ -303,6 +303,12 @@ export function DirectoryList({
       knownMap.set(s.slug, s);
     }
 
+    for (const subMeta of subCategories) {
+      if (!counts.has(subMeta.slug)) {
+        counts.set(subMeta.slug, 0);
+      }
+    }
+
     for (const [slug] of counts.entries()) {
       if (!knownMap.has(slug) && slug !== "general") {
         knownMap.set(slug, {
@@ -330,10 +336,7 @@ export function DirectoryList({
   }, [effectiveListings, subCategories, section.slug]);
 
   const showSubSections =
-    subSectionItems.list.length > 0 &&
-    (section.slug === "shops" ||
-      section.categories.includes("shop") ||
-      subSectionItems.list.some((s) => s.count > 0));
+    subSectionItems.list.length > 0 || subCategories.length > 0;
 
   const visible = useMemo(() => {
     const bySub =

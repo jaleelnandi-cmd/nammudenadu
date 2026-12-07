@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import React, {  useCallback, useEffect, useMemo, useState, type FormEvent  } from "react";
 import { Modal } from "@/components/Modal";
 import { Alert, Button, EmptyState, Field, Input, Select, Spinner, Textarea } from "@/components/ui";
 import type { DirectoryCategory, DirectorySection } from "@/db/schema";
@@ -487,6 +487,24 @@ export function ListingManager({
       // ignore
     }
     setSplashModalOpen(true);
+  }
+
+  function handleSplashFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 4 * 1024 * 1024) {
+      setError("Please select a smaller file (under 4MB) or use a direct URL.");
+      return;
+    }
+    const isVideo = file.type.startsWith("video/");
+    setSplashMediaType(isVideo ? "video" : "image");
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setSplashMediaUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
   }
 
   async function saveSplashConfig(e: FormEvent) {
@@ -1438,31 +1456,44 @@ export function ListingManager({
             />
           </Field>
 
-          <Field label="Media Type">
-            <Select
-              value={splashMediaType}
-              onChange={(e) =>
-                setSplashMediaType(
-                  e.target.value === "video" || e.target.value === "image"
-                    ? e.target.value
-                    : "none",
-                )
-              }
-            >
-              <option value="none">Text / Info Only</option>
-              <option value="image">Image / Poster URL</option>
-              <option value="video">Video URL (.mp4)</option>
-            </Select>
+          <Field label="Add File from Computer (Image / Video)">
+            <input
+              type="file"
+              accept="image/*,video/*"
+              onChange={handleSplashFileSelect}
+              className="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white hover:file:bg-emerald-800"
+            />
           </Field>
 
-          {splashMediaType !== "none" ? (
-            <Field label="Image or Video URL">
-              <Input
-                placeholder="https://..."
-                value={splashMediaUrl}
-                onChange={(e) => setSplashMediaUrl(e.target.value)}
-              />
-            </Field>
+          {splashMediaUrl ? (
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-2">
+              {splashMediaType === "video" ? (
+                <video
+                  src={splashMediaUrl}
+                  controls
+                  className="max-h-40 w-full rounded-xl object-contain"
+                />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={splashMediaUrl}
+                  alt="Preview"
+                  className="max-h-40 w-full rounded-xl object-contain"
+                />
+              )}
+              <div className="mt-1.5 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSplashMediaUrl("");
+                    setSplashMediaType("none");
+                  }}
+                  className="text-xs font-bold text-rose-700 hover:underline"
+                >
+                  Remove File
+                </button>
+              </div>
+            </div>
           ) : null}
 
           <div className="flex gap-2 pt-1">
