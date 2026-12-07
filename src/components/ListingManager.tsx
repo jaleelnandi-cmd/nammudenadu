@@ -95,6 +95,7 @@ export function ListingManager({
   const [subCatFilter, setSubCatFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
   const [repeatsOnly, setRepeatsOnly] = useState(false);
+  const [pendingOnly, setPendingOnly] = useState(false);
   const [sectionMenuOpen, setSectionMenuOpen] = useState(false);
 
   const [openAddEnabled, setOpenAddEnabled] = useState<boolean | null>(null);
@@ -275,6 +276,7 @@ export function ListingManager({
       }
       if (catFilter !== "all" && item.category !== catFilter) return false;
       if (subCatFilter !== "all" && (item.serviceType || "") !== subCatFilter) return false;
+      if (pendingOnly && item.isActive) return false;
       if (repeatsOnly) {
         const k = getLast9Digits(item.phone);
         if (!k || (last9CountMap.get(k) ?? 0) <= 1) return false;
@@ -296,7 +298,7 @@ export function ListingManager({
       }
       return true;
     });
-  }, [allItems, townFilter, catFilter, subCatFilter, repeatsOnly, last9CountMap, search]);
+  }, [allItems, townFilter, catFilter, subCatFilter, pendingOnly, repeatsOnly, last9CountMap, search]);
 
   function openNew() {
     const defaultTown =
@@ -384,6 +386,23 @@ export function ListingManager({
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not move item");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function approveListing(item: DirectoryListingDTO) {
+    setBusyId(item.id);
+    setError(null);
+    try {
+      await apiFetch(`/api/admin/listings/${item.id}`, {
+        method: "PATCH",
+        json: { isActive: true },
+      });
+      setNotice(`Approved "${item.name}" — now visible on public directory.`);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not approve listing");
     } finally {
       setBusyId(null);
     }
@@ -914,6 +933,17 @@ export function ListingManager({
           </Select>
           <button
             type="button"
+            onClick={() => setPendingOnly((v) => !v)}
+            className={`whitespace-nowrap rounded-xl px-3 py-2 text-xs font-extrabold transition ${
+              pendingOnly
+                ? "bg-amber-600 text-white"
+                : "bg-amber-50 text-amber-950 ring-1 ring-amber-300 hover:bg-amber-100"
+            }`}
+          >
+            ⏳ Pending ({allItems.filter((x) => !x.isActive).length})
+          </button>
+          <button
+            type="button"
             onClick={() => setRepeatsOnly((v) => !v)}
             className={`whitespace-nowrap rounded-xl px-3 py-2 text-xs font-extrabold transition ${
               repeatsOnly
@@ -974,6 +1004,11 @@ export function ListingManager({
                           🌐 Common
                         </span>
                       )}
+                      {!item.isActive ? (
+                        <span className="rounded-full bg-amber-600 px-2 py-0.5 text-[11px] font-extrabold text-white">
+                          ⏳ Pending Approval
+                        </span>
+                      ) : null}
                       {isRepeat9 ? (
                         <span className="rounded-full bg-rose-700 px-2 py-0.5 text-[11px] font-extrabold text-white">
                           ⚠ Same Last 9 Digits ({l9})
@@ -1027,6 +1062,17 @@ export function ListingManager({
                           </option>
                         ))}
                       </select>
+                    ) : null}
+
+                    {!item.isActive ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        loading={busyId === item.id}
+                        onClick={() => void approveListing(item)}
+                      >
+                        ✅ Approve
+                      </Button>
                     ) : null}
 
                     <Button
@@ -1143,6 +1189,15 @@ export function ListingManager({
               onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
             />
           </Field>
+
+          <label className="flex items-center gap-2 text-sm font-bold text-slate-800">
+            <input
+              type="checkbox"
+              checked={form.isActive}
+              onChange={(e) => setForm((f) => ({ ...f, isActive: e.target.checked }))}
+            />
+            <span>Approved &amp; Visible on Public Directory</span>
+          </label>
 
           {formError ? <Alert kind="error">{formError}</Alert> : null}
 

@@ -130,7 +130,7 @@ export async function POST(req: Request) {
         townId: isGlobal ? null : town!.id,
         isGlobal,
         category: data.category,
-        serviceType: data.category === "service" ? (data.serviceType ?? "general") : null,
+        serviceType: data.serviceType ?? (data.category === "service" ? "general" : null),
         name: data.name,
         address: data.address || "Nandi Bazar",
         phone: data.phone,

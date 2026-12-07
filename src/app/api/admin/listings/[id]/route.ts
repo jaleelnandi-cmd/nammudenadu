@@ -56,15 +56,7 @@ export async function PATCH(
     }
 
     const nextServiceType =
-      nextCategory === "service"
-        ? data.serviceType !== undefined
-          ? data.serviceType
-          : existing.serviceType
-        : null;
-
-    if (nextCategory === "service" && !nextServiceType) {
-      throw new ApiError(400, "Please select a service type for Services.");
-    }
+      data.serviceType !== undefined ? data.serviceType : existing.serviceType;
 
     const patch: Partial<typeof directoryListings.$inferInsert> = {
       updatedAt: new Date(),
