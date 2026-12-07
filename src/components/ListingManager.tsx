@@ -947,6 +947,15 @@ export function ListingManager({
         ) : null}
       </div>
 
+      {error ? (
+        <div className="mt-3 space-y-2">
+          <Alert kind="error">{error}</Alert>
+          <Button type="button" size="sm" variant="outline" onClick={() => void load()}>
+            Retry Loading
+          </Button>
+        </div>
+      ) : null}
+
       <div className="mt-4 space-y-3">
         {listings === null ? (
           <div className="flex justify-center py-10 text-slate-400">
