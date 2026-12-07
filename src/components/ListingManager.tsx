@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Modal } from "@/components/Modal";
 import { Alert, Button, EmptyState, Field, Input, Select, Spinner, Textarea } from "@/components/ui";
-import type { DirectoryCategory } from "@/db/schema";
+import type { DirectoryCategory, DirectorySection } from "@/db/schema";
 import { ClientApiError, apiFetch, clearAdminToken } from "@/lib/client";
 import {
   DIRECTORY_CATEGORIES,
@@ -15,19 +15,20 @@ import {
 import type { DirectoryListingDTO, TownDTO } from "@/lib/types";
 import { displayPhone } from "@/lib/utils";
 
-type CustomSubSection = {
+type CustomSectionItem = {
   id?: number;
   slug: string;
   title: string;
   titleMl?: string;
-  parentSlug: string;
+  parentSlug?: string | null;
   emoji?: string;
+  isTownSpecific?: boolean;
   isActive?: boolean;
 };
 
 type FormState = {
   townId: string;
-  category: DirectoryCategory;
+  category: string;
   serviceType: string;
   name: string;
   address: string;
@@ -56,6 +57,22 @@ function getLast9Digits(phone: unknown): string {
   }
 }
 
+function toDbSectionArray(items: CustomSectionItem[]): DirectorySection[] {
+  return items.map((s, idx) => ({
+    id: s.id ?? idx + 1,
+    slug: s.slug,
+    title: s.title,
+    titleMl: s.titleMl ?? s.title,
+    parentSlug: s.parentSlug ?? null,
+    emoji: s.emoji ?? "📌",
+    isTownSpecific: Boolean(s.isTownSpecific ?? s.parentSlug === "shop"),
+    sortOrder: 50,
+    isActive: s.isActive !== false,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  }));
+}
+
 export function ListingManager({
   onSessionExpired,
   subAdminOnly = false,
@@ -65,7 +82,11 @@ export function ListingManager({
 }) {
   const [listings, setListings] = useState<DirectoryListingDTO[] | null>(null);
   const [towns, setTowns] = useState<TownDTO[]>([]);
-  const [customSections, setCustomSections] = useState<CustomSubSection[]>([]);
+  const [customSections, setCustomSections] = useState<CustomSectionItem[]>([]);
+  const [sectionOverrides, setSectionOverrides] = useState<
+    Record<string, { name: string; malayalam: string; emoji: string }>
+  >({});
+
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -79,16 +100,29 @@ export function ListingManager({
   const [openAddEnabled, setOpenAddEnabled] = useState<boolean | null>(null);
   const [togglingOpenAdd, setTogglingOpenAdd] = useState(false);
 
-  // Add / Edit modal
+  // Add / Edit Listing modal
   const [editing, setEditing] = useState<DirectoryListingDTO | "new" | null>(null);
   const [form, setForm] = useState<FormState>(emptyForm(""));
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
 
-  // Add Sub-section modal (e.g., Garments under Shops)
+  // Main Section Add / Edit modal
+  const [secModalOpen, setSecModalOpen] = useState(false);
+  const [secMode, setSecMode] = useState<"add" | "edit">("add");
+  const [secTargetSlug, setSecTargetSlug] = useState<string>("shop");
+  const [secName, setSecName] = useState("");
+  const [secNameMl, setSecNameMl] = useState("");
+  const [secEmoji, setSecEmoji] = useState("📂");
+  const [secTownSpecific, setSecTownSpecific] = useState(true);
+  const [secSaving, setSecSaving] = useState(false);
+  const [secError, setSecError] = useState<string | null>(null);
+
+  // Sub-Section Add / Edit modal
   const [subModalOpen, setSubModalOpen] = useState(false);
+  const [subMode, setSubMode] = useState<"add" | "edit">("add");
   const [subParent, setSubParent] = useState<string>("shop");
+  const [subTargetSlug, setSubTargetSlug] = useState<string>("garments");
   const [subName, setSubName] = useState("");
   const [subNameMl, setSubNameMl] = useState("");
   const [subEmoji, setSubEmoji] = useState("👕");
@@ -114,7 +148,7 @@ export function ListingManager({
           }
         }
       } catch {
-        // ignore if sections table is empty
+        // ignore if sections endpoint returns empty
       }
     } catch (err) {
       if (err instanceof ClientApiError && err.status === 401) {
@@ -137,6 +171,77 @@ export function ListingManager({
       .catch(() => null);
   }, [load]);
 
+  const allCategories = useMemo(() => {
+    const base = DIRECTORY_CATEGORIES.map((c) => {
+      const ov = sectionOverrides[c.slug];
+      return ov
+        ? {
+            ...c,
+            name: ov.name || c.name,
+            malayalam: ov.malayalam || c.malayalam,
+            emoji: ov.emoji || c.emoji,
+          }
+        : c;
+    });
+
+    const extraMain = customSections
+      .filter((s) => !s.parentSlug && s.isActive !== false)
+      .filter((s) => !base.some((b) => b.slug === s.slug))
+      .map((s) => ({
+        slug: s.slug as DirectoryCategory,
+        name: s.title,
+        malayalam: s.titleMl || s.title,
+        emoji: s.emoji || "📌",
+        scope: (s.isTownSpecific ? "town" : "global") as "town" | "global",
+        badgeClass: "bg-emerald-100 text-emerald-800 ring-emerald-200",
+      }));
+
+    return [...base, ...extraMain];
+  }, [customSections, sectionOverrides]);
+
+  const getCategoryMeta = useCallback(
+    (slug: string) =>
+      allCategories.find((c) => c.slug === slug) ?? getDirectoryCategory(slug),
+    [allCategories],
+  );
+
+  const isGlobalCat = useCallback(
+    (slug: string) => {
+      const found = allCategories.find((c) => c.slug === slug);
+      if (found) return found.scope === "global";
+      return isGlobalDirectoryCategory(slug as DirectoryCategory);
+    },
+    [allCategories],
+  );
+
+  const dbCustomSections = useMemo(
+    () => toDbSectionArray(customSections),
+    [customSections],
+  );
+
+  const getSubListForParent = useCallback(
+    (parentSlug: string) => {
+      const list = getSubCategoriesForCategory(parentSlug, dbCustomSections);
+      return list.map((sub) => {
+        const ov = sectionOverrides[sub.slug];
+        return ov
+          ? {
+              ...sub,
+              name: ov.name || sub.name,
+              malayalam: ov.malayalam || sub.malayalam,
+              emoji: ov.emoji || sub.emoji,
+            }
+          : sub;
+      });
+    },
+    [dbCustomSections, sectionOverrides],
+  );
+
+  const availableSubCategories = useMemo(() => {
+    const parent = catFilter === "all" ? "shop" : catFilter;
+    return getSubListForParent(parent);
+  }, [catFilter, getSubListForParent]);
+
   const allItems = listings ?? [];
 
   const last9CountMap = useMemo(() => {
@@ -156,24 +261,6 @@ export function ListingManager({
       }).length,
     [allItems, last9CountMap],
   );
-
-  const availableSubCategories = useMemo(() => {
-    const parent = catFilter === "all" ? "shop" : catFilter;
-    const mapped = customSections.map((s) => ({
-      id: s.id ?? 0,
-      slug: s.slug,
-      title: s.title,
-      titleMl: s.titleMl ?? s.title,
-      parentSlug: s.parentSlug,
-      emoji: s.emoji ?? "📌",
-      isTownSpecific: s.parentSlug === "shop",
-      sortOrder: 50,
-      isActive: s.isActive !== false,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    }));
-    return getSubCategoriesForCategory(parent, mapped);
-  }, [catFilter, customSections]);
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -244,7 +331,7 @@ export function ListingManager({
     setSaving(true);
     setFormError(null);
     try {
-      const isGlobal = isGlobalDirectoryCategory(form.category);
+      const isGlobal = isGlobalCat(form.category);
       const payload: Record<string, unknown> = {
         category: form.category,
         isGlobal,
@@ -252,7 +339,7 @@ export function ListingManager({
         serviceType:
           form.category === "service" || form.category === "shop"
             ? form.serviceType || null
-            : null,
+            : form.serviceType || null,
         name: form.name.trim(),
         address: form.address.trim(),
         phone: form.phone.trim(),
@@ -277,13 +364,13 @@ export function ListingManager({
 
   async function quickMove(
     item: DirectoryListingDTO,
-    nextCategory: DirectoryCategory,
+    nextCategory: string,
     nextTownIdRaw: string,
   ) {
     setBusyId(item.id);
     setError(null);
     try {
-      const isGlobal = isGlobalDirectoryCategory(nextCategory);
+      const isGlobal = isGlobalCat(nextCategory);
       const nextTownId = isGlobal ? null : nextTownIdRaw ? Number(nextTownIdRaw) : item.townId;
       await apiFetch(`/api/admin/listings/${item.id}`, {
         method: "PATCH",
@@ -340,7 +427,144 @@ export function ListingManager({
     }
   }
 
-  async function createSubSection(e: FormEvent) {
+  function openAddSectionModal() {
+    setSecMode("add");
+    setSecTargetSlug(catFilter === "all" ? "shop" : catFilter);
+    setSecName("");
+    setSecNameMl("");
+    setSecEmoji("📂");
+    setSecTownSpecific(true);
+    setSecError(null);
+    setSecModalOpen(true);
+  }
+
+  function openEditSectionModal() {
+    const slug = catFilter === "all" ? allCategories[0]?.slug ?? "shop" : catFilter;
+    const meta = getCategoryMeta(slug);
+    setSecMode("edit");
+    setSecTargetSlug(slug);
+    setSecName(meta?.name ?? slug);
+    setSecNameMl(meta?.malayalam ?? "");
+    setSecEmoji(meta?.emoji ?? "📌");
+    setSecTownSpecific(meta ? meta.scope === "town" : true);
+    setSecError(null);
+    setSecModalOpen(true);
+  }
+
+  async function submitSectionModal(e: FormEvent) {
+    e.preventDefault();
+    if (!secName.trim()) {
+      setSecError("Enter section name.");
+      return;
+    }
+    setSecSaving(true);
+    setSecError(null);
+    try {
+      if (secMode === "add") {
+        const res = await fetch("/api/admin/sections", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: secName.trim(),
+            titleMl: secNameMl.trim() || secName.trim(),
+            parentSlug: null,
+            emoji: secEmoji.trim() || "📌",
+            isTownSpecific: secTownSpecific,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        const slug =
+          data?.section?.slug ||
+          secName
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "_");
+        setCustomSections((prev) => [
+          ...prev.filter((s) => s.slug !== slug),
+          {
+            slug,
+            title: secName.trim(),
+            titleMl: secNameMl.trim() || secName.trim(),
+            parentSlug: null,
+            emoji: secEmoji.trim() || "📌",
+            isTownSpecific: secTownSpecific,
+            isActive: true,
+          },
+        ]);
+        setCatFilter(slug);
+        setNotice(`Added section "${secName.trim()}".`);
+      } else {
+        await fetch("/api/admin/sections", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            slug: secTargetSlug,
+            title: secName.trim(),
+            titleMl: secNameMl.trim() || secName.trim(),
+            parentSlug: null,
+            emoji: secEmoji.trim() || "📌",
+          }),
+        }).catch(() => null);
+
+        setSectionOverrides((prev) => ({
+          ...prev,
+          [secTargetSlug]: {
+            name: secName.trim(),
+            malayalam: secNameMl.trim() || secName.trim(),
+            emoji: secEmoji.trim() || "📌",
+          },
+        }));
+        setCustomSections((prev) =>
+          prev.map((s) =>
+            s.slug === secTargetSlug
+              ? {
+                  ...s,
+                  title: secName.trim(),
+                  titleMl: secNameMl.trim() || secName.trim(),
+                  emoji: secEmoji.trim() || "📌",
+                }
+              : s,
+          ),
+        );
+        setNotice(`Updated section "${secName.trim()}".`);
+      }
+      setSecModalOpen(false);
+    } catch (err) {
+      setSecError(err instanceof Error ? err.message : "Could not save section");
+    } finally {
+      setSecSaving(false);
+    }
+  }
+
+  function openAddSubSectionModal() {
+    const parent = catFilter === "all" ? "shop" : catFilter;
+    setSubMode("add");
+    setSubParent(parent);
+    setSubName("");
+    setSubNameMl("");
+    setSubEmoji("👕");
+    setSubError(null);
+    setSubModalOpen(true);
+  }
+
+  function openEditSubSectionModal() {
+    const parent = catFilter === "all" ? "shop" : catFilter;
+    const list = getSubListForParent(parent);
+    const chosen =
+      subCatFilter !== "all"
+        ? list.find((x) => x.slug === subCatFilter) ?? list[0]
+        : list[0];
+    setSubMode("edit");
+    setSubParent(parent);
+    setSubTargetSlug(chosen?.slug ?? "garments");
+    setSubName(chosen?.name ?? "");
+    setSubNameMl(chosen?.malayalam ?? "");
+    setSubEmoji(chosen?.emoji ?? "📌");
+    setSubError(null);
+    setSubModalOpen(true);
+  }
+
+  async function submitSubSectionModal(e: FormEvent) {
     e.preventDefault();
     if (!subName.trim()) {
       setSubError("Enter sub-section name.");
@@ -349,40 +573,77 @@ export function ListingManager({
     setSubSaving(true);
     setSubError(null);
     try {
-      const res = await fetch("/api/admin/sections", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title: subName.trim(),
-          titleMl: subNameMl.trim() || subName.trim(),
-          parentSlug: subParent,
-          emoji: subEmoji.trim() || "📌",
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      const slug =
-        data?.section?.slug ||
-        subName
-          .trim()
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "_");
-      setCustomSections((prev) => [
-        ...prev.filter((s) => s.slug !== slug),
-        {
-          slug,
-          title: subName.trim(),
-          titleMl: subNameMl.trim() || subName.trim(),
-          parentSlug: subParent,
-          emoji: subEmoji.trim() || "📌",
-          isActive: true,
-        },
-      ]);
-      setSubName("");
-      setSubNameMl("");
+      if (subMode === "add") {
+        const res = await fetch("/api/admin/sections", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: subName.trim(),
+            titleMl: subNameMl.trim() || subName.trim(),
+            parentSlug: subParent,
+            emoji: subEmoji.trim() || "📌",
+            isTownSpecific: subParent === "shop",
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        const slug =
+          data?.section?.slug ||
+          subName
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "_");
+        setCustomSections((prev) => [
+          ...prev.filter((s) => s.slug !== slug),
+          {
+            slug,
+            title: subName.trim(),
+            titleMl: subNameMl.trim() || subName.trim(),
+            parentSlug: subParent,
+            emoji: subEmoji.trim() || "📌",
+            isTownSpecific: subParent === "shop",
+            isActive: true,
+          },
+        ]);
+        setSubCatFilter(slug);
+        setNotice(`Added sub-section "${subName.trim()}".`);
+      } else {
+        await fetch("/api/admin/sections", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            slug: subTargetSlug,
+            title: subName.trim(),
+            titleMl: subNameMl.trim() || subName.trim(),
+            parentSlug: subParent,
+            emoji: subEmoji.trim() || "📌",
+          }),
+        }).catch(() => null);
+
+        setSectionOverrides((prev) => ({
+          ...prev,
+          [subTargetSlug]: {
+            name: subName.trim(),
+            malayalam: subNameMl.trim() || subName.trim(),
+            emoji: subEmoji.trim() || "📌",
+          },
+        }));
+        setCustomSections((prev) =>
+          prev.map((s) =>
+            s.slug === subTargetSlug
+              ? {
+                  ...s,
+                  title: subName.trim(),
+                  titleMl: subNameMl.trim() || subName.trim(),
+                  emoji: subEmoji.trim() || "📌",
+                }
+              : s,
+          ),
+        );
+        setNotice(`Updated sub-section "${subName.trim()}".`);
+      }
       setSubModalOpen(false);
-      setNotice(`Added sub-section "${data?.section?.title || slug}".`);
     } catch (err) {
-      setSubError(err instanceof Error ? err.message : "Could not add sub-section");
+      setSubError(err instanceof Error ? err.message : "Could not save sub-section");
     } finally {
       setSubSaving(false);
     }
@@ -400,18 +661,18 @@ export function ListingManager({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setSubParent(catFilter === "all" ? "shop" : catFilter);
-              setSubError(null);
-              setSubModalOpen(true);
-            }}
-          >
+        <div className="flex flex-wrap gap-1.5">
+          <Button type="button" variant="outline" size="sm" onClick={openAddSectionModal}>
+            + Section
+          </Button>
+          <Button type="button" variant="outline" size="sm" onClick={openEditSectionModal}>
+            Edit Section
+          </Button>
+          <Button type="button" variant="outline" size="sm" onClick={openAddSubSectionModal}>
             + Sub-Section
+          </Button>
+          <Button type="button" variant="outline" size="sm" onClick={openEditSubSectionModal}>
+            Edit Sub
           </Button>
           <Button type="button" size="sm" onClick={openNew}>
             + Add Number
@@ -477,7 +738,7 @@ export function ListingManager({
               <div>All Sections</div>
               <div className="mt-0.5 text-sm font-black">{allItems.length}</div>
             </button>
-            {DIRECTORY_CATEGORIES.map((c) => {
+            {allCategories.map((c) => {
               const cnt = allItems.filter((item) => item.category === c.slug).length;
               const active = catFilter === c.slug;
               return (
@@ -507,7 +768,7 @@ export function ListingManager({
       </div>
 
       {/* Filters + Repeat 9-digit toggle */}
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <Input
           placeholder="Search name, phone, town…"
           value={search}
@@ -530,17 +791,17 @@ export function ListingManager({
           }}
         >
           <option value="all">All Sections</option>
-          {DIRECTORY_CATEGORIES.map((c) => (
+          {allCategories.map((c) => (
             <option key={c.slug} value={c.slug}>
               {c.emoji} {c.name}
             </option>
           ))}
         </Select>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Select
             value={subCatFilter}
             onChange={(e) => setSubCatFilter(e.target.value)}
-            className="flex-1"
+            className="min-w-[165px] flex-1"
           >
             <option value="all">All Sub-Sections</option>
             {availableSubCategories.map((sub) => (
@@ -578,7 +839,7 @@ export function ListingManager({
       ) : (
         <div className="space-y-2.5">
           {visible.map((item, idx) => {
-            const cat = getDirectoryCategory(item.category);
+            const cat = getCategoryMeta(item.category);
             const l9 = getLast9Digits(item.phone);
             const isRepeat9 = Boolean(l9 && (last9CountMap.get(l9) ?? 0) > 1);
             const rowBg = isRepeat9
@@ -637,20 +898,20 @@ export function ListingManager({
                       onChange={(e) =>
                         void quickMove(
                           item,
-                          e.target.value as DirectoryCategory,
+                          e.target.value,
                           item.townId ? String(item.townId) : towns[0] ? String(towns[0].id) : "",
                         )
                       }
                       className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800"
                     >
-                      {DIRECTORY_CATEGORIES.map((c) => (
+                      {allCategories.map((c) => (
                         <option key={c.slug} value={c.slug}>
                           Move → {c.name}
                         </option>
                       ))}
                     </select>
 
-                    {!isGlobalDirectoryCategory(item.category) && towns.length > 0 ? (
+                    {!isGlobalCat(item.category) && towns.length > 0 ? (
                       <select
                         aria-label="Move town"
                         disabled={busyId === item.id}
@@ -704,10 +965,10 @@ export function ListingManager({
             <Select
               value={form.category}
               onChange={(e) =>
-                setForm((f) => ({ ...f, category: e.target.value as DirectoryCategory }))
+                setForm((f) => ({ ...f, category: e.target.value }))
               }
             >
-              {DIRECTORY_CATEGORIES.map((c) => (
+              {allCategories.map((c) => (
                 <option key={c.slug} value={c.slug}>
                   {c.emoji} {c.name}
                 </option>
@@ -715,7 +976,7 @@ export function ListingManager({
             </Select>
           </Field>
 
-          {!isGlobalDirectoryCategory(form.category) ? (
+          {!isGlobalCat(form.category) ? (
             <Field label="Town / Village" required>
               <Select
                 value={form.townId}
@@ -730,29 +991,25 @@ export function ListingManager({
             </Field>
           ) : null}
 
-          {form.category === "shop" || form.category === "service" ? (
-            <Field label="Sub-Section">
-              <Select
-                value={form.serviceType}
-                onChange={(e) => setForm((f) => ({ ...f, serviceType: e.target.value }))}
-              >
-                {getSubCategoriesForCategory(form.category).map((sub) => (
-                  <option key={sub.slug} value={sub.slug}>
-                    {sub.emoji} {sub.name}
-                  </option>
-                ))}
-                {form.category === "service"
-                  ? SERVICE_TYPES.filter(
-                      (st) => !getSubCategoriesForCategory("service").some((s) => s.slug === st.slug),
-                    ).map((st) => (
-                      <option key={st.slug} value={st.slug}>
-                        {st.emoji} {st.name}
-                      </option>
-                    ))
-                  : null}
-              </Select>
-            </Field>
-          ) : null}
+          <Field label="Sub-Section">
+            <Select
+              value={form.serviceType}
+              onChange={(e) => setForm((f) => ({ ...f, serviceType: e.target.value }))}
+            >
+              {getSubListForParent(form.category).map((sub) => (
+                <option key={sub.slug} value={sub.slug}>
+                  {sub.emoji} {sub.name}
+                </option>
+              ))}
+              {SERVICE_TYPES.filter(
+                (st) => !getSubListForParent(form.category).some((s) => s.slug === st.slug),
+              ).map((st) => (
+                <option key={st.slug} value={st.slug}>
+                  {st.emoji} {st.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
 
           <Field label="Name" required>
             <Input
@@ -803,22 +1060,141 @@ export function ListingManager({
         </form>
       </Modal>
 
-      {/* Add Sub-Section Modal */}
+      {/* Main Section Add / Edit Modal */}
+      <Modal
+        open={secModalOpen}
+        title={secMode === "add" ? "Add New Section" : "Edit Section"}
+        onClose={() => setSecModalOpen(false)}
+      >
+        <form onSubmit={(e) => void submitSectionModal(e)} className="space-y-3">
+          {secMode === "edit" ? (
+            <Field label="Choose Section to Edit">
+              <Select
+                value={secTargetSlug}
+                onChange={(e) => {
+                  const slug = e.target.value;
+                  const meta = getCategoryMeta(slug);
+                  setSecTargetSlug(slug);
+                  setSecName(meta?.name ?? slug);
+                  setSecNameMl(meta?.malayalam ?? "");
+                  setSecEmoji(meta?.emoji ?? "📌");
+                }}
+              >
+                {allCategories.map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.emoji} {c.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          ) : null}
+
+          <Field label="Section Name (English)" required>
+            <Input
+              placeholder="e.g. Travels, Agencies, Studios"
+              value={secName}
+              onChange={(e) => setSecName(e.target.value)}
+              required
+            />
+          </Field>
+
+          <Field label="Section Name (Malayalam)">
+            <Input
+              placeholder="ഉദാ: ട്രാവൽസ് / ഏജൻസികൾ"
+              value={secNameMl}
+              onChange={(e) => setSecNameMl(e.target.value)}
+            />
+          </Field>
+
+          <Field label="Icon / Emoji">
+            <Input
+              value={secEmoji}
+              onChange={(e) => setSecEmoji(e.target.value)}
+              maxLength={8}
+            />
+          </Field>
+
+          {secMode === "add" ? (
+            <Field label="Scope">
+              <Select
+                value={secTownSpecific ? "town" : "global"}
+                onChange={(e) => setSecTownSpecific(e.target.value === "town")}
+              >
+                <option value="town">📍 Town-specific (like Shops)</option>
+                <option value="global">🌐 Common across all towns</option>
+              </Select>
+            </Field>
+          ) : null}
+
+          {secError ? <Alert kind="error">{secError}</Alert> : null}
+
+          <div className="flex gap-2 pt-1">
+            <Button
+              type="button"
+              variant="outline"
+              className="flex-1"
+              onClick={() => setSecModalOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" className="flex-1" loading={secSaving}>
+              {secMode === "add" ? "Add Section" : "Save Section"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Sub-Section Add / Edit Modal */}
       <Modal
         open={subModalOpen}
-        title="Add Sub-Section"
+        title={subMode === "add" ? "Add Sub-Section" : "Edit Sub-Section"}
         onClose={() => setSubModalOpen(false)}
       >
-        <form onSubmit={(e) => void createSubSection(e)} className="space-y-3">
+        <form onSubmit={(e) => void submitSubSectionModal(e)} className="space-y-3">
           <Field label="Parent Section">
-            <Select value={subParent} onChange={(e) => setSubParent(e.target.value)}>
-              {DIRECTORY_CATEGORIES.map((c) => (
+            <Select
+              value={subParent}
+              onChange={(e) => {
+                const nextParent = e.target.value;
+                setSubParent(nextParent);
+                const list = getSubListForParent(nextParent);
+                if (subMode === "edit" && list[0]) {
+                  setSubTargetSlug(list[0].slug);
+                  setSubName(list[0].name);
+                  setSubNameMl(list[0].malayalam);
+                  setSubEmoji(list[0].emoji);
+                }
+              }}
+            >
+              {allCategories.map((c) => (
                 <option key={c.slug} value={c.slug}>
                   {c.emoji} {c.name}
                 </option>
               ))}
             </Select>
           </Field>
+
+          {subMode === "edit" ? (
+            <Field label="Choose Sub-Section to Edit">
+              <Select
+                value={subTargetSlug}
+                onChange={(e) => {
+                  const slug = e.target.value;
+                  const found = getSubListForParent(subParent).find((x) => x.slug === slug);
+                  setSubTargetSlug(slug);
+                  setSubName(found?.name ?? slug);
+                  setSubNameMl(found?.malayalam ?? "");
+                  setSubEmoji(found?.emoji ?? "📌");
+                }}
+              >
+                {getSubListForParent(subParent).map((sub) => (
+                  <option key={sub.slug} value={sub.slug}>
+                    {sub.emoji} {sub.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          ) : null}
 
           <Field label="Sub-Section Name (English)" required>
             <Input
@@ -857,7 +1233,7 @@ export function ListingManager({
               Cancel
             </Button>
             <Button type="submit" className="flex-1" loading={subSaving}>
-              Add Sub-Section
+              {subMode === "add" ? "Add Sub-Section" : "Save Sub-Section"}
             </Button>
           </div>
         </form>

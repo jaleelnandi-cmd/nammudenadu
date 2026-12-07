@@ -10,26 +10,38 @@ export const dynamic = "force-dynamic";
 const createSectionSchema = z.object({
   title: z.string().trim().min(1).max(80),
   titleMl: z.string().trim().max(80).optional(),
-  parentSlug: z.string().trim().min(1).max(60).default("shop"),
+  parentSlug: z.string().trim().max(60).nullable().optional(),
+  emoji: z.string().trim().max(12).optional(),
+  isTownSpecific: z.boolean().optional(),
+});
+
+const patchSectionSchema = z.object({
+  slug: z.string().trim().min(1).max(80),
+  title: z.string().trim().min(1).max(80),
+  titleMl: z.string().trim().max(80).optional(),
+  parentSlug: z.string().trim().max(60).nullable().optional(),
   emoji: z.string().trim().max(12).optional(),
 });
 
-const memSections: Array<{
+type StoredSection = {
   id: number;
   slug: string;
   title: string;
   titleMl: string;
-  parentSlug: string;
+  parentSlug: string | null;
   emoji: string;
+  isTownSpecific: boolean;
   isActive: boolean;
-}> = [];
+};
+
+const memSections: StoredSection[] = [];
 
 function toSlug(raw: string): string {
   const cleaned = raw
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "");
-  return cleaned || "sub_" + Date.now().toString(36);
+  return cleaned || "sec_" + Date.now().toString(36);
 }
 
 export async function GET() {
@@ -45,8 +57,7 @@ export async function GET() {
         if (!merged.some((r) => r.slug === m.slug)) {
           merged.push({
             ...m,
-            isTownSpecific: m.parentSlug === "shop",
-            sortOrder: 99,
+            sortOrder: 50,
             createdAt: new Date(),
             updatedAt: new Date(),
           });
@@ -68,7 +79,11 @@ export async function POST(req: Request) {
     const slug = toSlug(body.title);
     const titleMl = body.titleMl && body.titleMl.length > 0 ? body.titleMl : body.title;
     const emoji = body.emoji && body.emoji.length > 0 ? body.emoji : "📌";
-    const isTownSpecific = body.parentSlug === "shop";
+    const parentSlug = body.parentSlug ?? null;
+    const isTownSpecific =
+      typeof body.isTownSpecific === "boolean"
+        ? body.isTownSpecific
+        : parentSlug === "shop";
 
     try {
       const [existing] = await db
@@ -77,7 +92,20 @@ export async function POST(req: Request) {
         .where(eq(directorySections.slug, slug))
         .limit(1);
       if (existing) {
-        return ok({ section: existing }, { status: 200 });
+        const [updated] = await db
+          .update(directorySections)
+          .set({
+            title: body.title,
+            titleMl,
+            parentSlug,
+            emoji,
+            isTownSpecific,
+            isActive: true,
+            updatedAt: new Date(),
+          })
+          .where(eq(directorySections.slug, slug))
+          .returning();
+        return ok({ section: updated }, { status: 200 });
       }
       const [created] = await db
         .insert(directorySections)
@@ -85,7 +113,7 @@ export async function POST(req: Request) {
           slug,
           title: body.title,
           titleMl,
-          parentSlug: body.parentSlug,
+          parentSlug,
           emoji,
           isTownSpecific,
           sortOrder: 50,
@@ -94,20 +122,88 @@ export async function POST(req: Request) {
         .returning();
       return ok({ section: created }, { status: 201 });
     } catch {
-      const item = {
-        id: memSections.length + 1,
+      const existingIdx = memSections.findIndex((m) => m.slug === slug);
+      const item: StoredSection = {
+        id: existingIdx >= 0 ? memSections[existingIdx].id : memSections.length + 1,
         slug,
         title: body.title,
         titleMl,
-        parentSlug: body.parentSlug,
+        parentSlug,
         emoji,
+        isTownSpecific,
         isActive: true,
       };
-      memSections.push(item);
+      if (existingIdx >= 0) memSections[existingIdx] = item;
+      else memSections.push(item);
       return ok({ section: item }, { status: 201 });
     }
   } catch (err) {
     if (err instanceof ApiError) return handleApiError(err);
+    return handleApiError(err);
+  }
+}
+
+export async function PATCH(req: Request) {
+  try {
+    await requireAdmin();
+    const body = await parseJson(req, patchSectionSchema);
+    const titleMl = body.titleMl && body.titleMl.length > 0 ? body.titleMl : body.title;
+    const emoji = body.emoji && body.emoji.length > 0 ? body.emoji : "📌";
+    const parentSlug = body.parentSlug !== undefined ? body.parentSlug : null;
+
+    try {
+      const [existing] = await db
+        .select()
+        .from(directorySections)
+        .where(eq(directorySections.slug, body.slug))
+        .limit(1);
+
+      if (existing) {
+        const [updated] = await db
+          .update(directorySections)
+          .set({
+            title: body.title,
+            titleMl,
+            parentSlug,
+            emoji,
+            updatedAt: new Date(),
+          })
+          .where(eq(directorySections.slug, body.slug))
+          .returning();
+        return ok({ section: updated });
+      }
+
+      const [created] = await db
+        .insert(directorySections)
+        .values({
+          slug: body.slug,
+          title: body.title,
+          titleMl,
+          parentSlug,
+          emoji,
+          isTownSpecific: parentSlug === "shop",
+          sortOrder: 50,
+          isActive: true,
+        })
+        .returning();
+      return ok({ section: created });
+    } catch {
+      const idx = memSections.findIndex((m) => m.slug === body.slug);
+      const item: StoredSection = {
+        id: idx >= 0 ? memSections[idx].id : memSections.length + 1,
+        slug: body.slug,
+        title: body.title,
+        titleMl,
+        parentSlug,
+        emoji,
+        isTownSpecific: parentSlug === "shop",
+        isActive: true,
+      };
+      if (idx >= 0) memSections[idx] = item;
+      else memSections.push(item);
+      return ok({ section: item });
+    }
+  } catch (err) {
     return handleApiError(err);
   }
 }
