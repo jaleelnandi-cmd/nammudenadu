@@ -2,6 +2,7 @@ import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
 
 import { db } from "@/db";
 import { directoryListings, towns } from "@/db/schema";
+import { directorySections } from "@/db/schema";
 import { ensureSeeded } from "@/db/seed";
 import { ApiError, fail, handleApiError, ok, parseJson } from "@/lib/api";
 import {

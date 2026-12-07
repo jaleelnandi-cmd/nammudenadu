@@ -1,3 +1,4 @@
+import { IntroSplashOverlay } from "@/components/IntroSplashOverlay";
 import Link from "next/link";
 import type {
   ButtonHTMLAttributes,

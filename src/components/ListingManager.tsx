@@ -437,6 +437,63 @@ export function ListingManager({
     }
   }
 
+  const [splashModalOpen, setSplashModalOpen] = useState(false);
+  const [splashEnabled, setSplashEnabled] = useState(false);
+  const [splashSeconds, setSplashSeconds] = useState<5 | 10>(5);
+  const [splashTitle, setSplashTitle] = useState("");
+  const [splashMessage, setSplashMessage] = useState("");
+  const [splashMediaType, setSplashMediaType] = useState<"none" | "image" | "video">("none");
+  const [splashMediaUrl, setSplashMediaUrl] = useState("");
+  const [splashSaving, setSplashSaving] = useState(false);
+
+  async function openSplashModal() {
+    try {
+      const r = await fetch("/api/intro-splash", { cache: "no-store" });
+      if (r.ok) {
+        const d = await r.json();
+        if (d?.config) {
+          setSplashEnabled(Boolean(d.config.enabled));
+          setSplashSeconds(d.config.seconds === 10 ? 10 : 5);
+          setSplashTitle(d.config.title || "");
+          setSplashMessage(d.config.message || "");
+          setSplashMediaType(
+            d.config.mediaType === "video" || d.config.mediaType === "image"
+              ? d.config.mediaType
+              : "none",
+          );
+          setSplashMediaUrl(d.config.mediaUrl || "");
+        }
+      }
+    } catch {
+      // ignore
+    }
+    setSplashModalOpen(true);
+  }
+
+  async function saveSplashConfig(e: FormEvent) {
+    e.preventDefault();
+    setSplashSaving(true);
+    try {
+      await apiFetch("/api/intro-splash", {
+        method: "POST",
+        json: {
+          enabled: splashEnabled,
+          seconds: splashSeconds,
+          title: splashTitle,
+          message: splashMessage,
+          mediaType: splashMediaType,
+          mediaUrl: splashMediaUrl,
+        },
+      });
+      setSplashModalOpen(false);
+      setNotice("Saved app launch info / ad screen settings.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save launch screen");
+    } finally {
+      setSplashSaving(false);
+    }
+  }
+
   async function toggleOpenAdd() {
     setTogglingOpenAdd(true);
     try {
@@ -701,6 +758,14 @@ export function ListingManager({
           </Button>
           <Button type="button" variant="outline" size="sm" onClick={openEditSubSectionModal}>
             Edit Sub
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void openSplashModal()}
+          >
+            🎬 Intro / Ad
           </Button>
           <Button
             type="button"
@@ -1271,6 +1336,91 @@ export function ListingManager({
             </Button>
             <Button type="submit" className="flex-1" loading={subSaving}>
               {subMode === "add" ? "Add Sub-Section" : "Save Sub-Section"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+      {/* Intro / Ad Launch Screen Modal */}
+      <Modal
+        open={splashModalOpen}
+        title="App Open Info / Ad Screen (5s / 10s)"
+        onClose={() => setSplashModalOpen(false)}
+      >
+        <form onSubmit={(e) => void saveSplashConfig(e)} className="space-y-3">
+          <label className="flex items-center gap-2 text-sm font-bold text-slate-800">
+            <input
+              type="checkbox"
+              checked={splashEnabled}
+              onChange={(e) => setSplashEnabled(e.target.checked)}
+            />
+            <span>Show screen when app opens</span>
+          </label>
+
+          <Field label="Duration (Seconds)">
+            <Select
+              value={String(splashSeconds)}
+              onChange={(e) => setSplashSeconds(Number(e.target.value) === 10 ? 10 : 5)}
+            >
+              <option value="5">5 Seconds</option>
+              <option value="10">10 Seconds</option>
+            </Select>
+          </Field>
+
+          <Field label="Heading / Title">
+            <Input
+              placeholder="Announcement or Ad title"
+              value={splashTitle}
+              onChange={(e) => setSplashTitle(e.target.value)}
+            />
+          </Field>
+
+          <Field label="Information / Message">
+            <Textarea
+              rows={2}
+              placeholder="Information to display when opening the app"
+              value={splashMessage}
+              onChange={(e) => setSplashMessage(e.target.value)}
+            />
+          </Field>
+
+          <Field label="Media Type">
+            <Select
+              value={splashMediaType}
+              onChange={(e) =>
+                setSplashMediaType(
+                  e.target.value === "video" || e.target.value === "image"
+                    ? e.target.value
+                    : "none",
+                )
+              }
+            >
+              <option value="none">Text / Info Only</option>
+              <option value="image">Image / Poster URL</option>
+              <option value="video">Video URL (.mp4)</option>
+            </Select>
+          </Field>
+
+          {splashMediaType !== "none" ? (
+            <Field label="Image or Video URL">
+              <Input
+                placeholder="https://..."
+                value={splashMediaUrl}
+                onChange={(e) => setSplashMediaUrl(e.target.value)}
+              />
+            </Field>
+          ) : null}
+
+          <div className="flex gap-2 pt-1">
+            <Button
+              type="button"
+              variant="outline"
+              className="flex-1"
+              onClick={() => setSplashModalOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" className="flex-1" loading={splashSaving}>
+              Save Settings
             </Button>
           </div>
         </form>
