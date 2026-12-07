@@ -12,6 +12,7 @@ import {
   getSubCategoriesForCategory,
   isGlobalDirectoryCategory,
 } from "@/lib/directory";
+import type { SubCategoryMeta } from "@/lib/directory";
 import type { DirectoryListingDTO, TownDTO } from "@/lib/types";
 import { displayPhone } from "@/lib/utils";
 
@@ -222,7 +223,7 @@ export function ListingManager({
 
   const getSubListForParent = useCallback(
     (parentSlug: string) => {
-      const list = getSubCategoriesForCategory(parentSlug, dbCustomSections);
+      const list = getSectionSubOptions(form.category);
       return list.map((sub) => {
         const ov = sectionOverrides[sub.slug];
         return ov
@@ -310,6 +311,32 @@ export function ListingManager({
     setForm(emptyForm(defaultTown));
     setFormError(null);
     setEditing("new");
+  }
+
+  function getSectionSubOptions(catSlug: string): SubCategoryMeta[] {
+    const matched = getSubCategoriesForCategory(catSlug, customSections as never);
+    if (matched.length > 0) return matched;
+    if (catSlug === "hospital" || catSlug === "hospitals") {
+      return [
+        {
+          slug: "laboratory",
+          name: "Laboratory",
+          malayalam: "ലാബ്",
+          emoji: "🔬",
+          parentCategory: catSlug,
+          badgeClass: "bg-sky-100 text-sky-900",
+        },
+        {
+          slug: "other",
+          name: "Other",
+          malayalam: "മറ്റുള്ളവ",
+          emoji: "🏥",
+          parentCategory: catSlug,
+          badgeClass: "bg-slate-100 text-slate-900",
+        },
+      ];
+    }
+    return [];
   }
 
   function openEdit(item: DirectoryListingDTO) {
