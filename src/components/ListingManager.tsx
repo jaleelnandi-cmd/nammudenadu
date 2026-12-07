@@ -458,7 +458,7 @@ export function ListingManager({
 
   const [splashModalOpen, setSplashModalOpen] = useState(false);
   const [splashEnabled, setSplashEnabled] = useState(false);
-  const [splashSeconds, setSplashSeconds] = useState<5 | 10>(5);
+  const [splashSeconds, setSplashSeconds] = useState<number>(5);
   const [splashTitle, setSplashTitle] = useState("");
   const [splashMessage, setSplashMessage] = useState("");
   const [splashMediaType, setSplashMediaType] = useState<"none" | "image" | "video">("none");
@@ -472,7 +472,7 @@ export function ListingManager({
         const d = await r.json();
         if (d?.config) {
           setSplashEnabled(Boolean(d.config.enabled));
-          setSplashSeconds(d.config.seconds === 10 ? 10 : 5);
+          setSplashSeconds(Number(d.config.seconds) >= 1 ? Math.min(Math.round(Number(d.config.seconds)), 60) : 5);
           setSplashTitle(d.config.title || "");
           setSplashMessage(d.config.message || "");
           setSplashMediaType(
@@ -492,19 +492,58 @@ export function ListingManager({
   function handleSplashFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 4 * 1024 * 1024) {
-      setError("Please select a smaller file (under 4MB) or use a direct URL.");
+    setError(null);
+    const isVideo = file.type.startsWith("video/");
+    if (isVideo) {
+      if (file.size > 3 * 1024 * 1024) {
+        setError("Video file is large. Please pick a short clip under 3MB.");
+        return;
+      }
+      setSplashMediaType("video");
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === "string") {
+          setSplashMediaUrl(reader.result);
+        }
+      };
+      reader.readAsDataURL(file);
       return;
     }
-    const isVideo = file.type.startsWith("video/");
-    setSplashMediaType(isVideo ? "video" : "image");
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setSplashMediaUrl(reader.result);
-      }
+
+    // Compress image via canvas so it saves cleanly to DB and shows fast on every phone
+    const imgReader = new FileReader();
+    imgReader.onload = () => {
+      if (typeof imgReader.result !== "string") return;
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 900;
+        let { width, height } = img;
+        if (width > maxSide || height > maxSide) {
+          if (width > height) {
+            height = Math.round((height * maxSide) / width);
+            width = maxSide;
+          } else {
+            width = Math.round((width * maxSide) / height);
+            height = maxSide;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressed = canvas.toDataURL("image/jpeg", 0.78);
+          setSplashMediaType("image");
+          setSplashMediaUrl(compressed);
+        } else {
+          setSplashMediaType("image");
+          setSplashMediaUrl(imgReader.result as string);
+        }
+      };
+      img.src = imgReader.result;
     };
-    reader.readAsDataURL(file);
+    imgReader.readAsDataURL(file);
   }
 
   async function saveSplashConfig(e: FormEvent) {
@@ -515,7 +554,7 @@ export function ListingManager({
         method: "POST",
         json: {
           enabled: splashEnabled,
-          seconds: splashSeconds,
+          seconds: Math.min(Math.max(Math.round(Number(splashSeconds) || 5), 1), 60),
           title: splashTitle,
           message: splashMessage,
           mediaType: splashMediaType,
@@ -1429,14 +1468,35 @@ export function ListingManager({
             <span>Show screen when app opens</span>
           </label>
 
-          <Field label="Duration (Seconds)">
-            <Select
-              value={String(splashSeconds)}
-              onChange={(e) => setSplashSeconds(Number(e.target.value) === 10 ? 10 : 5)}
-            >
-              <option value="5">5 Seconds</option>
-              <option value="10">10 Seconds</option>
-            </Select>
+          <Field label="Duration (Seconds — Type any number 1 to 60, e.g. 2, 3, 5, 10)">
+            <div className="space-y-2">
+              <Input
+                type="number"
+                min={1}
+                max={60}
+                value={splashSeconds}
+                onChange={(e) => {
+                  const n = Number(e.target.value);
+                  setSplashSeconds(Number.isFinite(n) ? n : 5);
+                }}
+              />
+              <div className="flex flex-wrap gap-1.5">
+                {[2, 3, 5, 10].map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setSplashSeconds(s)}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-extrabold ${
+                      splashSeconds === s
+                        ? "bg-emerald-700 text-white"
+                        : "bg-slate-100 text-slate-800 hover:bg-slate-200"
+                    }`}
+                  >
+                    {s}s
+                  </button>
+                ))}
+              </div>
+            </div>
           </Field>
 
           <Field label="Heading / Title">

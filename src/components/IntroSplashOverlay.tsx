@@ -18,12 +18,14 @@ export function IntroSplashOverlay() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/intro-splash", { cache: "no-store" })
+    fetch("/api/intro-splash?t=" + Date.now(), { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (!active || !d?.config?.enabled) return;
         const cfg: SplashConfig = d.config;
-        const secs = cfg.seconds === 10 ? 10 : 5;
+        const rawSec = Number(cfg.seconds);
+        const secs =
+          Number.isFinite(rawSec) && rawSec >= 1 ? Math.min(Math.round(rawSec), 60) : 5;
         setConfig(cfg);
         setRemaining(secs);
         setVisible(true);
@@ -72,16 +74,18 @@ export function IntroSplashOverlay() {
               muted
               playsInline
               controls
-              className="max-h-60 w-full object-contain"
+              className="max-h-64 w-full object-contain"
             />
           </div>
-        ) : config.mediaType === "image" && config.mediaUrl ? (
+        ) : null}
+
+        {config.mediaType === "image" && config.mediaUrl ? (
           <div className="mb-3 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={config.mediaUrl}
               alt={config.title || "Announcement"}
-              className="max-h-60 w-full object-contain"
+              className="max-h-64 w-full object-contain"
             />
           </div>
         ) : null}
