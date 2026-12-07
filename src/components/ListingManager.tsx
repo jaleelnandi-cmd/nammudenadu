@@ -314,16 +314,44 @@ export function ListingManager({
   }
 
   function getSectionSubOptions(catSlug: string): SubCategoryMeta[] {
-    const matched = getSubCategoriesForCategory(catSlug, customSections as never);
-    if (matched.length > 0) return matched;
-    if (catSlug === "hospital" || catSlug === "hospitals") {
+    return getFilteredSubsForSection(catSlug);
+  }
+
+  function getFilteredSubsForSection(sectionSlug: string): SubCategoryMeta[] {
+    const cleanSlug = (sectionSlug || "").trim().toLowerCase();
+    const fromLib = getSubCategoriesForCategory(cleanSlug, customSections as never) || [];
+    const fromCustom = (customSections || [])
+      .filter((c) => {
+        const p = String(c.parentSlug || "").trim().toLowerCase();
+        return p === cleanSlug || (cleanSlug === "hospital" && p === "hospitals") || (cleanSlug === "hospitals" && p === "hospital");
+      })
+      .map((c) => ({
+        slug: c.slug,
+        name: c.title || c.slug,
+        malayalam: c.titleMl || "",
+        emoji: c.emoji || "📁",
+        parentCategory: cleanSlug,
+        badgeClass: "bg-emerald-100 text-emerald-900",
+      }));
+
+    const combined = [...fromLib, ...fromCustom];
+    const seen = new Set<string>();
+    const unique: SubCategoryMeta[] = [];
+    for (const item of combined) {
+      const key = item.slug.trim().toLowerCase();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      unique.push(item);
+    }
+
+    if (unique.length === 0 && (cleanSlug === "hospital" || cleanSlug === "hospitals")) {
       return [
         {
           slug: "laboratory",
           name: "Laboratory",
           malayalam: "ലാബ്",
           emoji: "🔬",
-          parentCategory: catSlug,
+          parentCategory: cleanSlug,
           badgeClass: "bg-sky-100 text-sky-900",
         },
         {
@@ -331,12 +359,13 @@ export function ListingManager({
           name: "Other",
           malayalam: "മറ്റുള്ളവ",
           emoji: "🏥",
-          parentCategory: catSlug,
+          parentCategory: cleanSlug,
           badgeClass: "bg-slate-100 text-slate-900",
         },
       ];
     }
-    return [];
+
+    return unique;
   }
 
   function openEdit(item: DirectoryListingDTO) {
@@ -1423,21 +1452,7 @@ export function ListingManager({
             <Field label="Choose Sub-Section to Edit">
               <Select
                 value={subTargetSlug}
-                onChange={(e) => {
-                  const slug = e.target.value;
-                  const found = getSubListForParent(subParent).find((x) => x.slug === slug);
-                  setSubTargetSlug(slug);
-                  setSubName(found?.name ?? slug);
-                  setSubNameMl(found?.malayalam ?? "");
-                  setSubEmoji(found?.emoji ?? "📌");
-                }}
-              >
-                {getSubListForParent(subParent).map((sub) => (
-                  <option key={sub.slug} value={sub.slug}>
-                    {sub.emoji} {sub.name}
-                  </option>
-                ))}
-              </Select>
+                onChange={(e) => { const slug = e.target.value; const found = getFilteredSubsForSection(subParent).find((item) => item.slug === slug); if (found) { setSubName(found.name); setSubNameMl(found.malayalam ?? ""); setSubEmoji(found.emoji ?? "📁"); } }}>{getFilteredSubsForSection(subParent).map((s) => (<option key={s.slug} value={s.slug}>{s.emoji} {s.name}</option>))}</Select>
             </Field>
           ) : null}
 
