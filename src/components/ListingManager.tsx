@@ -368,6 +368,62 @@ export function ListingManager({
     return unique;
   }
 
+  async function handleDownloadBackup() {
+    setSaving(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await fetch("/api/admin/backup");
+      if (!res.ok) throw new Error("Failed to download backup.");
+      const data = await res.json();
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: "application/json",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `nammudenadu-backup-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setNotice("Backup file downloaded.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Backup download failed.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleRestoreBackupFile(file: File) {
+    if (!window.confirm("Restore all data from this backup file into their respective sections?")) {
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const res = await fetch("/api/admin/backup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(parsed),
+      });
+      const result = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(result?.error || "Failed to restore backup.");
+      setNotice(
+        `Restored: ${result?.restored?.sections ?? 0} sections/sub-sections, ${result?.restored?.towns ?? 0} towns, ${result?.restored?.listings ?? 0} listings.`
+      );
+      window.location.reload();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Invalid or corrupted backup file.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   function openEdit(item: DirectoryListingDTO) {
     setForm({
       townId: item.townId ? String(item.townId) : towns[0] ? String(towns[0].id) : "",
