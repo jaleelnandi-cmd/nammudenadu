@@ -837,6 +837,58 @@ export function ListingManager({
     setSubModalOpen(true);
   }
 
+  async function handleDeleteSectionOrSubSection(kind: "section" | "subsection") {
+    const slug = kind === "section" ? secTargetSlug : subTargetSlug;
+    if (!slug) return;
+    const label = kind === "section" ? "section" : "sub-section";
+    if (!window.confirm(`Remove this ${label} ("${slug}")?`)) return;
+
+    if (kind === "section") {
+      setSecSaving(true);
+      setSecError("");
+    } else {
+      setSubSaving(true);
+      setSubError("");
+    }
+
+    try {
+      const res = await fetch(`/api/admin/sections?slug=${encodeURIComponent(slug)}`, {
+        method: "DELETE",
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error || `Failed to remove ${label}`);
+      }
+
+      setCustomSections((prev) => prev.filter((s) => s.slug !== slug && s.parentSlug !== slug));
+      setSectionOverrides((prev) => {
+        const next = { ...prev };
+        delete next[slug];
+        return next;
+      });
+      if (kind === "section" && catFilter === slug) {
+        setCatFilter("all");
+      }
+      if (kind === "subsection" && subCatFilter === slug) {
+        setSubCatFilter("all");
+      }
+      if (typeof loadData === "function") {
+        await loadData();
+      }
+      if (kind === "section") {
+        setSecModalOpen(false);
+      } else {
+        setSubModalOpen(false);
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : `Failed to remove ${label}`;
+      if (kind === "section") setSecError(msg);
+      else setSubError(msg);
+    } finally {
+      if (kind === "section") setSecSaving(false);
+      else setSubSaving(false);
+    }
+  }
   async function submitSubSectionModal(e: FormEvent) {
     e.preventDefault();
     if (!subName.trim()) {

@@ -207,3 +207,48 @@ export async function PATCH(req: Request) {
     return handleApiError(err);
   }
 }
+
+const deleteSectionSchema = z.object({
+  slug: z.string().trim().min(1).max(80),
+});
+
+export async function DELETE(req: Request) {
+  try {
+    await requireAdmin();
+    const url = new URL(req.url);
+    const querySlug = url.searchParams.get("slug")?.trim();
+
+    let slug = querySlug || "";
+    if (!slug) {
+      const body = await parseJson(req, deleteSectionSchema);
+      slug = body.slug;
+    }
+
+    if (!slug) {
+      throw new ApiError(400, "Section slug is required");
+    }
+
+    for (let i = memSections.length - 1; i >= 0; i--) {
+      if (memSections[i].slug === slug || memSections[i].parentSlug === slug) {
+        memSections.splice(i, 1);
+      }
+    }
+
+    try {
+      await db
+        .delete(directorySections)
+        .where(eq(directorySections.parentSlug, slug));
+
+      const deleted = await db
+        .delete(directorySections)
+        .where(eq(directorySections.slug, slug))
+        .returning();
+
+      return ok({ deleted: true, slug, removedCount: deleted.length });
+    } catch {
+      return ok({ deleted: true, slug, fallback: true });
+    }
+  } catch (err) {
+    return handleApiError(err);
+  }
+}
