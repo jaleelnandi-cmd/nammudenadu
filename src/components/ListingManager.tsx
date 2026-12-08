@@ -175,6 +175,7 @@ export function ListingManager({
   }, [load]);
 
   const allCategories = useMemo(() => {
+    const isHidden = (slug: string) => hiddenSectionSlugs.includes(slug);
     const base = DIRECTORY_CATEGORIES.map((c) => {
       const ov = sectionOverrides[c.slug];
       return ov
