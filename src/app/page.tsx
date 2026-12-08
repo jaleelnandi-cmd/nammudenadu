@@ -266,7 +266,7 @@ export default async function HomePage({
               >
                 <span
                   aria-hidden="true"
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${sec.gradient} text-xl text-white shadow-sm`}
+                  className={`inline-flex h-10 min-w-10 max-w-full flex-nowrap items-center justify-center gap-0.5 whitespace-nowrap rounded-xl bg-gradient-to-br ${sec.gradient} px-2 text-lg leading-none text-white shadow-sm`}
                 >
                   {sec.emoji}
                 </span>
