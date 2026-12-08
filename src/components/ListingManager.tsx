@@ -1516,6 +1516,7 @@ export function ListingManager({
             <Button type="submit" className="flex-1" loading={secSaving}>
               {secMode === "add" ? "Add Section" : "Save Section"}
             </Button>
+              {secMode === "edit" ? (<Button type="button" variant="outline" loading={secSaving} onClick={() => void handleDeleteSectionOrSubSection("section")}>Remove</Button>) : null}
           </div>
         </form>
       </Modal>
@@ -1601,6 +1602,7 @@ export function ListingManager({
             <Button type="submit" className="flex-1" loading={subSaving}>
               {subMode === "add" ? "Add Sub-Section" : "Save Sub-Section"}
             </Button>
+              {subMode === "edit" ? (<Button type="button" variant="outline" loading={subSaving} onClick={() => void handleDeleteSectionOrSubSection("subsection")}>Remove</Button>) : null}
           </div>
         </form>
       </Modal>
