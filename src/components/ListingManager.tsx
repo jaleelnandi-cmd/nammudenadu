@@ -1420,9 +1420,17 @@ export function ListingManager({
           <Field label="Section" required>
             <Select
               value={form.category}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, category: e.target.value }))
-              }
+              onChange={(e) => {
+                const nextCat = e.target.value;
+                const subs = getSubListForParent(nextCat);
+                setForm((f) => ({
+                  ...f,
+                  category: nextCat,
+                  serviceType: subs.some((s) => s.slug === f.serviceType)
+                    ? f.serviceType
+                    : (subs[0]?.slug ?? ""),
+                }));
+              }}
             >
               {allCategories.map((c) => (
                 <option key={c.slug} value={c.slug}>
@@ -1452,16 +1460,10 @@ export function ListingManager({
               value={form.serviceType}
               onChange={(e) => setForm((f) => ({ ...f, serviceType: e.target.value }))}
             >
+              <option value="">— Select Sub-Section —</option>
               {getSubListForParent(form.category).map((sub) => (
                 <option key={sub.slug} value={sub.slug}>
                   {sub.emoji} {sub.name}
-                </option>
-              ))}
-              {SERVICE_TYPES.filter(
-                (st) => !getSubListForParent(form.category).some((s) => s.slug === st.slug),
-              ).map((st) => (
-                <option key={st.slug} value={st.slug}>
-                  {st.emoji} {st.name}
                 </option>
               ))}
             </Select>
