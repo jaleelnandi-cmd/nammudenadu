@@ -155,7 +155,7 @@ export default async function HomePage({
           {/* Card 1: നാട്ടുവണ്ടി */}
           <Link
             href={`/nattu-vandi${townParam}`}
-            className="group flex flex-col justify-between rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 p-3 text-white shadow-sm transition hover:brightness-105 active:scale-[0.98]"
+            className="group flex flex-col justify-between rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 p-2 text-white shadow-sm transition hover:brightness-105 active:scale-[0.98]"
           >
             <div className="flex items-center justify-between gap-2">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1 shadow-xs">
@@ -184,7 +184,7 @@ export default async function HomePage({
           {shopSec ? (
             <Link
               href={`${shopSec.href}${townParam}`}
-              className="group flex flex-col justify-between rounded-2xl border border-emerald-200 bg-white/90 p-3 text-slate-900 shadow-sm backdrop-blur-[2px] transition hover:border-emerald-300 active:scale-[0.98]"
+              className="group flex flex-col justify-between rounded-2xl border border-emerald-200 bg-white/90 p-2 text-slate-900 shadow-sm backdrop-blur-[2px] transition hover:border-emerald-300 active:scale-[0.98]"
             >
               <div className="flex items-center justify-between gap-2">
                 <span
@@ -219,7 +219,7 @@ export default async function HomePage({
           </span>
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
           {GLOBAL_DIRECTORY_SECTIONS.map((sec) => {
             const total = sec.categories.reduce(
               (acc, c) => acc + (countByCat.get(c) ?? 0),
