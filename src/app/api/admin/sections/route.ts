@@ -35,6 +35,7 @@ type StoredSection = {
 };
 
 const memSections: StoredSection[] = [];
+const hiddenSlugs = new Set<string>();
 
 function toSlug(raw: string): string {
   const cleaned = raw
@@ -63,7 +64,7 @@ export async function GET() {
           });
         }
       }
-      return ok({ sections: merged });
+      return ok({ sections: merged, hiddenSlugs: Array.from(hiddenSlugs) });
     } catch {
       return ok({ sections: memSections });
     }
@@ -227,6 +228,7 @@ export async function DELETE(req: Request) {
     if (!slug) {
       throw new ApiError(400, "Section slug is required");
     }
+    hiddenSlugs.add(slug);
 
     for (let i = memSections.length - 1; i >= 0; i--) {
       if (memSections[i].slug === slug || memSections[i].parentSlug === slug) {

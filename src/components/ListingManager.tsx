@@ -84,6 +84,7 @@ export function ListingManager({
   const [listings, setListings] = useState<DirectoryListingDTO[] | null>(null);
   const [towns, setTowns] = useState<TownDTO[]>([]);
   const [customSections, setCustomSections] = useState<CustomSectionItem[]>([]);
+  const [hiddenSectionSlugs, setHiddenSectionSlugs] = useState<string[]>([]);
   const [sectionOverrides, setSectionOverrides] = useState<
     Record<string, { name: string; malayalam: string; emoji: string }>
   >({});
@@ -897,6 +898,7 @@ export function ListingManager({
         throw new Error(data?.error || `Failed to remove ${label}`);
       }
 
+      setHiddenSectionSlugs((prev) => (prev.includes(slug) ? prev : [...prev, slug]));
       setCustomSections((prev) => prev.filter((s) => s.slug !== slug && s.parentSlug !== slug));
       setSectionOverrides((prev) => {
         const next = { ...prev };
