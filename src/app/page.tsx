@@ -240,10 +240,10 @@ export default async function HomePage({
                   {sec.emoji}
                 </span>
                 <div className="mt-1.5 min-w-0 w-full">
-                  <span className="block truncate text-xs font-extrabold leading-tight text-slate-900">
+                  <span className="block break-words leading-tight text-xs font-extrabold leading-tight text-slate-900">
                     {sec.shortMl}
                   </span>
-                  <span className="block truncate text-[10px] font-semibold text-slate-600">
+                  <span className="block break-words leading-tight text-[10px] font-semibold text-slate-600">
                     {sec.shortTitle}
                   </span>
                 </div>

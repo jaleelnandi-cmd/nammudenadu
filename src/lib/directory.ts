@@ -510,30 +510,6 @@ export const DIRECTORY_SECTIONS: DirectorySectionMeta[] = [
     scope: "global",
     categories: ["palliative_care"],
   },
-  {
-    slug: "places_of_worship",
-    name: "Places of Worship",
-    malayalam: "ആരാധനാലയങ്ങൾ",
-    emoji: "🕌",
-    scope: "global",
-    badgeClass: "bg-amber-100 text-amber-800 ring-amber-200",
-  },
-  {
-    slug: "entertainment",
-    name: "Entertainment",
-    malayalam: "വിനോദ കേന്ദ്രങ്ങൾ",
-    emoji: "🎭",
-    scope: "global",
-    badgeClass: "bg-purple-100 text-purple-800 ring-purple-200",
-  },
-  {
-    slug: "palliative_care",
-    name: "Palliative Care",
-    malayalam: "സാന്ത്വന പരിചരണം പാലിയേറ്റീവ്",
-    emoji: "🩺",
-    scope: "global",
-    badgeClass: "bg-rose-100 text-rose-800 ring-rose-200",
-  },
 ];
 export const TOWN_DIRECTORY_SECTIONS = DIRECTORY_SECTIONS.filter(
   (s) => s.scope === "town",
