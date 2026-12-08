@@ -872,9 +872,7 @@ export function ListingManager({
       if (kind === "subsection" && subCatFilter === slug) {
         setSubCatFilter("all");
       }
-      if (typeof loadData === "function") {
-        await loadData();
-      }
+      window.location.reload();
       if (kind === "section") {
         setSecModalOpen(false);
       } else {
