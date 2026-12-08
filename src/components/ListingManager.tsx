@@ -223,7 +223,7 @@ export function ListingManager({
 
   const getSubListForParent = useCallback(
     (parentSlug: string) => {
-      const list = getSectionSubOptions(form.category);
+      const list = getFilteredSubsForSection(parentSlug);
       return list.map((sub) => {
         const ov = sectionOverrides[sub.slug];
         return ov
