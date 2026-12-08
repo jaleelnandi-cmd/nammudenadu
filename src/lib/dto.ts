@@ -44,6 +44,7 @@ export function toDirectoryListingDTO(
     phone: row.phone,
     notes: row.notes,
     isActive: row.isActive,
+    sortOrder: row.sortOrder ?? null,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

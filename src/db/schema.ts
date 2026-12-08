@@ -98,6 +98,7 @@ export const directoryListings = pgTable(
     phone: varchar("phone", { length: 24 }).notNull(),
     notes: text("notes"),
     isActive: boolean("is_active").notNull().default(true),
+    sortOrder: integer("sort_order"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

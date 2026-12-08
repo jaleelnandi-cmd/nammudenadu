@@ -70,6 +70,7 @@ export async function PATCH(
     if (data.phone !== undefined) patch.phone = data.phone;
     if (data.notes !== undefined) patch.notes = data.notes;
     if (data.isActive !== undefined) patch.isActive = data.isActive;
+    if (data.sortOrder !== undefined) patch.sortOrder = data.sortOrder;
 
     const [updated] = await db
       .update(directoryListings)

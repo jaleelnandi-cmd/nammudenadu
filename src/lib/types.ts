@@ -29,6 +29,7 @@ export type DirectoryListingDTO = {
   phone: string;
   notes: string | null;
   isActive: boolean;
+  sortOrder?: number | null;
   createdAt: string;
   updatedAt: string;
 };

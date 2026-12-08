@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { directoryListings, towns } from "@/db/schema";
@@ -16,6 +16,7 @@ export async function GET(req: Request) {
   try {
     await ensureSeeded();
     await requireAdmin();
+    await db.execute(sql`ALTER TABLE directory_listings ADD COLUMN IF NOT EXISTS sort_order integer`).catch(() => null);
     const { searchParams } = new URL(req.url);
     const townIdRaw = searchParams.get("townId");
     const categoryRaw = searchParams.get("category");
@@ -38,7 +39,7 @@ export async function GET(req: Request) {
       .leftJoin(towns, eq(directoryListings.townId, towns.id))
       .where(conditions.length ? and(...conditions) : undefined)
       .orderBy(
-        asc(directoryListings.isGlobal),
+        sql`CASE WHEN ${directoryListings.sortOrder} IS NULL THEN 1 ELSE 0 END ASC, ${directoryListings.sortOrder} ASC NULLS LAST`,
         asc(directoryListings.category),
         asc(directoryListings.name),
       );
@@ -62,6 +63,7 @@ export async function POST(req: Request) {
   try {
     await ensureSeeded();
     await requireAdmin();
+    await db.execute(sql`ALTER TABLE directory_listings ADD COLUMN IF NOT EXISTS sort_order integer`).catch(() => null);
     const data = await parseJson(req, createListingSchema);
 
     const isGlobal = isGlobalDirectoryCategory(data.category);

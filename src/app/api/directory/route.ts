@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
 
 import { db } from "@/db";
@@ -75,7 +76,7 @@ export async function GET(req: Request) {
       .from(directoryListings)
       .leftJoin(towns, eq(directoryListings.townId, towns.id))
       .where(and(...conditions))
-      .orderBy(asc(directoryListings.name));
+      .orderBy(sql`CASE WHEN ("directory_listings"."sort_order" IS NULL) THEN 1 ELSE 0 END ASC, "directory_listings"."sort_order" ASC NULLS LAST`, asc(directoryListings.name));
 
     return ok({
       listings: rows.map((r) => toDirectoryListingDTO(r.listing, r.town)),

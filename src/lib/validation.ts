@@ -163,6 +163,7 @@ export const updateListingSchema = z
     phone: directoryPhoneSchema.optional(),
     notes: optionalText(500),
     isActive: z.boolean().optional(),
+    sortOrder: z.number().int().min(0).max(999999).nullable().optional(),
   })
   .superRefine((data, ctx) => {
     if (data.category === "service" && data.serviceType !== undefined) {
@@ -250,6 +251,7 @@ export const createDriverSchema = z.object({
     .transform((v) => v.toUpperCase()),
   vehicleNotes: optionalText(500),
   isActive: z.boolean().optional(),
+    sortOrder: z.number().int().min(0).max(999999).nullable().optional(),
 });
 
 export const updateDriverSchema = z.object({
@@ -266,6 +268,7 @@ export const updateDriverSchema = z.object({
     .optional(),
   vehicleNotes: optionalText(500),
   isActive: z.boolean().optional(),
+    sortOrder: z.number().int().min(0).max(999999).nullable().optional(),
 });
 
 export const resetPasswordSchema = z.object({

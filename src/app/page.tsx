@@ -5,7 +5,7 @@ import { and, eq, or, sql } from "drizzle-orm";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TownBar } from "@/components/TownSelector";
 import { db } from "@/db";
-import { directoryListings, drivers, towns } from "@/db/schema";
+import { directoryListings, directorySections, drivers, towns } from "@/db/schema";
 import { ensureSeeded } from "@/db/seed";
 import {
   APP_NAME,
@@ -73,7 +73,7 @@ export default async function HomePage({
     )
     .groupBy(directoryListings.category);
 
-  const [shopCountRow, globalCounts, [driverCountRow]] = await Promise.all([
+    const [shopCountRow, globalCounts, [driverCountRow]] = await Promise.all([
     db
       .select({ cnt: sql<number>`count(*)::int` })
       .from(directoryListings)
@@ -85,6 +85,11 @@ export default async function HomePage({
       .from(drivers)
       .where(and(...driverConditions)),
   ]);
+  const dbSectionsRows = await db
+    .select()
+    .from(directorySections)
+    .where(eq(directorySections.isActive, true))
+    .catch(() => []);
 
   const countByCat = new Map<string, number>();
   for (const r of globalCounts) {
@@ -93,11 +98,37 @@ export default async function HomePage({
   countByCat.set("shop", shopCountRow[0]?.cnt ?? 0);
 
   const totalDriversCount = driverCountRow?.cnt ?? 0;
-  const shopSec = TOWN_DIRECTORY_SECTIONS[0];
-  const shopTotal = shopSec
-    ? shopSec.categories.reduce((acc, c) => acc + (countByCat.get(c) ?? 0), 0)
-    : 0;
-  const townParam = selectedTown
+
+  const normSlug = (v: string) => v.toLowerCase().replace(/[-_]+/g, "_");
+  const dbSectionMap = new Map<string, (typeof dbSectionsRows)[number]>();
+  for (const s of dbSectionsRows) {
+    dbSectionMap.set(normSlug(s.slug), s);
+  }
+  const baseShopSec = TOWN_DIRECTORY_SECTIONS[0];
+  const shopDb = dbSectionMap.get("shop");
+  const resolvedShopSec = baseShopSec
+    ? {
+        ...baseShopSec,
+        title: shopDb?.title || baseShopSec.title,
+        malayalam: shopDb?.titleMl || baseShopSec.malayalam,
+        emoji: shopDb?.emoji || baseShopSec.emoji,
+      }
+    : null;
+  const resolvedGlobalSections = GLOBAL_DIRECTORY_SECTIONS.map((sec) => {
+    const ov = dbSectionMap.get(normSlug(sec.slug));
+    if (!ov) return sec;
+    return {
+      ...sec,
+      title: ov.title || sec.title,
+      shortTitle: ov.title || sec.shortTitle,
+      malayalam: ov.titleMl || sec.malayalam,
+      shortMl: ov.titleMl || sec.shortMl,
+      emoji: ov.emoji || sec.emoji,
+    };
+  });
+  const shopTotal = resolvedShopSec
+    ? resolvedShopSec.categories.reduce((acc: number, c: string) => acc + (countByCat.get(c) ?? 0), 0)
+    : 0;  const townParam = selectedTown
     ? `?town=${encodeURIComponent(selectedTown.slug)}`
     : "";
 
@@ -181,17 +212,17 @@ export default async function HomePage({
           </Link>
 
           {/* Card 2: കടകൾ & വ്യാപാരങ്ങൾ */}
-          {shopSec ? (
+          {resolvedShopSec ? (
             <Link
-              href={`${shopSec.href}${townParam}`}
+              href={`${resolvedShopSec.href}${townParam}`}
               className="group flex flex-col justify-between rounded-2xl border border-emerald-200 bg-white/90 p-1.5 text-slate-900 shadow-sm backdrop-blur-[2px] transition hover:border-emerald-300 active:scale-[0.98]"
             >
               <div className="flex items-center justify-between gap-1.5">
                 <span
                   aria-hidden="true"
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${shopSec.gradient} text-xl text-white shadow-sm`}
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${resolvedShopSec.gradient} text-xl text-white shadow-sm`}
                 >
-                  {shopSec.emoji}
+                  {resolvedShopSec.emoji}
                 </span>
                 <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
                   {shopTotal} {shopTotal === 1 ? "shop" : "shops"}
@@ -199,10 +230,10 @@ export default async function HomePage({
               </div>
               <div className="mt-2">
                 <span className="block text-sm font-extrabold leading-snug text-slate-900">
-                  {shopSec.malayalam}
+                  {resolvedShopSec.malayalam}
                 </span>
                 <span className="block text-[11px] font-semibold text-slate-600">
-                  {shopSec.title}
+                  {resolvedShopSec.title}
                 </span>
               </div>
             </Link>
@@ -220,7 +251,7 @@ export default async function HomePage({
         </div>
 
         <div className="grid grid-cols-3 gap-1.5">
-          {GLOBAL_DIRECTORY_SECTIONS.map((sec) => {
+          {resolvedGlobalSections.map((sec) => {
             const total = sec.categories.reduce(
               (acc, c) => acc + (countByCat.get(c) ?? 0),
               0,
