@@ -123,7 +123,7 @@ export default async function HomePage({
           alt={`${APP_NAME} · ${APP_NAME_EN}`}
           className="block h-auto w-full object-cover"
         />
-        <span className="absolute left-3 top-2.5 rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-blue-950 shadow-sm ring-1 ring-blue-200/80 backdrop-blur-sm">
+        <span className="absolute left-3 top-1.5.5 rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-blue-950 shadow-sm ring-1 ring-blue-200/80 backdrop-blur-sm">
           Namaskaram 🙏
         </span>
       </header>
@@ -151,13 +151,13 @@ export default async function HomePage({
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-1.5.5">
           {/* Card 1: നാട്ടുവണ്ടി */}
           <Link
             href={`/nattu-vandi${townParam}`}
-            className="group flex flex-col justify-between rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 p-2 text-white shadow-sm transition hover:brightness-105 active:scale-[0.98]"
+            className="group flex flex-col justify-between rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 p-1.5 text-white shadow-sm transition hover:brightness-105 active:scale-[0.98]"
           >
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-1.5">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1 shadow-xs">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -184,9 +184,9 @@ export default async function HomePage({
           {shopSec ? (
             <Link
               href={`${shopSec.href}${townParam}`}
-              className="group flex flex-col justify-between rounded-2xl border border-emerald-200 bg-white/90 p-2 text-slate-900 shadow-sm backdrop-blur-[2px] transition hover:border-emerald-300 active:scale-[0.98]"
+              className="group flex flex-col justify-between rounded-2xl border border-emerald-200 bg-white/90 p-1.5 text-slate-900 shadow-sm backdrop-blur-[2px] transition hover:border-emerald-300 active:scale-[0.98]"
             >
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-1.5">
                 <span
                   aria-hidden="true"
                   className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${shopSec.gradient} text-xl text-white shadow-sm`}
@@ -219,7 +219,7 @@ export default async function HomePage({
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-3 gap-1.5">
           {GLOBAL_DIRECTORY_SECTIONS.map((sec) => {
             const total = sec.categories.reduce(
               (acc, c) => acc + (countByCat.get(c) ?? 0),

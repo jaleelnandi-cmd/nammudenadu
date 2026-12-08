@@ -92,6 +92,9 @@ export const DIRECTORY_CATEGORIES: DirectoryCategoryMeta[] = [
   },
   {
     slug: "institutions_finance",
+  "places_of_worship",
+  "entertainment",
+  "palliative_care",
     name: "Institutions, Banks & Finance",
     malayalam: "പൊതുസ്ഥാപനങ്ങൾ · ബാങ്ക് & ഫിനാൻഷ്യൽ",
     emoji: "🏦",
@@ -110,6 +113,9 @@ export const GLOBAL_DIRECTORY_CATEGORIES: DirectoryCategory[] = [
   "representatives",
   "home_products",
   "institutions_finance",
+  "places_of_worship",
+  "entertainment",
+  "palliative_care",
 ];
 
 export function isGlobalDirectoryCategory(category: DirectoryCategory): boolean {
@@ -436,6 +442,9 @@ export const DIRECTORY_SECTIONS: DirectorySectionMeta[] = [
   },
   {
     slug: "institutions_finance",
+  "places_of_worship",
+  "entertainment",
+  "palliative_care",
     href: "/directory/institutions_finance",
     title: "Institutions, Banks & Finance",
     shortTitle: "Banks & Finance",
@@ -447,8 +456,46 @@ export const DIRECTORY_SECTIONS: DirectorySectionMeta[] = [
     scope: "global",
     categories: ["institutions_finance"],
   },
+  {
+    slug: "places-of-worship" as DirectorySectionSlug,
+    href: "/directory/places-of-worship",
+    title: "Places of Worship",
+    shortTitle: "Worship",
+    malayalam: "????????????",
+    shortMl: "????????????",
+    subtitle: "Temples, mosques, churches & spiritual centers",
+    emoji: "??",
+    gradient: "from-amber-600 to-orange-700",
+    scope: "global",
+    categories: ["places_of_worship"],
+  },
+  {
+    slug: "entertainment" as DirectorySectionSlug,
+    href: "/directory/entertainment",
+    title: "Entertainment",
+    shortTitle: "Entertainment",
+    malayalam: "????? ???????????",
+    shortMl: "????? ???????????",
+    subtitle: "Parks, clubs, cultural spots & leisure hubs",
+    emoji: "??",
+    gradient: "from-purple-600 to-indigo-700",
+    scope: "global",
+    categories: ["entertainment"],
+  },
+  {
+    slug: "palliative-care" as DirectorySectionSlug,
+    href: "/directory/palliative-care",
+    title: "Palliative Care",
+    shortTitle: "Palliative Care",
+    malayalam: "???????? ??????? ????????????",
+    shortMl: "???????? ??????? ????????????",
+    subtitle: "Home care, palliative units & support services",
+    emoji: "??",
+    gradient: "from-rose-600 to-pink-700",
+    scope: "global",
+    categories: ["palliative_care"],
+  },
 ];
-
 export const TOWN_DIRECTORY_SECTIONS = DIRECTORY_SECTIONS.filter(
   (s) => s.scope === "town",
 );
