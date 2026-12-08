@@ -92,9 +92,6 @@ export const DIRECTORY_CATEGORIES: DirectoryCategoryMeta[] = [
   },
   {
     slug: "institutions_finance",
-  "places_of_worship",
-  "entertainment",
-  "palliative_care",
     name: "Institutions, Banks & Finance",
     malayalam: "പൊതുസ്ഥാപനങ്ങൾ · ബാങ്ക് & ഫിനാൻഷ്യൽ",
     emoji: "🏦",
@@ -113,9 +110,6 @@ export const GLOBAL_DIRECTORY_CATEGORIES: DirectoryCategory[] = [
   "representatives",
   "home_products",
   "institutions_finance",
-  "places_of_worship",
-  "entertainment",
-  "palliative_care",
 ];
 
 export function isGlobalDirectoryCategory(category: DirectoryCategory): boolean {
@@ -442,9 +436,6 @@ export const DIRECTORY_SECTIONS: DirectorySectionMeta[] = [
   },
   {
     slug: "institutions_finance",
-  "places_of_worship",
-  "entertainment",
-  "palliative_care",
     href: "/directory/institutions_finance",
     title: "Institutions, Banks & Finance",
     shortTitle: "Banks & Finance",
