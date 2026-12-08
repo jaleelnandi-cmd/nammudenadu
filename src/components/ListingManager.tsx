@@ -298,7 +298,7 @@ export function ListingManager({
         if (!hay.includes(q)) return false;
       }
       return true;
-    });
+    });
   }, [allItems, townFilter, catFilter, subCatFilter, pendingOnly, repeatsOnly, last9CountMap, search]);
 
   function openNew() {
@@ -480,6 +480,7 @@ export function ListingManager({
     item: DirectoryListingDTO,
     nextCategory: string,
     nextTownIdRaw: string,
+    nextSubCategory?: string | null,
   ) {
     setBusyId(item.id);
     setError(null);
@@ -490,6 +491,7 @@ export function ListingManager({
         method: "PATCH",
         json: {
           category: nextCategory,
+          ...(nextSubCategory !== undefined ? { serviceType: nextSubCategory } : {}),
           isGlobal,
           townId: nextTownId,
         },
@@ -498,6 +500,41 @@ export function ListingManager({
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not move item");
+    } finally {
+      setBusyId(null);
+    }
+  }
+  async function quickCopy(
+    item: DirectoryListingDTO,
+    targetCategory: string,
+    targetSubCategory: string | null,
+    targetTownIdRaw: string,
+  ) {
+    setBusyId(item.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const catSlug = targetCategory || item.category;
+      const isGlobal = isGlobalCat(catSlug);
+      const nextTownId = isGlobal ? null : targetTownIdRaw ? Number(targetTownIdRaw) : item.townId;
+      await apiFetch("/api/admin/listings", {
+        method: "POST",
+        json: {
+          townId: nextTownId,
+          isGlobal,
+          category: catSlug,
+          serviceType: targetSubCategory || item.serviceType || null,
+          name: item.name,
+          phone: item.phone,
+          address: item.address || "Nandi Bazar",
+          notes: item.notes ?? null,
+          isActive: item.isActive,
+        },
+      });
+      setNotice(`Copied "${item.name}" to ${catSlug}${targetSubCategory ? ` / ${targetSubCategory}` : ""}.`);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not copy item");
     } finally {
       setBusyId(null);
     }
@@ -1245,24 +1282,76 @@ export function ListingManager({
                     ) : null}
                   </div>
 
-                  {/* Quick Move + Edit + Delete */}
+                  {/* Quick Move + Copy + Edit + Delete */}
                   <div className="flex flex-wrap items-center gap-1.5">
                     <select
                       aria-label="Move section"
                       disabled={busyId === item.id}
                       value={item.category}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        const nextCat = e.target.value;
+                        const subs = getSectionSubOptions(nextCat);
                         void quickMove(
                           item,
-                          e.target.value,
+                          nextCat,
                           item.townId ? String(item.townId) : towns[0] ? String(towns[0].id) : "",
-                        )
-                      }
+                          subs[0]?.slug ?? item.serviceType ?? null,
+                        );
+                      }}
                       className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800"
                     >
                       {allCategories.map((c) => (
                         <option key={c.slug} value={c.slug}>
                           Move → {c.name}
+                        </option>
+                      ))}
+                    </select>
+
+                    {getSectionSubOptions(item.category).length > 0 ? (
+                      <select
+                        aria-label="Move sub-section"
+                        disabled={busyId === item.id}
+                        value={item.serviceType || ""}
+                        onChange={(e) =>
+                          void quickMove(
+                            item,
+                            item.category,
+                            item.townId ? String(item.townId) : towns[0] ? String(towns[0].id) : "",
+                            e.target.value || null,
+                          )
+                        }
+                        className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800"
+                      >
+                        <option value="">Sub-Section</option>
+                        {getSectionSubOptions(item.category).map((sub) => (
+                          <option key={sub.slug} value={sub.slug}>
+                            Sub → {sub.name}
+                          </option>
+                        ))}
+                      </select>
+                    ) : null}
+
+                    <select
+                      aria-label="Copy to section"
+                      disabled={busyId === item.id}
+                      value=""
+                      onChange={(e) => {
+                        const targetCat = e.target.value;
+                        if (!targetCat) return;
+                        const subs = getSectionSubOptions(targetCat);
+                        void quickCopy(
+                          item,
+                          targetCat,
+                          subs[0]?.slug ?? item.serviceType ?? null,
+                          item.townId ? String(item.townId) : towns[0] ? String(towns[0].id) : "",
+                        );
+                      }}
+                      className="rounded-lg border border-sky-300 bg-sky-50 px-2 py-1 text-xs font-semibold text-sky-900"
+                    >
+                      <option value="">Copy to Section...</option>
+                      {allCategories.map((c) => (
+                        <option key={c.slug} value={c.slug}>
+                          Copy → {c.name}
                         </option>
                       ))}
                     </select>
