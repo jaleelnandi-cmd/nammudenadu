@@ -261,7 +261,7 @@ function HomePagePreviewPanel() {
     try {
       await fetch(`/api/admin/sections?slug=${encodeURIComponent(sec.slug)}`, { method: "DELETE" }).catch(() => null);
     } finally {
-      const nextHidden = hiddenSlugs.includes(sec.slug) ? hiddenSlugs : [...hiddenSlugs, sec.slug];
+      const nextHidden = hiddenSlugs.includes(sub.slug) ? hiddenSlugs : [...hiddenSlugs, sub.slug];
       const nextCustom = customSections.filter((s) => s.slug !== sec.slug && s.parentSlug !== sec.slug);
       const nextOrder = sectionOrder.filter((s) => s !== sec.slug);
       persistAll(nextOrder, nextHidden, nextCustom, overrides);
@@ -314,7 +314,6 @@ function HomePagePreviewPanel() {
         isCustom: true,
       };
       const nextCustom = [...customSections.filter((s) => s.slug !== slug), newSub];
-      const nextHidden = hiddenSlugs.filter((s) => s !== slug);
       persistAll(sectionOrder, nextHidden, nextCustom, overrides);
       setNotice(`Added sub-section "${cleanName}".`);
     } else if (subTargetSlug) {
