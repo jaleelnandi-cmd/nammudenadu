@@ -1092,6 +1092,14 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
           </Button>
           <Button
             type="button"
+            variant={homePreviewOpen ? "primary" : "outline"}
+            size="sm"
+            onClick={() => setHomePreviewOpen((v) => !v)}
+          >
+            🏠 Home Page Preview {homePreviewOpen ? "▲" : "▼"}
+          </Button>
+          <Button
+            type="button"
             variant="outline"
             size="sm"
             onClick={() => void openSplashModal()}
