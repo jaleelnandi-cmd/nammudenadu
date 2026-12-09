@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AdminNav } from "@/components/AdminNav";
-import { Button, Input, Modal, Alert } from "@/components/ui";
+import { Button, Input, Alert } from "@/components/ui";
 import {
   DIRECTORY_CATEGORIES,
   getSubCategoriesForCategory,
@@ -22,6 +22,37 @@ const ORDER_KEY = "nammude_nadu_section_order_v1";
 const HIDDEN_KEY = "a2kerala_hidden_sections_v1";
 const CUSTOM_KEY = "a2kerala_custom_sections_v1";
 const OVERRIDES_KEY = "a2kerala_section_overrides_v1";
+
+function SimpleModal({
+  open,
+  onClose,
+  title,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: React.ReactNode;
+}) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
+        <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2">
+          <h2 className="text-sm font-extrabold text-slate-900">{title}</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg px-2 py-0.5 text-sm font-bold text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+          >
+            ✕
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
 
 function HomePagePreviewPanel() {
   const [sectionOrder, setSectionOrder] = useState<string[]>([]);
@@ -508,7 +539,7 @@ function HomePagePreviewPanel() {
         </div>
       </div>
 
-      <Modal open={secModalOpen} onClose={() => setSecModalOpen(false)} title={secMode === "create" ? "Add Section" : "Edit Section"}>
+      <SimpleModal open={secModalOpen} onClose={() => setSecModalOpen(false)} title={secMode === "create" ? "Add Section" : "Edit Section"}>
         <form onSubmit={saveSection} className="space-y-3">
           <div>
             <label className="mb-1 block text-xs font-bold text-slate-700">Section Name (English)</label>
@@ -531,9 +562,9 @@ function HomePagePreviewPanel() {
             </Button>
           </div>
         </form>
-      </Modal>
+      </SimpleModal>
 
-      <Modal open={subModalOpen} onClose={() => setSubModalOpen(false)} title={subMode === "create" ? "Add Sub-Section" : "Edit Sub-Section"}>
+      <SimpleModal open={subModalOpen} onClose={() => setSubModalOpen(false)} title={subMode === "create" ? "Add Sub-Section" : "Edit Sub-Section"}>
         <form onSubmit={saveSubSection} className="space-y-3">
           {subMode === "edit" ? (
             <div>
@@ -581,7 +612,7 @@ function HomePagePreviewPanel() {
             </Button>
           </div>
         </form>
-      </Modal>
+      </SimpleModal>
     </div>
   );
 }
