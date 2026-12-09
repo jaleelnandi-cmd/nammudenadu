@@ -1803,7 +1803,24 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
             <Field label="Choose Sub-Section to Edit">
               <Select
                 value={subTargetSlug}
-                onChange={(e) => { const slug = e.target.value; const found = getFilteredSubsForSection(subParent).find((item) => item.slug === slug); if (found) { setSubName(found.name); setSubNameMl(found.malayalam ?? ""); setSubEmoji(found.emoji ?? "📁"); } }}>{getFilteredSubsForSection(subParent).map((s) => (<option key={s.slug} value={s.slug}>{s.emoji} {s.name}</option>))}</Select>
+                onChange={(e) => {
+                  const slug = e.target.value;
+                  setSubTargetSlug(slug);
+                  const list = getSubListForParent(subParent);
+                  const found = list.find((item) => item.slug === slug) ?? getFilteredSubsForSection(subParent).find((item) => item.slug === slug);
+                  if (found) {
+                    setSubName(found.name);
+                    setSubNameMl(found.malayalam ?? "");
+                    setSubEmoji(found.emoji ?? "📁");
+                  }
+                }}
+              >
+                {getSubListForParent(subParent).map((s) => (
+                  <option key={s.slug} value={s.slug}>
+                    {s.emoji} {s.name}
+                  </option>
+                ))}
+              </Select>
             </Field>
           ) : null}
 

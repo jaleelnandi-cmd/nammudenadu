@@ -27,8 +27,6 @@ const BUILTIN_SLUGS = new Set([
   "service",
   "services",
   "government",
-  "school",
-  "schools",
   "emergency",
   "hospital",
   "hospitals",
@@ -154,8 +152,8 @@ export default async function HomePage({
         ...sec,
         title: ov.title || sec.title,
         shortTitle: ov.title || sec.shortTitle,
-        malayalam: (["school","schools"].includes(sec.slug) ? "വിദ്യാഭ്യാസം" : (ov.titleMl || sec.malayalam)),
-        shortMl: (["school","schools"].includes(sec.slug) ? "വിദ്യാഭ്യാസം" : (ov.titleMl || sec.shortMl)),
+        malayalam: (["school"].includes(sec.slug) ? "വിദ്യാഭ്യാസം" : (ov.titleMl || sec.malayalam)),
+        shortMl: (["school"].includes(sec.slug) ? "വിദ്യാഭ്യാസം" : (ov.titleMl || sec.shortMl)),
         emoji: ov.emoji || sec.emoji,
       };
     }),
@@ -305,7 +303,7 @@ export default async function HomePage({
                 </span>
                 <div className="mt-1.5 min-w-0 w-full">
                   <span className="block break-words text-xs font-extrabold leading-tight text-slate-900">
-                    {sec.shortMl}
+                    {["school","schools"].includes(sec.slug) ? "വിദ്യാഭ്യാസം" : sec.shortMl}
                   </span>
                   <span className="block break-words text-[10px] font-semibold leading-tight text-slate-600">
                     {sec.shortTitle}
