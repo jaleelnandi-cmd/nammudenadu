@@ -335,7 +335,6 @@ function HomePagePreviewPanel() {
       await fetch(`/api/admin/sections?slug=${encodeURIComponent(sub.slug)}`, { method: "DELETE" }).catch(() => null);
     } finally {
       const nextHidden = hiddenSlugs.includes(sub.slug) ? hiddenSlugs : [...hiddenSlugs, sub.slug];
-      const nextHidden = hiddenSlugs.filter((s) => s !== sub.slug);
       const nextCustom = customSections.filter((s) => s.slug !== sub.slug);
       persistAll(sectionOrder, nextHidden, nextCustom, overrides);
       setNotice(`Removed sub-section "${sub.name}".`);
