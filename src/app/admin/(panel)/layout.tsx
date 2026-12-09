@@ -325,7 +325,7 @@ function HomePagePreviewPanel() {
       const nextCustom = customSections.map((s) =>
         s.slug === subTargetSlug ? { ...s, name: cleanName, malayalam: cleanMl, emoji: cleanEmoji } : s,
       );
-      const nextHidden = subTargetSlug && hiddenSlugs.includes(subTargetSlug) ? hiddenSlugs : (subTargetSlug ? [...hiddenSlugs, subTargetSlug] : hiddenSlugs);
+      const nextHidden = hiddenSlugs.filter((s) => s !== subTargetSlug);
       persistAll(sectionOrder, nextHidden, nextCustom, nextOverrides);
       setNotice(`Updated sub-section "${cleanName}".`);
     }
