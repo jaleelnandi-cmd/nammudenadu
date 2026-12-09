@@ -32,8 +32,7 @@ export function AdminNav({
           aria-current={activeTab === item.tab ? "page" : undefined}
           onClick={(event) => {
             if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            onChange(item.tab);
+            if (item.tab === "preview") { window.location.href = item.href; return; } event.preventDefault(); onChange(item.tab);
           }}
           className={`flex h-10 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition sm:text-sm ${
             activeTab === item.tab
