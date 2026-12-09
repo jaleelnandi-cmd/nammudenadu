@@ -167,6 +167,8 @@ function HomePagePreviewPanel() {
         name: s.name,
         malayalam: s.malayalam || s.name,
         emoji: s.emoji || "📌",
+        parentCategory: parentSlug,
+        badgeClass: "bg-slate-100 text-slate-700",
       }));
     const map = new Map<string, SubCategoryMeta>();
     for (const item of [...libSubs, ...extraSubs]) {
