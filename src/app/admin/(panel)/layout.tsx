@@ -525,6 +525,15 @@ function HomePagePreviewPanel() {
                         >
                           {sub.malayalam || sub.name}
                         </button>
+                        <a
+                          href={`/directory/${encodeURIComponent(sec.slug)}?sub=${encodeURIComponent(sub.slug)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          title="Open sub-section"
+                          className="text-blue-600 hover:text-blue-800"
+                        >
+                          ↗
+                        </a>
                         <button
                           type="button"
                           onClick={() => void deleteSubSection(sub)}
