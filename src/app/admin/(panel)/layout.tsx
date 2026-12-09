@@ -123,8 +123,8 @@ function HomePagePreviewPanel() {
   const allSections = useMemo<SectionCardItem[]>(() => {
     const baseList: SectionCardItem[] = DIRECTORY_CATEGORIES.map((c) => ({
       slug: c.slug,
-      name: c.title,
-      malayalam: c.shortMl,
+      name: (c as { name?: string; title?: string }).name || (c as { title?: string }).title || c.slug,
+      malayalam: (c as { malayalam?: string; shortMl?: string }).malayalam || (c as { shortMl?: string }).shortMl,
       emoji: c.emoji,
     }));
     const customMains = customSections.filter((s) => !s.parentSlug);
