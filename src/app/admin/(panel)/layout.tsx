@@ -261,7 +261,7 @@ function HomePagePreviewPanel() {
     try {
       await fetch(`/api/admin/sections?slug=${encodeURIComponent(sec.slug)}`, { method: "DELETE" }).catch(() => null);
     } finally {
-      const nextHidden = hiddenSlugs.includes(sub.slug) ? hiddenSlugs : [...hiddenSlugs, sub.slug];
+      const nextHidden = editingSlug && hiddenSlugs.includes(editingSlug) ? hiddenSlugs : (editingSlug ? [...hiddenSlugs, editingSlug] : hiddenSlugs);
       const nextCustom = customSections.filter((s) => s.slug !== sec.slug && s.parentSlug !== sec.slug);
       const nextOrder = sectionOrder.filter((s) => s !== sec.slug);
       persistAll(nextOrder, nextHidden, nextCustom, overrides);
@@ -314,6 +314,7 @@ function HomePagePreviewPanel() {
         isCustom: true,
       };
       const nextCustom = [...customSections.filter((s) => s.slug !== slug), newSub];
+      const nextHidden = slug && hiddenSlugs.includes(slug) ? hiddenSlugs : (slug ? [...hiddenSlugs, slug] : hiddenSlugs);
       persistAll(sectionOrder, nextHidden, nextCustom, overrides);
       setNotice(`Added sub-section "${cleanName}".`);
     } else if (subTargetSlug) {
@@ -324,6 +325,7 @@ function HomePagePreviewPanel() {
       const nextCustom = customSections.map((s) =>
         s.slug === subTargetSlug ? { ...s, name: cleanName, malayalam: cleanMl, emoji: cleanEmoji } : s,
       );
+      const nextHidden = subTargetSlug && hiddenSlugs.includes(subTargetSlug) ? hiddenSlugs : (subTargetSlug ? [...hiddenSlugs, subTargetSlug] : hiddenSlugs);
       persistAll(sectionOrder, nextHidden, nextCustom, nextOverrides);
       setNotice(`Updated sub-section "${cleanName}".`);
     }
