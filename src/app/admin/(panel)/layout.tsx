@@ -338,7 +338,6 @@ function HomePagePreviewPanel() {
     } finally {
       const nextHidden = hiddenSlugs.includes(sub.slug) ? hiddenSlugs : [...hiddenSlugs, sub.slug];
       const nextCustom = customSections.filter((s) => s.slug !== sub.slug);
-      const nextHidden = hiddenSlugs.includes(sub.slug) ? hiddenSlugs : [...hiddenSlugs, sub.slug];
       persistAll(sectionOrder, nextHidden, nextCustom, overrides);
       setNotice(`Removed sub-section "${sub.name}".`);
     }
