@@ -1,5 +1,5 @@
 ﻿import { revalidatePath } from "next/cache";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, or } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
@@ -199,7 +199,13 @@ export async function DELETE(req: Request) {
 
     const deleted = await db
       .delete(directorySections)
-      .where(eq(directorySections.slug, slug))
+      .where(
+        or(
+          eq(directorySections.slug, slug),
+          eq(directorySections.slug, slug.replace(/-/g, "_")),
+          eq(directorySections.slug, slug.replace(/_/g, "-")),
+        ),
+      )
       .returning();
 
     revalidateCmsRoutes(slug);
