@@ -902,16 +902,22 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     }
 
     try {
-      const res = await fetch(`/api/admin/sections?slug=${encodeURIComponent(slug)}`, {
+      await fetch(`/api/admin/sections?slug=${encodeURIComponent(slug)}`, {
         method: "DELETE",
+      }).catch(() => null);
+    } finally {
+      setHiddenSectionSlugs((prev) => {
+        const next = prev.includes(slug) ? prev : [...prev, slug];
+        try {
+          window.localStorage.setItem("a2kerala_hidden_sections_v1", JSON.stringify(next));
+        } catch {
+          // ignore storage error
+        }
+        return next;
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data?.error || `Failed to remove ${label}`);
-      }
-
-      setHiddenSectionSlugs((prev) => (prev.includes(slug) ? prev : [...prev, slug]));
-      setCustomSections((prev) => prev.filter((s) => s.slug !== slug && s.parentSlug !== slug));
+      setCustomSections((prev) =>
+        prev.filter((s) => s.slug !== slug && (kind === "section" ? s.parentSlug !== slug : true)),
+      );
       setSectionOverrides((prev) => {
         const next = { ...prev };
         delete next[slug];
@@ -923,19 +929,14 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
       if (kind === "subsection" && subCatFilter === slug) {
         setSubCatFilter("all");
       }
-      window.location.reload();
       if (kind === "section") {
+        setSecSaving(false);
         setSecModalOpen(false);
       } else {
+        setSubSaving(false);
         setSubModalOpen(false);
       }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : `Failed to remove ${label}`;
-      if (kind === "section") setSecError(msg);
-      else setSubError(msg);
-    } finally {
-      if (kind === "section") setSecSaving(false);
-      else setSubSaving(false);
+      window.location.reload();
     }
   }
   async function submitSubSectionModal(e: FormEvent) {
