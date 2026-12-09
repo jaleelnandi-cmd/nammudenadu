@@ -341,6 +341,8 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     }
   });
 
+    const [homePreviewOpen, setHomePreviewOpen] = useState<boolean>(false);
+
   function moveSection(slug: string, direction: "up" | "down") {
     const base = allCategories.map((c) => c.slug);
     const current = sectionOrder.length > 0
