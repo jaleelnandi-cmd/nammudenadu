@@ -57,7 +57,8 @@ function SimpleModal({
 function HomePagePreviewPanel() {
   const [sectionOrder, setSectionOrder] = useState<string[]>([]);
   const [hiddenSlugs, setHiddenSlugs] = useState<string[]>([]);
-  const [customSections, setCustomSections] = useState<SectionCardItem[]>([]);\r\n  const [dbSubSections, setDbSubSections] = useState<Array<{ slug: string; parentSlug?: string | null; title?: string; titleMl?: string; emoji?: string | null; isActive?: boolean }>>([]);
+  const [customSections, setCustomSections] = useState<SectionCardItem[]>([]);
+  const [dbSubSections, setDbSubSections] = useState<Array<{ slug: string; parentSlug?: string | null; title?: string; titleMl?: string; emoji?: string | null; isActive?: boolean }>>([]);
   const [overrides, setOverrides] = useState<Record<string, { name?: string; malayalam?: string; emoji?: string }>>({});
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -156,7 +157,20 @@ function HomePagePreviewPanel() {
       const rb = rank.has(b.slug) ? rank.get(b.slug)! : 9999;
       return ra - rb;
     });
-  }, [customSections, hiddenSlugs, overrides, sectionOrder]);\r\n\r\n  useEffect(() => {\r\n    let active = true;\r\n    fetch('/api/admin/sections', { cache: 'no-store' })\r\n      .then((r) => (r.ok ? r.json() : null))\r\n      .then((data) => {\r\n        if (!active || !data) return;\r\n        const list = Array.isArray(data) ? data : (Array.isArray(data.sections) ? data.sections : []);\r\n        setDbSubSections(list.filter((s: { parentSlug?: string | null; isActive?: boolean }) => Boolean(s.parentSlug) && s.isActive !== false));\r\n      })\r\n      .catch(() => null);\r\n    return () => { active = false; };\r\n  }, []);
+  }, [customSections, hiddenSlugs, overrides, sectionOrder]);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/admin/sections', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        const list = Array.isArray(data) ? data : (Array.isArray(data.sections) ? data.sections : []);
+        setDbSubSections(list.filter((s: { parentSlug?: string | null; isActive?: boolean }) => Boolean(s.parentSlug) && s.isActive !== false));
+      })
+      .catch(() => null);
+    return () => { active = false; };
+  }, []);
 
   function getSubsFor(parentSlug: string): SubCategoryMeta[] {
     const libSubs = getSubCategoriesForCategory(parentSlug, customSections as never) || [];
