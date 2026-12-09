@@ -156,7 +156,18 @@ function getMatchScore(item: ListingWithMedia, q: string): number {
   return -1;
 }
 
-export function DirectoryList({
+export function getSubLabelSizeClass(text: string | undefined | null, kind: "primary" | "secondary"): string {
+  const len = (text ?? "").trim().length;
+  if (kind === "primary") {
+    if (len >= 28) return "text-[10px] font-extrabold leading-tight tracking-tight";
+    if (len >= 18) return "text-[11px] font-extrabold leading-tight";
+    return "text-xs font-extrabold leading-snug";
+  }
+  if (len >= 32) return "text-[9px] font-semibold leading-tight tracking-tight";
+  if (len >= 20) return "text-[10px] font-semibold leading-tight";
+  return "text-xs font-semibold leading-snug";
+}
+function DirectoryList({
   section,
   listings,
   subCategories = [],
@@ -317,7 +328,9 @@ export function DirectoryList({
           name: slug
             .replace(/[-_]+/g, " ")
             .replace(/\b\w/g, (ch) => ch.toUpperCase()),
-          malayalam: slug,
+          malayalam: slug
+            .replace(/[-_]+/g, " ")
+            .replace(/\b\w/g, (ch) => ch.toUpperCase()),
           emoji: "🏷️",
           badgeClass: "bg-emerald-100 text-emerald-800 ring-emerald-200",
         });
