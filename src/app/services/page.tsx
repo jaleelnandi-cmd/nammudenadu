@@ -1,25 +1,18 @@
-import type { Metadata } from "next";
-import { and, asc, eq } from "drizzle-orm";
+﻿import type { Metadata } from "next";
 
-import { ServicesList } from "@/components/ServicesList";
+import { DirectoryList } from "@/components/DirectoryList";
 import { TownBar } from "@/components/TownSelector";
 import { Alert, AppShell } from "@/components/ui";
-import { db } from "@/db";
-import { directoryListings, towns } from "@/db/schema";
 import { ensureSeeded } from "@/db/seed";
-import { toDirectoryListingDTO } from "@/lib/dto";
 import { resolveServerTown } from "@/lib/towns";
+import type { DirectoryListingDTO } from "@/lib/types";
+import { getUnifiedCmsData } from "@/lib/unified-cms";
 
 export const metadata: Metadata = {
   title: "Services · സർവീസുകൾ",
 };
 export const dynamic = "force-dynamic";
 
-/**
- * Dedicated Services Page (/services) – COMMON across ALL towns & villages.
- * Covers Workshop, AC service, Fridge & washing machine repair, Dish/DTH,
- * CCTV installation/service, and other local technical services.
- */
 export default async function ServicesPage({
   searchParams,
 }: {
@@ -32,24 +25,41 @@ export default async function ServicesPage({
   const { towns: townList, selectedTown, hasExplicitSelection } =
     await resolveServerTown(queryTown);
 
-  const rows = await db
-    .select({ listing: directoryListings, town: towns })
-    .from(directoryListings)
-    .leftJoin(towns, eq(directoryListings.townId, towns.id))
-    .where(
-      and(
-        eq(directoryListings.isActive, true),
-        eq(directoryListings.category, "service"),
-      ),
-    )
-    .orderBy(asc(directoryListings.name));
+  const cms = await getUnifiedCmsData("service", selectedTown?.id ?? null);
 
-  const listings = rows.map((r) => toDirectoryListingDTO(r.listing, r.town));
+  const mappedListings: DirectoryListingDTO[] = cms.cards.map((c) => ({
+    id: c.id,
+    townId: c.townId,
+    townName: c.townName,
+    townNameMl: c.townNameMl,
+    townSlug: c.townSlug,
+    isGlobal: c.isGlobal,
+    category: c.category,
+    subCategory: c.subCategory,
+    serviceType: c.serviceType,
+    name: c.name,
+    address: c.address,
+    phone: c.phone,
+    notes: c.notes,
+    isActive: true,
+    sortOrder: c.sortOrder,
+    createdAt: c.createdAt,
+    updatedAt: c.updatedAt,
+  }));
+
+  const mappedSubs = cms.subSections.map((s) => ({
+    slug: s.slug,
+    parentCategory: s.parentSlug,
+    name: s.title,
+    malayalam: s.titleMl,
+    emoji: s.emoji,
+    badgeClass: s.badgeClass,
+  }));
 
   return (
     <AppShell
-      title="Services · സർവീസുകൾ"
-      subtitle="🛠️ Workshop, AC, Fridge, Dish, CCTV & Home Repair"
+      title={`${cms.mainSection.title} · ${cms.mainSection.titleMl}`}
+      subtitle={`${cms.mainSection.emoji} ${cms.mainSection.subtitle}`}
       back="/"
     >
       <div className="mb-4">
@@ -71,7 +81,24 @@ export default async function ServicesPage({
         </Alert>
       </div>
 
-      <ServicesList listings={listings} />
+      <DirectoryList
+        section={{
+          slug: cms.mainSection.slug,
+          href: cms.mainSection.href,
+          title: cms.mainSection.title,
+          shortTitle: cms.mainSection.shortTitle,
+          malayalam: cms.mainSection.titleMl,
+          shortMl: cms.mainSection.shortMl,
+          subtitle: cms.mainSection.subtitle,
+          emoji: cms.mainSection.emoji,
+          gradient: cms.mainSection.gradient,
+          scope: cms.mainSection.isTownSpecific ? "town" : "global",
+          categories: [cms.mainSection.slug],
+        }}
+        listings={mappedListings}
+        subCategories={mappedSubs}
+        selectedTownName={selectedTown?.name ?? null}
+      />
     </AppShell>
   );
 }

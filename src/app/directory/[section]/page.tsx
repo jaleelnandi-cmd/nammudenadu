@@ -1,21 +1,26 @@
-import { notFound, redirect } from "next/navigation";
-import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
+﻿import type { Metadata } from "next";
 
 import { DirectoryList } from "@/components/DirectoryList";
 import { TownBar } from "@/components/TownSelector";
 import { Alert, AppShell } from "@/components/ui";
-import { db } from "@/db";
-import { directoryListings, directorySections, towns } from "@/db/schema";
 import { ensureSeeded } from "@/db/seed";
-import {
-  getDirectorySection,
-  getSubCategoriesForCategory,
-  mapCustomMainSections,
-} from "@/lib/directory";
-import { toDirectoryListingDTO } from "@/lib/dto";
 import { resolveServerTown } from "@/lib/towns";
+import type { DirectoryListingDTO } from "@/lib/types";
+import { getUnifiedCmsData } from "@/lib/unified-cms";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ section: string }>;
+}): Promise<Metadata> {
+  const { section } = await params;
+  const cms = await getUnifiedCmsData(section, null);
+  return {
+    title: `${cms.mainSection.title} · ${cms.mainSection.titleMl}`,
+  };
+}
 
 export default async function DirectorySectionPage({
   params,
@@ -24,88 +29,52 @@ export default async function DirectorySectionPage({
   params: Promise<{ section: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { section: sectionSlug } = await params;
-
-  // Backward-compatible redirects
-  if (sectionSlug === "shops-hotels") {
-    redirect("/directory/shops");
-  }
-  if (sectionSlug === "services") {
-    redirect("/services");
-  }
-
   await ensureSeeded().catch(() => undefined);
-
-  // Fetch custom sections & sub-sections created by Admin
-  const allCustomSections = await db
-    .select()
-    .from(directorySections)
-    .where(eq(directorySections.isActive, true))
-    .orderBy(asc(directorySections.sortOrder), asc(directorySections.title));
-
-  // Resolve either built-in section or custom admin-created main section
-  let section = getDirectorySection(sectionSlug);
-  if (!section) {
-    const customMains = mapCustomMainSections(allCustomSections);
-    section = customMains.find((s) => s.slug === sectionSlug);
-  }
-  if (!section) notFound();
-
-  const primaryCategory = section.categories[0] ?? section.slug;
-  const subCategories = getSubCategoriesForCategory(
-    primaryCategory,
-    allCustomSections,
-  );
-
+  const { section: sectionSlug } = await params;
   const query = await searchParams;
   const queryTown = typeof query.town === "string" ? query.town : undefined;
 
   const { towns: townList, selectedTown, hasExplicitSelection } =
     await resolveServerTown(queryTown);
 
-  const conditions = [
-    eq(directoryListings.isActive, true),
-    inArray(directoryListings.category, section.categories.length > 0 ? section.categories : [section.slug]),
-  ];
+  const cms = await getUnifiedCmsData(
+    sectionSlug,
+    selectedTown?.id ?? null,
+  );
 
-  if (section.scope === "town") {
-    if (selectedTown) {
-      conditions.push(eq(directoryListings.townId, selectedTown.id));
-    } else {
-      conditions.push(
-        or(eq(towns.isActive, true), isNull(directoryListings.townId))!,
-      );
-    }
-  } else {
-    // Global/Common categories appear across ALL towns regardless of selected town
-    conditions.push(
-      or(
-        eq(directoryListings.isGlobal, true),
-        isNull(directoryListings.townId),
-        eq(towns.isActive, true),
-      )!,
-    );
-  }
+  const mappedListings: DirectoryListingDTO[] = cms.cards.map((c) => ({
+    id: c.id,
+    townId: c.townId,
+    townName: c.townName,
+    townNameMl: c.townNameMl,
+    townSlug: c.townSlug,
+    isGlobal: c.isGlobal,
+    category: c.category,
+    subCategory: c.subCategory,
+    serviceType: c.serviceType,
+    name: c.name,
+    address: c.address,
+    phone: c.phone,
+    notes: c.notes,
+    isActive: true,
+    sortOrder: c.sortOrder,
+    createdAt: c.createdAt,
+    updatedAt: c.updatedAt,
+  }));
 
-  let rows: Array<{ listing: typeof directoryListings.$inferSelect; town: typeof towns.$inferSelect | null }> = [];
-  try {
-    rows = await db
-    .select({ listing: directoryListings, town: towns })
-    .from(directoryListings)
-    .leftJoin(towns, eq(directoryListings.townId, towns.id))
-    .where(and(...conditions))
-    .orderBy(asc(directoryListings.name));
-
-  } catch {
-    rows = [];
-  }
-
-  const listings = rows.map((r) => toDirectoryListingDTO(r.listing, r.town));
+  const mappedSubs = cms.subSections.map((s) => ({
+    slug: s.slug,
+    parentCategory: s.parentSlug,
+    name: s.title,
+    malayalam: s.titleMl,
+    emoji: s.emoji,
+    badgeClass: s.badgeClass,
+  }));
 
   return (
     <AppShell
-      title={section.title}
-      subtitle={`${section.emoji} ${section.malayalam}`}
+      title={`${cms.mainSection.title} · ${cms.mainSection.titleMl}`}
+      subtitle={`${cms.mainSection.emoji} ${cms.mainSection.subtitle}`}
       back="/"
     >
       <div className="mb-4">
@@ -116,24 +85,44 @@ export default async function DirectorySectionPage({
         />
       </div>
 
-      {section.scope === "global" ? (
-        <div className="mb-4">
-          <Alert kind="info">
-            🌐 <strong>Common across all towns:</strong> All{" "}
-            {section.title.toLowerCase()} are available for every town &amp;
-            village in{" "}
-            {selectedTown
-              ? `${selectedTown.name} and surrounding areas`
-              : "Nammude Nadu"}
-            .
-          </Alert>
-        </div>
-      ) : null}
+      <div className="mb-4">
+        <Alert kind="info">
+          {cms.mainSection.isTownSpecific ? (
+            <>
+              📍{" "}
+              <strong>
+                {selectedTown
+                  ? `${selectedTown.name} (${selectedTown.nameMl})`
+                  : "All Towns"}
+                :
+              </strong>{" "}
+              Showing listings for this section.
+            </>
+          ) : (
+            <>
+              🌐 <strong>Common across all towns:</strong> Showing{" "}
+              {cms.mainSection.title} across Nammude Nadu.
+            </>
+          )}
+        </Alert>
+      </div>
 
       <DirectoryList
-        section={section}
-        listings={listings}
-        subCategories={subCategories}
+        section={{
+          slug: cms.mainSection.slug,
+          href: cms.mainSection.href,
+          title: cms.mainSection.title,
+          shortTitle: cms.mainSection.shortTitle,
+          malayalam: cms.mainSection.titleMl,
+          shortMl: cms.mainSection.shortMl,
+          subtitle: cms.mainSection.subtitle,
+          emoji: cms.mainSection.emoji,
+          gradient: cms.mainSection.gradient,
+          scope: cms.mainSection.isTownSpecific ? "town" : "global",
+          categories: [cms.mainSection.slug],
+        }}
+        listings={mappedListings}
+        subCategories={mappedSubs}
         selectedTownName={selectedTown?.name ?? null}
       />
     </AppShell>

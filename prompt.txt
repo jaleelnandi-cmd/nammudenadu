@@ -1,0 +1,32 @@
+Refactor this Next.js + Drizzle ORM + Neon PostgreSQL application into a 100% Unified Admin-First CMS architecture while preserving the exact current frontend UI design (card layout, bilingual English + Malayalam titles, town filters, and category pills as seen on /services).
+
+Please follow these exact requirements step by step:
+
+1. **Inspect & Unify the Database Schema (`db/schema.ts`):**
+   - Analyze existing tables and frontend hardcoded data across all routes (Home, `/services`, towns, vehicles, directory, etc.).
+   - Create a unified, hierarchical database structure where EVERYTHING is controlled by the Admin:
+     - `main_categories` (Main Folders): id, slug, title_en, title_ml, subtitle_en, subtitle_ml, icon, theme_color, is_town_specific (boolean), sort_order, is_active.
+     - `sub_categories` (Sub Folders): id, main_category_id (FK), slug, title_en, title_ml, icon, sort_order, is_active.
+     - `directory_items` (Cards): id, main_category_id (FK), sub_category_id (FK), town_slug (nullable/all), title_en, title_ml, description_en, description_ml, phone, whatsapp, address_en, address_ml, badge_text, sort_order, is_active, created_at.
+     - `towns`: id, slug, name_en, name_ml, sort_order, is_active.
+   - Push/migrate the updated schema cleanly to Neon PostgreSQL.
+
+2. **Seed Existing Frontend Data into the Database:**
+   - Extract all currently hardcoded categories, sub-categories, towns, and service/directory items from the frontend pages and create an idempotent seed script (`db/seed.ts`) so that every existing frontend item appears in the database as if the Admin created it.
+   - Ensure zero hardcoded listings remain in frontend components.
+
+3. **Unify Frontend Pages to Use a Single Dynamic Card Template:**
+   - Replace separate, inconsistent page formats across `/services` and other category routes with a single unified dynamic template (`app/[categorySlug]/page.tsx` or unified component) that renders directly from the Neon database.
+   - Maintain the exact card-type UI design (icon, bilingual English/Malayalam title, town filter bar, category filter pills with live counts, search bar, and clean card layout) for ALL main categories and sub-categories uniformly.
+   - Ensure proper cache revalidation (`revalidatePath` / `dynamic = 'force-dynamic'`) so any change made in the Admin panel reflects immediately on the customer frontend without stale cache issues.
+
+4. **Rebuild the Admin Panel as the Single Source of Truth (`app/admin`):**
+   - Give the Admin complete CRUD (Create, Read, Update, Delete) control over:
+     - Towns (Add, Edit, Delete, Reorder)
+     - Main Categories / Main Folders (Add, Edit, Delete, Reorder, Toggle Active)
+     - Sub-Categories / Sub Folders under each Main Category (Add, Edit, Delete, Reorder)
+     - Items / Cards under any Main & Sub-Category (Add, Edit, Delete, Reorder)
+   - When the Admin adds a new Main Category, Sub-Category, or Item card, it must automatically follow the exact same formatting, settings, and card-type UI layout on the customer frontend.
+   - Include a live preview or direct link on the Admin dashboard to verify how each card looks on the customer view.
+
+Start by inspecting `db/schema.ts`, `app/services`, and `app/admin`, list the plan clearly, and execute the refactor cleanly without breaking existing routes.

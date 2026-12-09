@@ -1,7 +1,7 @@
-import { GlobalHomeSearch } from "@/components/GlobalHomeSearch";
-import Link from "next/link";
+﻿import Link from "next/link";
 import { and, eq, or, sql } from "drizzle-orm";
 
+import { GlobalHomeSearch } from "@/components/GlobalHomeSearch";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TownBar } from "@/components/TownSelector";
 import { db } from "@/db";
@@ -21,10 +21,29 @@ import { resolveServerTown } from "@/lib/towns";
 
 export const dynamic = "force-dynamic";
 
-/**
- * Compact Community Hub Home Screen ("നമ്മുടെ നാട്" / Nammude Nadu)
- * - Features custom Nammude Naadu emblem banner & light Indian tricolor background.
- */
+const BUILTIN_SLUGS = new Set([
+  "shop",
+  "shops",
+  "service",
+  "services",
+  "government",
+  "school",
+  "schools",
+  "emergency",
+  "hospital",
+  "hospitals",
+  "hotel",
+  "hotels",
+  "representatives",
+  "home_products",
+  "institutions_finance",
+  "places_of_worship",
+  "places-of-worship",
+  "entertainment",
+  "palliative_care",
+  "palliative-care",
+]);
+
 export default async function HomePage({
   searchParams,
 }: {
@@ -40,7 +59,6 @@ export default async function HomePage({
     hasExplicitSelection,
   } = await resolveServerTown(queryTown);
 
-  // Town-specific counts (Shop + Vehicles)
   const shopConditions = [
     eq(directoryListings.isActive, true),
     eq(directoryListings.category, "shop"),
@@ -58,42 +76,36 @@ export default async function HomePage({
     driverConditions.push(eq(drivers.townId, selectedTown.id));
   }
 
-  // Global/Common counts (across ALL towns regardless of selected town)
-  const globalCountsPromise = db
-    .select({
-      category: directoryListings.category,
-      cnt: sql<number>`count(*)::int`,
-    })
-    .from(directoryListings)
-    .where(
-      and(
-        eq(directoryListings.isActive, true),
-        sql`${directoryListings.category} in ('government', 'school', 'emergency', 'hospital', 'hotel', 'service')`,
-      ),
-    )
-    .groupBy(directoryListings.category);
-
-    const [shopCountRow, globalCounts, [driverCountRow]] = await Promise.all([
-    db
-      .select({ cnt: sql<number>`count(*)::int` })
-      .from(directoryListings)
-      .leftJoin(towns, eq(directoryListings.townId, towns.id))
-      .where(and(...shopConditions)),
-    globalCountsPromise,
-    db
-      .select({ cnt: sql<number>`count(*)::int` })
-      .from(drivers)
-      .where(and(...driverConditions)),
-  ]);
-  const dbSectionsRows = await db
-    .select()
-    .from(directorySections)
-    .where(eq(directorySections.isActive, true))
-    .catch(() => []);
+  const [shopCountRow, allActiveCategoryCounts, [driverCountRow], dbSectionsRows] =
+    await Promise.all([
+      db
+        .select({ cnt: sql<number>`count(*)::int` })
+        .from(directoryListings)
+        .leftJoin(towns, eq(directoryListings.townId, towns.id))
+        .where(and(...shopConditions)),
+      db
+        .select({
+          category: directoryListings.category,
+          cnt: sql<number>`count(*)::int`,
+        })
+        .from(directoryListings)
+        .where(eq(directoryListings.isActive, true))
+        .groupBy(directoryListings.category),
+      db
+        .select({ cnt: sql<number>`count(*)::int` })
+        .from(drivers)
+        .where(and(...driverConditions)),
+      db
+        .select()
+        .from(directorySections)
+        .where(eq(directorySections.isActive, true))
+        .catch(() => []),
+    ]);
 
   const countByCat = new Map<string, number>();
-  for (const r of globalCounts) {
-    countByCat.set(r.category, r.cnt);
+  for (const r of allActiveCategoryCounts) {
+    const key = r.category.toLowerCase().replace(/[-_]+/g, "_");
+    countByCat.set(key, (countByCat.get(key) ?? 0) + r.cnt);
   }
   countByCat.set("shop", shopCountRow[0]?.cnt ?? 0);
 
@@ -104,6 +116,7 @@ export default async function HomePage({
   for (const s of dbSectionsRows) {
     dbSectionMap.set(normSlug(s.slug), s);
   }
+
   const baseShopSec = TOWN_DIRECTORY_SECTIONS[0];
   const shopDb = dbSectionMap.get("shop");
   const resolvedShopSec = baseShopSec
@@ -114,39 +127,64 @@ export default async function HomePage({
         emoji: shopDb?.emoji || baseShopSec.emoji,
       }
     : null;
-  const resolvedGlobalSections = GLOBAL_DIRECTORY_SECTIONS.map((sec) => {
-    const ov = dbSectionMap.get(normSlug(sec.slug));
-    if (!ov) return sec;
-    return {
-      ...sec,
-      title: ov.title || sec.title,
-      shortTitle: ov.title || sec.shortTitle,
-      malayalam: ov.titleMl || sec.malayalam,
-      shortMl: ov.titleMl || sec.shortMl,
-      emoji: ov.emoji || sec.emoji,
-    };
-  });
+
+  const customMainSections = dbSectionsRows
+    .filter((s) => !s.parentSlug && !BUILTIN_SLUGS.has(normSlug(s.slug)))
+    .map((s) => ({
+      slug: s.slug,
+      href: `/directory/${s.slug}`,
+      title: s.title,
+      shortTitle: s.title,
+      malayalam: s.titleMl,
+      shortMl: s.titleMl,
+      subtitle: s.titleMl,
+      emoji: s.emoji || "📌",
+      gradient: s.isTownSpecific
+        ? "from-emerald-500 to-teal-700"
+        : "from-sky-500 to-blue-700",
+      scope: s.isTownSpecific ? ("town" as const) : ("global" as const),
+      categories: [normSlug(s.slug)],
+    }));
+
+  const resolvedGlobalSections = [
+    ...GLOBAL_DIRECTORY_SECTIONS.map((sec) => {
+      const ov = dbSectionMap.get(normSlug(sec.slug));
+      if (!ov) return sec;
+      return {
+        ...sec,
+        title: ov.title || sec.title,
+        shortTitle: ov.title || sec.shortTitle,
+        malayalam: ov.titleMl || sec.malayalam,
+        shortMl: ov.titleMl || sec.shortMl,
+        emoji: ov.emoji || sec.emoji,
+      };
+    }),
+    ...customMainSections,
+  ];
+
   const shopTotal = resolvedShopSec
-    ? resolvedShopSec.categories.reduce((acc: number, c: string) => acc + (countByCat.get(c) ?? 0), 0)
-    : 0;  const townParam = selectedTown
+    ? resolvedShopSec.categories.reduce(
+        (acc: number, c: string) => acc + (countByCat.get(normSlug(c)) ?? 0),
+        0,
+      )
+    : 0;
+
+  const townParam = selectedTown
     ? `?town=${encodeURIComponent(selectedTown.slug)}`
     : "";
 
   return (
     <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden bg-white sm:my-6 sm:min-h-[calc(100dvh-3rem)] sm:rounded-3xl sm:shadow-xl sm:ring-1 sm:ring-slate-200">
-      {/* Light Indian Flag Watercolor Background */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat opacity-25"
         style={{ backgroundImage: "url('/publictricolor-bg.png.png')" }}
       />
-      {/* Soft white overlay so text and cards stay crisp and readable */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/40 via-white/65 to-white/75"
       />
 
-      {/* Custom Nammude Naadu Banner Header */}
       <header className="relative z-10 w-full overflow-hidden border-b border-sky-200/80 bg-[#d8eeff] sm:rounded-t-3xl">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -154,14 +192,13 @@ export default async function HomePage({
           alt={`${APP_NAME} · ${APP_NAME_EN}`}
           className="block h-auto w-full object-cover"
         />
-        <span className="absolute left-3 top-1.5.5 rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-blue-950 shadow-sm ring-1 ring-blue-200/80 backdrop-blur-sm">
+        <span className="absolute left-3 top-2.5 rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-blue-950 shadow-sm ring-1 ring-blue-200/80 backdrop-blur-sm">
           Namaskaram 🙏
         </span>
       </header>
 
       <main className="relative z-10 flex-1 px-3.5 pb-6 pt-3">
-      <GlobalHomeSearch />
-        {/* Compact Town Selector */}
+        <GlobalHomeSearch />
         <div className="space-y-2">
           <TownBar
             towns={townList}
@@ -172,7 +209,6 @@ export default async function HomePage({
           />
         </div>
 
-        {/* Town-Specific Section: Compact 2-column row (നാട്ടുവണ്ടി + കടകൾ & വ്യാപാരങ്ങൾ) */}
         <div className="mb-2 mt-4 flex items-center justify-between">
           <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">
             📍 {selectedTown ? `${selectedTown.name} Services` : "Town Services"}
@@ -182,11 +218,10 @@ export default async function HomePage({
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-1.5.5">
-          {/* Card 1: നാട്ടുവണ്ടി */}
+        <div className="grid grid-cols-2 gap-2">
           <Link
             href={`/nattu-vandi${townParam}`}
-            className="group flex flex-col justify-between rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 p-1.5 text-white shadow-sm transition hover:brightness-105 active:scale-[0.98]"
+            className="group flex flex-col justify-between rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 p-2.5 text-white shadow-sm transition hover:brightness-105 active:scale-[0.98]"
           >
             <div className="flex items-center justify-between gap-1.5">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1 shadow-xs">
@@ -211,11 +246,10 @@ export default async function HomePage({
             </div>
           </Link>
 
-          {/* Card 2: കടകൾ & വ്യാപാരങ്ങൾ */}
           {resolvedShopSec ? (
             <Link
               href={`${resolvedShopSec.href}${townParam}`}
-              className="group flex flex-col justify-between rounded-2xl border border-emerald-200 bg-white/90 p-1.5 text-slate-900 shadow-sm backdrop-blur-[2px] transition hover:border-emerald-300 active:scale-[0.98]"
+              className="group flex flex-col justify-between rounded-2xl border border-emerald-200 bg-white/90 p-2.5 text-slate-900 shadow-sm backdrop-blur-[2px] transition hover:border-emerald-300 active:scale-[0.98]"
             >
               <div className="flex items-center justify-between gap-1.5">
                 <span
@@ -240,7 +274,6 @@ export default async function HomePage({
           ) : null}
         </div>
 
-        {/* Common Across All Towns */}
         <div className="mb-2 mt-4 flex items-center justify-between">
           <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">
             🌐 Common Across All Towns
@@ -253,7 +286,7 @@ export default async function HomePage({
         <div className="grid grid-cols-3 gap-1.5">
           {resolvedGlobalSections.map((sec) => {
             const total = sec.categories.reduce(
-              (acc, c) => acc + (countByCat.get(c) ?? 0),
+              (acc, c) => acc + (countByCat.get(normSlug(c)) ?? 0),
               0,
             );
             const href = selectedTown ? `${sec.href}${townParam}` : sec.href;
@@ -271,10 +304,10 @@ export default async function HomePage({
                   {sec.emoji}
                 </span>
                 <div className="mt-1.5 min-w-0 w-full">
-                  <span className="block break-words leading-tight text-xs font-extrabold leading-tight text-slate-900">
+                  <span className="block break-words text-xs font-extrabold leading-tight text-slate-900">
                     {sec.shortMl}
                   </span>
-                  <span className="block break-words leading-tight text-[10px] font-semibold text-slate-600">
+                  <span className="block break-words text-[10px] font-semibold leading-tight text-slate-600">
                     {sec.shortTitle}
                   </span>
                 </div>
