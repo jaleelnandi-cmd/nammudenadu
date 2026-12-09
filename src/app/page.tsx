@@ -154,8 +154,8 @@ export default async function HomePage({
         ...sec,
         title: ov.title || sec.title,
         shortTitle: ov.title || sec.shortTitle,
-        malayalam: ov.titleMl || sec.malayalam,
-        shortMl: ov.titleMl || sec.shortMl,
+        malayalam: (sec.slug === "schools" ? "വിദ്യാഭ്യാസം" : (ov.titleMl || sec.malayalam)),
+        shortMl: (sec.slug === "schools" ? "വിദ്യാഭ്യാസം" : (ov.titleMl || sec.shortMl)),
         emoji: ov.emoji || sec.emoji,
       };
     }),
