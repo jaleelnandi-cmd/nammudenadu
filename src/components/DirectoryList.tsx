@@ -156,7 +156,57 @@ function getMatchScore(item: ListingWithMedia, q: string): number {
   return -1;
 }
 
-export function getSubLabelSizeClass(text: string | undefined | null, kind: "primary" | "secondary"): string {
+export const UNIVERSAL_ML_LABELS: Record<string, { ml: string; en: string }> = {
+  all: { ml: "എല്ലാം", en: "All listings" },
+  stationery: { ml: "സ്റ്റേഷനറി കട", en: "Stationery" },
+  bakery: { ml: "ബേക്കറി", en: "Bakery" },
+  supermarket: { ml: "സൂപ്പർമാർക്കറ്റ്", en: "Supermarket" },
+  other_shop: { ml: "മറ്റു കടകൾ", en: "Other Shop" },
+  hardware: { ml: "ഹാർഡ്‌വെയർ", en: "Hardware" },
+  garments: { ml: "വസ്ത്രാലയം / ഗാർമെന്റ്സ്", en: "Garments" },
+  grocery: { ml: "പലചരക്ക് കട", en: "Grocery" },
+  medical: { ml: "മെഡിക്കൽ ഷോപ്പ്", en: "Medical Shop" },
+  pharmacy: { ml: "ഫാർമസി", en: "Pharmacy" },
+  hospital: { ml: "ആശുപത്രി", en: "Hospital" },
+  clinic: { ml: "ക്ലിനിക്", en: "Clinic" },
+  workshop: { ml: "വർക്ക്‌ഷോപ്പ്", en: "Workshop" },
+  ac_service: { ml: "എസി സർവീസ്", en: "AC Service" },
+  fridge_washing: { ml: "ഫ്രിഡ്ജ് & വാഷിംഗ് മെഷീൻ", en: "Fridge & Washing Machine" },
+  dish_tv: { ml: "ഡിഷ് / ടിവി സർവീസ്", en: "Dish / TV Service" },
+  cctv: { ml: "സിസിടിവി സർവീസ്", en: "CCTV Service" },
+  other_service: { ml: "മറ്റു സർവീസുകൾ", en: "Other Services" },
+};
+
+function hasMalayalam(str: string | undefined | null): boolean {
+  return /[\u0D00-\u0D7F]/.test(str ?? "");
+}
+
+function formatEnglishFromSlugOrLabel(raw: string | undefined | null, fallbackSlug?: string): string {
+  const base = (raw && raw.trim()) || (fallbackSlug ?? "");
+  if (!base || hasMalayalam(base)) {
+    const cleanSlug = (fallbackSlug ?? base).replace(/[-_]+/g, " ").trim();
+    return cleanSlug ? cleanSlug.replace(/\b\w/g, (ch) => ch.toUpperCase()) : "General";
+  }
+  return base.replace(/[-_]+/g, " ").trim().replace(/\b\w/g, (ch) => ch.toUpperCase());
+}
+
+function resolveStandardBilingualSub(meta: SubCategoryMeta): { ml: string; en: string } {
+  const key = (meta.slug || "").toLowerCase().trim();
+  const preset = UNIVERSAL_ML_LABELS[key];
+
+  const en =
+    (meta.name && !hasMalayalam(meta.name) ? meta.name.trim() : "") ||
+    preset?.en ||
+    formatEnglishFromSlugOrLabel(meta.name, meta.slug);
+
+  const ml =
+    (meta.malayalam && hasMalayalam(meta.malayalam) ? meta.malayalam.trim() : "") ||
+    preset?.ml ||
+    en;
+
+  return { ml, en };
+}
+function getSubLabelSizeClass(text: string | undefined | null, kind: "primary" | "secondary"): string {
   const len = (text ?? "").trim().length;
   if (kind === "primary") {
     if (len >= 28) return "text-[10px] font-extrabold leading-tight tracking-tight";
