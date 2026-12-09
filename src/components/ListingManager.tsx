@@ -84,7 +84,16 @@ export function ListingManager({
   const [listings, setListings] = useState<DirectoryListingDTO[] | null>(null);
   const [towns, setTowns] = useState<TownDTO[]>([]);
   const [customSections, setCustomSections] = useState<CustomSectionItem[]>([]);
-  const [hiddenSectionSlugs, setHiddenSectionSlugs] = useState<string[]>([]);
+  const [hiddenSectionSlugs, setHiddenSectionSlugs] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const raw = window.localStorage.getItem("a2kerala_hidden_sections_v1");
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.map((x) => String(x)) : [];
+    } catch {
+      return [];
+    }
+  });
   const [sectionOverrides, setSectionOverrides] = useState<
     Record<string, { name: string; malayalam: string; emoji: string }>
   >({});
@@ -1103,48 +1112,165 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
         </div>
 
         {sectionMenuOpen ? (
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <button
-              type="button"
-              onClick={() => {
-                setCatFilter("all");
-                setSubCatFilter("all");
-                setSectionMenuOpen(false);
-              }}
-              className={`rounded-xl border px-3 py-2 text-left text-xs font-bold ${
-                catFilter === "all"
-                  ? "border-slate-900 bg-slate-900 text-white"
-                  : "border-slate-200 bg-white text-slate-800"
-              }`}
-            >
-              <div>All Sections</div>
-              <div className="mt-0.5 text-sm font-black">{allItems.length}</div>
-            </button>
-            {allCategories.map((c) => {
-              const cnt = allItems.filter((item) => item.category === c.slug).length;
-              const active = catFilter === c.slug;
-              return (
-                <button
-                  key={c.slug}
-                  type="button"
-                  onClick={() => {
-                    setCatFilter(c.slug);
-                    setSubCatFilter("all");
-                    setSectionMenuOpen(false);
-                  }}
-                  className={`rounded-xl border px-3 py-2 text-left text-xs font-bold ${
-                    active
-                      ? "border-emerald-700 bg-emerald-700 text-white"
-                      : "border-slate-200 bg-white text-slate-800"
-                  }`}
-                >
-                  <div>
-                    {c.emoji} {c.name}
+          <div className="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-3">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-900">
+                Sections (Home Card View · Quick Edit / Delete)
+              </span>
+              <button
+                type="button"
+                onClick={() => setSectionMenuOpen(false)}
+                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+              >
+                Close ▲
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
+              {allCategories.map((c) => {
+                const active = catFilter === c.slug;
+                const count = catCounts[c.slug] ?? 0;
+                const subs = getFilteredSubsForSection(c.slug);
+                return (
+                  <div
+                    key={c.slug}
+                    className={`flex flex-col justify-between rounded-2xl border p-3 transition ${
+                      active
+                        ? "border-emerald-600 bg-emerald-600 text-white shadow-sm"
+                        : "border-slate-200 bg-white text-slate-900 hover:border-emerald-400"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCatFilter(c.slug);
+                        setSubCatFilter("all");
+                        setSectionMenuOpen(false);
+                      }}
+                      className="flex w-full flex-col items-center text-center"
+                    >
+                      <span className="text-2xl leading-none">{c.emoji}</span>
+                      <span className="mt-2 line-clamp-1 text-sm font-bold">
+                        {c.malayalam || c.name}
+                      </span>
+                      <span
+                        className={`mt-0.5 line-clamp-1 text-xs ${
+                          active ? "text-emerald-100" : "text-slate-500"
+                        }`}
+                      >
+                        {c.name} · {count}
+                      </span>
+                    </button>
+
+                    <div className="mt-2.5 flex items-center justify-between gap-1 border-t border-slate-100 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSecTargetSlug(c.slug);
+                          setSecMode("edit");
+                          setSecName(c.name);
+                          setSecNameMl(c.malayalam ?? "");
+                          setSecEmoji(c.emoji || "📁");
+                          setSecError("");
+                          setSecModalOpen(true);
+                        }}
+                        className={`flex-1 rounded-lg px-2 py-1 text-[11px] font-semibold ${
+                          active
+                            ? "bg-emerald-700 text-white hover:bg-emerald-800"
+                            : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                        }`}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!window.confirm(`Remove section "${c.name}" (${c.slug})?`)) return;
+                          try {
+                            await fetch(`/api/admin/sections?slug=${encodeURIComponent(c.slug)}`, {
+                              method: "DELETE",
+                            });
+                          } catch {
+                            // still persist locally so built-in/duplicate items stay hidden
+                          }
+                          setHiddenSectionSlugs((prev) =>
+                            prev.includes(c.slug) ? prev : [...prev, c.slug],
+                          );
+                          setCustomSections((prev) =>
+                            prev.filter((s) => s.slug !== c.slug && s.parentSlug !== c.slug),
+                          );
+                          if (catFilter === c.slug) setCatFilter("all");
+                        }}
+                        className={`rounded-lg px-2 py-1 text-[11px] font-semibold ${
+                          active
+                            ? "bg-red-600 text-white hover:bg-red-700"
+                            : "bg-red-50 text-red-700 hover:bg-red-100"
+                        }`}
+                      >
+                        Delete
+                      </button>
+                    </div>
+
+                    {subs.length > 0 ? (
+                      <div className="mt-2 flex flex-wrap gap-1 border-t border-slate-100 pt-2">
+                        {subs.slice(0, 6).map((sub) => (
+                          <span
+                            key={sub.slug}
+                            className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-medium ${
+                              active
+                                ? "bg-emerald-700/80 text-emerald-50"
+                                : "bg-slate-100 text-slate-700"
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSubParent(c.slug);
+                                setSubTargetSlug(sub.slug);
+                                setSubMode("edit");
+                                setSubName(sub.name);
+                                setSubNameMl(sub.malayalam ?? "");
+                                setSubEmoji(sub.emoji ?? "📁");
+                                setSubError("");
+                                setSubModalOpen(true);
+                              }}
+                              title="Edit sub-section"
+                              className="hover:underline"
+                            >
+                              {sub.malayalam || sub.name}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                if (!window.confirm(`Delete sub-section "${sub.name}"?`)) return;
+                                try {
+                                  await fetch(
+                                    `/api/admin/sections?slug=${encodeURIComponent(sub.slug)}`,
+                                    { method: "DELETE" },
+                                  );
+                                } catch {
+                                  // keep local hide
+                                }
+                                setHiddenSectionSlugs((prev) =>
+                                  prev.includes(sub.slug) ? prev : [...prev, sub.slug],
+                                );
+                                setCustomSections((prev) =>
+                                  prev.filter((s) => s.slug !== sub.slug),
+                                );
+                              }}
+                              title="Delete sub-section"
+                              className="font-bold text-red-600 hover:text-red-800"
+                            >
+                              ×
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
-                  <div className="mt-0.5 text-sm font-black">{cnt}</div>
-                </button>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         ) : null}
       </div>
