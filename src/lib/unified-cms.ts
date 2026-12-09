@@ -121,8 +121,8 @@ const DEFAULT_MAIN_SECTIONS: UnifiedMainSection[] = [
   {
     slug: "school",
     href: "/directory/schools",
-    title: "Schools",
-    shortTitle: "Schools",
+    title: "Education",
+    shortTitle: "Education",
     titleMl: "സ്കൂൾ",
     shortMl: "സ്കൂൾ",
     subtitle: "LP, UP, High School, VHSS & Educational Hubs",

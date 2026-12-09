@@ -1,4 +1,4 @@
-import type { DirectoryCategory, DirectorySection } from "@/db/schema";
+﻿import type { DirectoryCategory, DirectorySection } from "@/db/schema";
 
 export type DirectoryScope = "global" | "town";
 
@@ -28,7 +28,7 @@ export const DIRECTORY_CATEGORIES: DirectoryCategoryMeta[] = [
   },
   {
     slug: "school",
-    name: "Schools",
+    name: "Education",
     malayalam: "സ്കൂൾ",
     emoji: "🏫",
     scope: "global",
@@ -409,9 +409,9 @@ export const DIRECTORY_SECTIONS: DirectorySectionMeta[] = [
   {
     slug: "schools",
     href: "/directory/schools",
-    title: "Schools",
-    shortTitle: "Schools",
-    malayalam: "സ്കൂൾ",
+    title: "Education",
+    shortTitle: "Education",
+    malayalam: "വിദ്യാഭ്യാസം",
     shortMl: "സ്കൂൾ",
     subtitle: "LP, UP, High School, VHSS & Educational Hubs",
     emoji: "🏫",
