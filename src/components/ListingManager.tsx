@@ -1129,7 +1129,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
               {allCategories.map((c) => {
                 const active = catFilter === c.slug;
-                const count = catCounts[c.slug] ?? 0;
+                const count = (typeof listings !== "undefined" && Array.isArray(listings) ? listings.filter((it) => it.category === c.slug).length : 0);
                 const subs = getFilteredSubsForSection(c.slug);
                 return (
                   <div
