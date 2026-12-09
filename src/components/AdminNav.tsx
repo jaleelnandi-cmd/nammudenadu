@@ -10,7 +10,7 @@ const TABS: { tab: AdminTab; href: string; label: string; emoji: string }[] = [
   { tab: "drivers", href: "/admin/drivers", label: "Drivers", emoji: "🧑‍✈️" },
   { tab: "towns", href: "/admin/towns", label: "Towns", emoji: "🏘️" },
   { tab: "listings", href: "/admin/listings", label: "Directory", emoji: "📒" },
-  { tab: "settings", href: "/admin/settings", label: "Security", emoji: "⚙️" },
+  { tab: "preview", href: "/admin/preview", label: "Home Page Preview", emoji: "🏠" },  { tab: "settings", href: "/admin/settings", label: "Security", emoji: "⚙️" },
 ];
 
 export function AdminNav({
@@ -23,7 +23,7 @@ export function AdminNav({
   return (
     <nav
       aria-label="Admin sections"
-      className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 sm:grid-cols-5"
+      className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 sm:grid-cols-6"
     >
       {TABS.map((item) => (
         <a
