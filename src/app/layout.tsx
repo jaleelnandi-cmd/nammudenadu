@@ -1,3 +1,4 @@
+﻿import { IntroSplashOverlay } from "@/components/IntroSplashOverlay";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { PwaProvider } from "@/components/PwaProvider";
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body className="min-h-dvh bg-slate-100 text-slate-900 antialiased">
+        <IntroSplashOverlay />
         <PwaProvider>{children}</PwaProvider>
       </body>
     </html>
