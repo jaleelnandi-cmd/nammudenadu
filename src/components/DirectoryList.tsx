@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
 
@@ -453,6 +453,24 @@ export function DirectoryList({
         </div>
       ) : null}
 
+      <div className="relative flex items-center gap-2">
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={`Type 2–3 letters to find ${section.title.toLowerCase()} fast…`}
+        />
+        {search ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setSearch("")}
+          >
+            Clear
+          </Button>
+        ) : null}
+      </div>
+
       {showSubSections && selectedSub === "all" ? (
         <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-3.5">
           <div className="mb-3 flex items-center justify-between">
@@ -548,25 +566,7 @@ export function DirectoryList({
           </div>
         );
       })() : null}
-      <div className="relative flex items-center gap-2">
-        <Input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={`Type 2–3 letters to find ${section.title.toLowerCase()} fast…`}
-        />
-        {search ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => setSearch("")}
-          >
-            Clear
-          </Button>
-        ) : null}
-      </div>
-
-      {visible.length === 0 ? (
+{visible.length === 0 ? (
         <EmptyState
           emoji={section.emoji}
           title={
