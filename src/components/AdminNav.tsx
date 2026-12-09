@@ -10,7 +10,7 @@ const TABS: { tab: AdminTab; href: string; label: string; emoji: string }[] = [
   { tab: "drivers", href: "/admin/drivers", label: "Drivers", emoji: "🧑‍✈️" },
   { tab: "towns", href: "/admin/towns", label: "Towns", emoji: "🏘️" },
   { tab: "listings", href: "/admin/listings", label: "Directory", emoji: "📒" },
-  { tab: "preview", href: "/admin/preview", label: "Home Page Preview", emoji: "🏠" },  { tab: "settings", href: "/admin/settings", label: "Security", emoji: "⚙️" },
+  { tab: "preview", href: "/admin?preview=1", label: "Home Page Preview", emoji: "🏠" },  { tab: "settings", href: "/admin/settings", label: "Security", emoji: "⚙️" },
 ];
 
 export function AdminNav({
@@ -32,7 +32,7 @@ export function AdminNav({
           aria-current={activeTab === item.tab ? "page" : undefined}
           onClick={(event) => {
             if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-            if (item.tab === "preview") { window.location.href = item.href; return; } event.preventDefault(); onChange(item.tab);
+            if (item.tab === "preview") { window.location.href = "/admin?preview=1"; return; } event.preventDefault(); onChange(item.tab);
           }}
           className={`flex h-10 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition sm:text-sm ${
             activeTab === item.tab
