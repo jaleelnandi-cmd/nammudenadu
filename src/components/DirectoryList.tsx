@@ -570,10 +570,29 @@ export function DirectoryList({
                 }}
                 className="group flex cursor-pointer flex-col items-center justify-between rounded-2xl border border-slate-200/90 bg-white p-3.5 text-center text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300"
               >
-                <span className="text-2xl leading-none">{sub.emoji}</span>
-                <span className="mt-2 block text-xs font-extrabold leading-snug break-words">
-                  {sub.malayalam}
-                </span>
+                {(() => {
+                  const pair = resolveStandardBilingualSub(sub);
+                  return (
+                    <>
+                      <span
+                        className={`mt-2 block w-full text-slate-900 break-words hyphens-auto ${getSubLabelSizeClass(
+                          pair.ml,
+                          "primary",
+                        )}`}
+                      >
+                        {pair.ml}
+                      </span>
+                      <span
+                        className={`mt-1 block w-full text-slate-600 break-words hyphens-auto ${getSubLabelSizeClass(
+                          pair.en,
+                          "secondary",
+                        )}`}
+                      >
+                        {pair.en}
+                      </span>
+                    </>
+                  );
+                })()}
                 <span className="mt-0.5 block text-[10px] leading-tight text-slate-500 break-words">
                   {sub.name}
                 </span>
