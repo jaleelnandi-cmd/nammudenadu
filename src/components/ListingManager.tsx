@@ -1186,21 +1186,24 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                       <button
                         type="button"
                         onClick={async () => {
-                          if (!window.confirm(`Remove section "${c.name}" (${c.slug})?`)) return;
+                          if (!window.confirm(`Remove folder/section "${c.name}" (${c.slug})?`)) return;
                           try {
                             await fetch(`/api/admin/sections?slug=${encodeURIComponent(c.slug)}`, {
                               method: "DELETE",
+                            }).catch(() => null);
+                          } finally {
+                            setHiddenSectionSlugs((prev) => {
+                              const next = prev.includes(c.slug) ? prev : [...prev, c.slug];
+                              try {
+                                window.localStorage.setItem("a2kerala_hidden_sections_v1", JSON.stringify(next));
+                              } catch {}
+                              return next;
                             });
-                          } catch {
-                            // still persist locally so built-in/duplicate items stay hidden
+                            setCustomSections((prev) =>
+                              prev.filter((s) => s.slug !== c.slug && s.parentSlug !== c.slug),
+                            );
+                            if (catFilter === c.slug) setCatFilter("all");
                           }
-                          setHiddenSectionSlugs((prev) =>
-                            prev.includes(c.slug) ? prev : [...prev, c.slug],
-                          );
-                          setCustomSections((prev) =>
-                            prev.filter((s) => s.slug !== c.slug && s.parentSlug !== c.slug),
-                          );
-                          if (catFilter === c.slug) setCatFilter("all");
                         }}
                         className={`rounded-lg px-2 py-1 text-[11px] font-semibold ${
                           active

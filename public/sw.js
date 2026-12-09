@@ -1,4 +1,4 @@
-const CACHE_NAME = "nammudenadu-offline-v2";
+﻿const CACHE_NAME = "nammudenadu-offline-v2";
 const CORE_ASSETS = [
   "/",
   "/offline.html",
