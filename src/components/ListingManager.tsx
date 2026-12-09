@@ -330,6 +330,36 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     return getFilteredSubsForSection(catSlug);
   }
 
+  function moveSection(slug: string, direction: "up" | "down") {
+    const base = allCategories.map((c) => c.slug);
+    const current = sectionOrder.length > 0
+      ? [...sectionOrder.filter((s) => base.includes(s)), ...base.filter((s) => !sectionOrder.includes(s))]
+      : base;
+    const idx = current.indexOf(slug);
+    if (idx === -1) return;
+    const targetIdx = direction === "up" ? idx - 1 : idx + 1;
+    if (targetIdx < 0 || targetIdx >= current.length) return;
+    const next = [...current];
+    const [moved] = next.splice(idx, 1);
+    next.splice(targetIdx, 0, moved);
+    setSectionOrder(next);
+    try {
+      window.localStorage.setItem("nammude_nadu_section_order_v1", JSON.stringify(next));
+    } catch {}
+  }
+
+  const orderedCategories = useMemo(() => {
+    if (!sectionOrder || sectionOrder.length === 0) return allCategories;
+    const rank = new Map<string, number>();
+    sectionOrder.forEach((slug, i) => rank.set(slug, i));
+    return [...allCategories].sort((a, b) => {
+      const ra = rank.has(a.slug) ? rank.get(a.slug)! : 9999;
+      const rb = rank.has(b.slug) ? rank.get(b.slug)! : 9999;
+      if (ra !== rb) return ra - rb;
+      return 0;
+    });
+  }, [allCategories, sectionOrder]);
+
   function getFilteredSubsForSection(sectionSlug: string): SubCategoryMeta[] {
     const cleanSlug = (sectionSlug || "").trim().toLowerCase();
     const fromLib = getSubCategoriesForCategory(cleanSlug, customSections as never) || [];
