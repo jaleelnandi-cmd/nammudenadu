@@ -173,9 +173,24 @@ function HomePagePreviewPanel() {
   }, []);
 
   function getSubsFor(parentSlug: string): SubCategoryMeta[] {
+    const normalizedParent = parentSlug.replace(/-/g, "_");
+    const matchesParent = (p?: string | null) => {
+      if (!p) return false;
+      const np = p.replace(/-/g, "_");
+      return (
+        np === normalizedParent ||
+        (normalizedParent === "emergency" && np === "emergency_numbers") ||
+        (normalizedParent === "emergency_numbers" && np === "emergency") ||
+        (normalizedParent === "hospital" && np === "hospitals") ||
+        (normalizedParent === "hospitals" && np === "hospital") ||
+        (normalizedParent === "representatives" && np === "public_representatives") ||
+        (normalizedParent === "public_representatives" && np === "representatives")
+      );
+    };
+
     const libSubs = getSubCategoriesForCategory(parentSlug, customSections as never) || [];
     const extraSubs = customSections
-      .filter((s) => s.parentSlug === parentSlug && !hiddenSlugs.includes(s.slug))
+      .filter((s) => matchesParent(s.parentSlug) && !hiddenSlugs.includes(s.slug))
       .map((s) => ({
         slug: s.slug,
         name: s.name,
@@ -184,8 +199,19 @@ function HomePagePreviewPanel() {
         parentCategory: parentSlug,
         badgeClass: "bg-slate-100 text-slate-700",
       }));
+    const dbSubs: SubCategoryMeta[] = dbSubSections
+      .filter((s) => matchesParent(s.parentSlug) && !hiddenSlugs.includes(s.slug))
+      .map((s) => ({
+        slug: s.slug,
+        name: s.title || s.slug,
+        malayalam: s.titleMl || s.title || s.slug,
+        emoji: s.emoji || "📌",
+        parentCategory: parentSlug,
+        badgeClass: "bg-slate-100 text-slate-700",
+      }));
+
     const map = new Map<string, SubCategoryMeta>();
-    for (const item of [...libSubs, ...extraSubs]) {
+    for (const item of [...libSubs, ...extraSubs, ...dbSubs]) {
       if (hiddenSlugs.includes(item.slug)) continue;
       const ov = overrides[item.slug];
       map.set(item.slug, {
@@ -539,15 +565,6 @@ function HomePagePreviewPanel() {
                         >
                           {sub.malayalam || sub.name}
                         </button>
-                        <a
-                          href={`/directory/${encodeURIComponent(sec.slug)}?sub=${encodeURIComponent(sub.slug)}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          title="Open sub-section"
-                          className="text-blue-600 hover:text-blue-800"
-                        >
-                          ↗
-                        </a>
                         <button
                           type="button"
                           onClick={() => void deleteSubSection(sub)}
