@@ -167,7 +167,7 @@ export function getSubLabelSizeClass(text: string | undefined | null, kind: "pri
   if (len >= 20) return "text-[10px] font-semibold leading-tight";
   return "text-xs font-semibold leading-snug";
 }
-function DirectoryList({
+export function DirectoryList({
   section,
   listings,
   subCategories = [],
@@ -758,3 +758,4 @@ function DirectoryList({
     </div>
   );
 }
+export default DirectoryList;
