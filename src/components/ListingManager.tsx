@@ -330,6 +330,17 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     return getFilteredSubsForSection(catSlug);
   }
 
+    const [sectionOrder, setSectionOrder] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const raw = window.localStorage.getItem("nammude_nadu_section_order_v1");
+      const parsed = raw ? JSON.parse(raw) : null;
+      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+    } catch {
+      return [];
+    }
+  });
+
   function moveSection(slug: string, direction: "up" | "down") {
     const base = allCategories.map((c) => c.slug);
     const current = sectionOrder.length > 0
