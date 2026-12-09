@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, {  useCallback, useEffect, useMemo, useState, type FormEvent  } from "react";
 import { Modal } from "@/components/Modal";
@@ -105,7 +105,9 @@ export function ListingManager({
 
   // Add / Edit Listing modal
   const [editing, setEditing] = useState<DirectoryListingDTO | "new" | null>(null);
-  const [form, setForm] = useState<FormState>(emptyForm(""));
+  
+  const [transferModal, setTransferModal] = useState<{ mode: "move" | "copy"; item: DirectoryListingDTO; targetCategory: string; targetSubCategory: string; targetTownId: string } | null>(null);
+const [form, setForm] = useState<FormState>(emptyForm(""));
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -1287,6 +1289,24 @@ export function ListingManager({
 
                   {/* Quick Move + Copy + Edit + Delete */}
                   <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={busyId === item.id}
+                      onClick={() => {
+                        const subs = getSectionSubOptions(item.category);
+                        setTransferModal({
+                          mode: "copy",
+                          item,
+                          targetCategory: item.category,
+                          targetSubCategory: item.serviceType || subs[0]?.slug || "",
+                          targetTownId: item.townId ? String(item.townId) : towns[0] ? String(towns[0].id) : "",
+                        });
+                      }}
+                      className="rounded-lg border border-emerald-400 bg-emerald-50 px-2.5 py-1 text-xs font-extrabold text-emerald-950 hover:bg-emerald-100"
+                    >
+                      Move / Copy
+                    </button>
+
                     <select
                       aria-label="Move section"
                       disabled={busyId === item.id}
@@ -1818,6 +1838,129 @@ export function ListingManager({
             </Button>
           </div>
         </form>
+      </Modal>
+
+      <Modal
+        open={transferModal !== null}
+        title={
+          transferModal
+            ? `${transferModal.mode === "move" ? "Move" : "Copy"} "${transferModal.item.name}"`
+            : "Move / Copy Listing"
+        }
+        onClose={() => setTransferModal(null)}
+      >
+        {transferModal ? (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const current = transferModal;
+              setTransferModal(null);
+              const subArg = current.targetSubCategory ? current.targetSubCategory : null;
+              if (current.mode === "move") {
+                void quickMove(current.item, current.targetCategory, current.targetTownId, subArg);
+              } else {
+                void quickCopy(current.item, current.targetCategory, subArg, current.targetTownId);
+              }
+            }}
+            className="space-y-3"
+          >
+            <Field label="Action (Move = അവിടുന്ന് മാറ്റുക, Copy = പുതിയതായി പകർത്തുക)">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setTransferModal((prev) => (prev ? { ...prev, mode: "copy" } : prev))}
+                  className={`rounded-xl border px-3 py-2 text-xs font-extrabold ${
+                    transferModal.mode === "copy"
+                      ? "border-emerald-700 bg-emerald-700 text-white"
+                      : "border-slate-300 bg-white text-slate-800"
+                  }`}
+                >
+                  📋 Copy (ഡ്യൂപ്ലിക്കേറ്റ്)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTransferModal((prev) => (prev ? { ...prev, mode: "move" } : prev))}
+                  className={`rounded-xl border px-3 py-2 text-xs font-extrabold ${
+                    transferModal.mode === "move"
+                      ? "border-sky-700 bg-sky-700 text-white"
+                      : "border-slate-300 bg-white text-slate-800"
+                  }`}
+                >
+                  ↪️ Move (അങ്ങോട്ടേക്ക് മാറ്റുക)
+                </button>
+              </div>
+            </Field>
+
+            <Field label="Target Section">
+              <Select
+                value={transferModal.targetCategory}
+                onChange={(e) => {
+                  const nextCat = e.target.value;
+                  const subs = getSectionSubOptions(nextCat);
+                  setTransferModal((prev) =>
+                    prev ? { ...prev, targetCategory: nextCat, targetSubCategory: subs[0]?.slug ?? "" } : prev,
+                  );
+                }}
+              >
+                {allCategories.map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.emoji} {c.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+
+            {getSectionSubOptions(transferModal.targetCategory).length > 0 ? (
+              <Field label="Target Sub-Section">
+                <Select
+                  value={transferModal.targetSubCategory}
+                  onChange={(e) =>
+                    setTransferModal((prev) => (prev ? { ...prev, targetSubCategory: e.target.value } : prev))
+                  }
+                >
+                  <option value="">General / Default</option>
+                  {getSectionSubOptions(transferModal.targetCategory).map((sub) => (
+                    <option key={sub.slug} value={sub.slug}>
+                      {sub.emoji} {sub.name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            ) : null}
+
+            {!isGlobalCat(transferModal.targetCategory) && towns.length > 0 ? (
+              <Field label="Target Town">
+                <Select
+                  value={transferModal.targetTownId}
+                  onChange={(e) =>
+                    setTransferModal((prev) => (prev ? { ...prev, targetTownId: e.target.value } : prev))
+                  }
+                >
+                  {towns.map((t) => (
+                    <option key={t.id} value={String(t.id)}>
+                      📍 {t.name}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            ) : null}
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-700">
+              <div className="font-bold text-slate-900">{transferModal.item.name}</div>
+              <div>📞 {displayPhone(transferModal.item.phone) || transferModal.item.phone}</div>
+              {transferModal.item.address ? <div>📍 {transferModal.item.address}</div> : null}
+            </div>
+
+            <div className="flex gap-2 pt-1">
+              <Button type="button" variant="outline" className="flex-1" onClick={() => setTransferModal(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" className="flex-1" loading={busyId === transferModal.item.id}>
+                {transferModal.mode === "move" ? "Confirm Move" : "Confirm Copy"}
+              </Button>
+            </div>
+          </form>
+        ) : null}
       </Modal>
     </div>
   );
