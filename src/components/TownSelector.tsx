@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -70,9 +70,7 @@ export function TownBar({
       }
     }
 
-    if (promptOnFirstVisit && towns.length > 0) {
-      setOpen(true);
-    }
+    // Startup town popup disabled; use top town bar instead
   }, [hasExplicitSelection, promptOnFirstVisit, router, selectedTown, towns]);
 
   const topFrequentSlug = useMemo(() => {
