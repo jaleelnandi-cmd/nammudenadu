@@ -167,7 +167,6 @@ function AddNumberFormInner() {
       malayalam: s.malayalam,
       emoji: s.emoji,
       categories: s.categories,
-      isTownSpecific: s.isTownSpecific,
     }));
 
     for (const c of customSections) {
@@ -179,7 +178,6 @@ function AddNumberFormInner() {
         malayalam: c.malayalam || c.name,
         emoji: c.emoji || "📌",
         categories: [c.slug],
-        isTownSpecific: false,
       });
     }
 
@@ -192,7 +190,6 @@ function AddNumberFormInner() {
           title: d.title || base[existingIdx].title,
           malayalam: d.titleMl || d.title || base[existingIdx].malayalam,
           emoji: d.emoji || base[existingIdx].emoji,
-          isTownSpecific: Boolean(d.isTownSpecific),
         };
       } else {
         base.push({
@@ -201,7 +198,6 @@ function AddNumberFormInner() {
           malayalam: d.titleMl || d.title,
           emoji: d.emoji || "📌",
           categories: [d.slug],
-          isTownSpecific: Boolean(d.isTownSpecific),
         });
       }
     }
@@ -365,8 +361,6 @@ function AddNumberFormInner() {
     <AppShell
       title="നമ്പർ ചേർക്കുക (Add Number)"
       subtitle="കടകൾ, സർവ്വീസുകൾ അല്ലെങ്കിൽ വാഹന നമ്പറുകൾ ചേർക്കുക"
-      backHref={backHref}
-      backLabel="മടങ്ങുക"
     >
       <div className="mx-auto max-w-xl space-y-4">
         <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
