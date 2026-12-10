@@ -715,7 +715,7 @@ export function DirectoryList({
                     </h3>
                     <p >{item.address}</p>
                     {media.cleanNotes ? (
-                      <p style={{ fontFamily: "var(--font-manjari), Manjari, sans-serif", color: "#1d4ed8" }} className="mt-1 text-xs font-normal leading-snug">
+                      <p style={{ fontFamily: "var(--font-manjari), Manjari, sans-serif", color: "#1d4ed8" }} className="mt-1 text-xs font-normal leading-snug">{media.cleanNotes}</p>
                     ) : null}
                     <p style={{ fontFamily: "var(--font-manjari), Manjari, sans-serif" }} className="mt-2 text-sm font-bold tracking-wide text-slate-900 tabular-nums">
                       📞 {displayPhone(item.phone)}
@@ -733,7 +733,7 @@ export function DirectoryList({
                               mapHref: mapsHref,
                             })
                           }
-                         -lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100"
+                          className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100"
                         >
                           <span>🖼️</span>
                           <span>ഫോട്ടോ കാണുക (Photo)</span>
