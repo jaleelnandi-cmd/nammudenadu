@@ -11,12 +11,6 @@ export type DirectoryCategoryMeta = {
   badgeClass: string;
 };
 
-/**
- * Default Main Categories:
- * - Global / Common across all towns: government, school, emergency, hospital, hotel, service
- * - Town/Village-specific: shop
- * (Additional custom categories can be created dynamically by Admin in `directory_sections`)
- */
 export const DIRECTORY_CATEGORIES: DirectoryCategoryMeta[] = [
   {
     slug: "government",
@@ -134,6 +128,9 @@ export const GLOBAL_DIRECTORY_CATEGORIES: DirectoryCategory[] = [
   "representatives",
   "home_products",
   "institutions_finance",
+  "places_of_worship",
+  "entertainment",
+  "palliative_care",
 ];
 
 export function isGlobalDirectoryCategory(category: DirectoryCategory): boolean {
@@ -161,7 +158,7 @@ export type SubCategoryMeta = {
   badgeClass: string;
 };
 
-/** Default sub-sections for Shops (Admin can add more dynamically) */
+/** Default sub-sections for Shops (Admin can add/edit more dynamically) */
 export const DEFAULT_SHOP_SUB_CATEGORIES: SubCategoryMeta[] = [
   {
     slug: "bakery",
@@ -210,6 +207,30 @@ export const DEFAULT_SHOP_SUB_CATEGORIES: SubCategoryMeta[] = [
     malayalam: "മെഡിക്കൽ ഷോപ്പുകൾ",
     emoji: "💊",
     badgeClass: "bg-rose-100 text-rose-800 ring-rose-200",
+  },
+  {
+    slug: "hair_salon_beauty_parlor",
+    parentCategory: "shop",
+    name: "Hair Salon, Beauty Parlor",
+    malayalam: "ഹെയർ സലൂൺ & ബ്യൂട്ടി പാർലർ",
+    emoji: "✂️",
+    badgeClass: "bg-fuchsia-100 text-fuchsia-800 ring-fuchsia-200",
+  },
+  {
+    slug: "flour_mill",
+    parentCategory: "shop",
+    name: "Flour Mill",
+    malayalam: "ഫ്ലോർ മിൽ",
+    emoji: "🌾",
+    badgeClass: "bg-yellow-100 text-yellow-800 ring-yellow-200",
+  },
+  {
+    slug: "fish_meat_chicken",
+    parentCategory: "shop",
+    name: "Fish, Meat, Chicken",
+    malayalam: "മീൻ, മാംസം & ചിക്കൻ",
+    emoji: "🐟",
+    badgeClass: "bg-orange-100 text-orange-800 ring-orange-200",
   },
   {
     slug: "other_shop",
@@ -268,6 +289,27 @@ export const SERVICE_TYPES: ServiceTypeMeta[] = [
     badgeClass: "bg-purple-100 text-purple-800 ring-purple-200",
   },
   {
+    slug: "aluminum_steel",
+    name: "Aluminum & Steel Worker",
+    malayalam: "അലുമിനിയം & സ്റ്റീൽ വർക്ക്",
+    emoji: "⚒️",
+    badgeClass: "bg-stone-100 text-stone-800 ring-stone-200",
+  },
+  {
+    slug: "coconut_plucking",
+    name: "Coconut Plucking",
+    malayalam: "തേങ്ങ ഇടൽ",
+    emoji: "🌴",
+    badgeClass: "bg-lime-100 text-lime-800 ring-lime-200",
+  },
+  {
+    slug: "electrical_plumbing",
+    name: "Electrical and Plumbing",
+    malayalam: "ഇലക്ട്രിക്കൽ & പ്ലംബിംഗ്",
+    emoji: "💡",
+    badgeClass: "bg-amber-100 text-amber-800 ring-amber-200",
+  },
+  {
     slug: "other",
     name: "Other Local Services",
     malayalam: "മറ്റു സർവീസുകൾ",
@@ -293,10 +335,19 @@ export function getSubCategoriesForCategory(
   categorySlug: string,
   customSections: DirectorySection[] = [],
 ): SubCategoryMeta[] {
+  const normalizedCat =
+    categorySlug === "shops"
+      ? "shop"
+      : categorySlug === "services"
+        ? "service"
+        : categorySlug === "hospitals"
+          ? "hospital"
+          : categorySlug;
+
   const builtIn: SubCategoryMeta[] =
-    categorySlug === "shop"
+    normalizedCat === "shop"
       ? DEFAULT_SHOP_SUB_CATEGORIES
-      : categorySlug === "service"
+      : normalizedCat === "service"
         ? SERVICE_TYPES.map((s) => ({
             slug: s.slug,
             parentCategory: "service",
@@ -308,18 +359,28 @@ export function getSubCategoriesForCategory(
         : [];
 
   const customForCat: SubCategoryMeta[] = customSections
-    .filter((sec) => sec.parentSlug === categorySlug && sec.isActive)
+    .filter(
+      (sec) =>
+        sec.isActive !== false &&
+        (sec.parentSlug === normalizedCat || sec.parentSlug === categorySlug),
+    )
     .map((sec) => ({
       slug: sec.slug,
-      parentCategory: categorySlug,
+      parentCategory: normalizedCat,
       name: sec.title,
-      malayalam: sec.titleMl,
+      malayalam: sec.titleMl || sec.title,
       emoji: sec.emoji || "📌",
       badgeClass: "bg-emerald-100 text-emerald-800 ring-emerald-200",
     }));
 
-  const seen = new Set(builtIn.map((b) => b.slug));
-  return [...builtIn, ...customForCat.filter((c) => !seen.has(c.slug))];
+  const merged = new Map<string, SubCategoryMeta>();
+  for (const item of builtIn) {
+    merged.set(item.slug, item);
+  }
+  for (const item of customForCat) {
+    merged.set(item.slug, item);
+  }
+  return Array.from(merged.values());
 }
 
 /* --------------------------- Directory Sections --------------------------- */
@@ -511,6 +572,7 @@ export const DIRECTORY_SECTIONS: DirectorySectionMeta[] = [
     categories: ["palliative_care"],
   },
 ];
+
 export const TOWN_DIRECTORY_SECTIONS = DIRECTORY_SECTIONS.filter(
   (s) => s.scope === "town",
 );
@@ -525,7 +587,6 @@ export function getDirectorySection(
   return DIRECTORY_SECTIONS.find((s) => s.slug === slug);
 }
 
-/** Convert custom DB sections (`parentSlug === null`) into DirectorySectionMeta */
 export function mapCustomMainSections(
   customSections: DirectorySection[],
 ): DirectorySectionMeta[] {
