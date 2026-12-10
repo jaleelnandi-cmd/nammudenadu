@@ -222,8 +222,8 @@ export default async function HomePage({
           <Link
             href={`/nattu-vandi${townParam}`}
             className="group flex flex-col justify-between rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 p-2.5 text-slate-900 shadow-sm transition hover:brightness-105 active:border-2 active:border-emerald-800 active:bg-emerald-100 active:scale-[0.98]"
+            onClick={(e) => triggerCardLaunch(e, `/nattu-vandi${townParam}`, "നാട്ടുവണ്ടി", "blue")}
           >
-            onClick={(e) => triggerCardLaunch(e, `/nattu-vandi${townParam}`, "???????????", "blue")}
             <div className="flex items-center justify-between gap-1.5">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1 shadow-xs">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
