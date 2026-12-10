@@ -744,7 +744,7 @@ export function DirectoryList({
                         href={mapsHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        cg border border-emerald-300 bg-white px-2.5 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
                       >
                         <span>🗺️</span>
                         <span>Google Map Route</span>
