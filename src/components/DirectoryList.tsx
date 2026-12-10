@@ -568,7 +568,7 @@ export function DirectoryList({
                   setSelectedSub(sub.slug);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                clas0/90 bg-white p-3.5 text-center text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300"
+                className="bg-white p-3.5 text-center text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300"
               >
                   {(() => {
                     const pair = resolveStandardBilingualSub(sub);
@@ -618,7 +618,7 @@ export function DirectoryList({
               <button
                 type="button"
                 onClick={() => setSelectedSub("all")}
-                classd-xl bg-white/15 px-3 py-2 text-xs font-extrabold text-slate-900 backdrop-blur-sm hover:bg-white/25"
+                className="bg-white/15 px-3 py-2 text-xs font-extrabold text-slate-900 backdrop-blur-sm hover:bg-white/25"
               >
                 ← എല്ലാ വിഭാഗങ്ങളും
               </button>
