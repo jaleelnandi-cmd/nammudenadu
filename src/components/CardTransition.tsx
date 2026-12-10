@@ -1,8 +1,8 @@
 ﻿"use client";
 
-import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export type CardEffectMode = "color-vanish" | "glass-shatter" | "off";
 
@@ -49,7 +49,7 @@ type LaunchPayload = {
 export function CardTransitionHost() {
   const router = useRouter();
   const [job, setJob] = useState<LaunchPayload | null>(null);
-  const [phase, setPhase] = useState<"idle" | "expand" | "vanish">("idle");
+  const [phase, setPhase] = useState<"idle" | "start" | "expand" | "vanish">("idle");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -62,14 +62,27 @@ export function CardTransitionHost() {
         return;
       }
       setJob(custom.detail);
-      setPhase("expand");
+      setPhase("start");
     };
     window.addEventListener("nammude-card-launch", handler as EventListener);
     return () => window.removeEventListener("nammude-card-launch", handler as EventListener);
   }, [router]);
 
   useEffect(() => {
-    if (!job || phase !== "expand") return;
+    if (!job) return;
+
+    if (phase === "start") {
+      const raf1 = requestAnimationFrame(() => {
+        const raf2 = requestAnimationFrame(() => {
+          setPhase("expand");
+        });
+        return () => cancelAnimationFrame(raf2);
+      });
+      return () => cancelAnimationFrame(raf1);
+    }
+
+    if (phase !== "expand") return;
+
     const mode = getCardEffectMode();
     let navigated = false;
     const go = () => {
@@ -79,25 +92,25 @@ export function CardTransitionHost() {
     };
 
     if (mode === "color-vanish") {
-      const t1 = window.setTimeout(() => setPhase("vanish"), 140);
+      const t1 = window.setTimeout(() => setPhase("vanish"), 220);
       const t2 = window.setTimeout(() => {
         go();
         setJob(null);
         setPhase("idle");
-      }, 260);
+      }, 420);
       return () => {
         clearTimeout(t1);
         clearTimeout(t2);
       };
     }
 
-    const tNav = window.setTimeout(go, 210);
+    const tNav = window.setTimeout(go, 280);
     const canvas = canvasRef.current;
     if (!canvas) {
       const tDone = window.setTimeout(() => {
         setJob(null);
         setPhase("idle");
-      }, 450);
+      }, 520);
       return () => {
         clearTimeout(tNav);
         clearTimeout(tDone);
@@ -147,7 +160,7 @@ export function CardTransitionHost() {
         s.y += s.vy;
         s.rot += s.vRot;
         ctx.save();
-        ctx.globalAlpha = Math.max(0, 1 - elapsed / 450);
+        ctx.globalAlpha = Math.max(0, 1 - elapsed / 500);
         ctx.translate(s.x + s.w / 2, s.y + s.h / 2);
         ctx.rotate(s.rot);
         ctx.fillStyle = s.tint;
@@ -157,7 +170,7 @@ export function CardTransitionHost() {
         ctx.strokeRect(-s.w / 2, -s.h / 2, s.w - 1, s.h - 1);
         ctx.restore();
       }
-      if (elapsed < 450) {
+      if (elapsed < 500) {
         raf = requestAnimationFrame(step);
       } else {
         go();
@@ -186,16 +199,20 @@ export function CardTransitionHost() {
   const toneBg =
     job.tone === "red"
       ? phase === "vanish"
-        ? "bg-rose-700/95"
-        : "bg-rose-100/95"
+        ? "bg-rose-600/95"
+        : phase === "expand"
+          ? "bg-rose-300/95"
+          : "bg-rose-100/95"
       : phase === "vanish"
-        ? "bg-sky-700/95"
-        : "bg-sky-100/95";
+        ? "bg-emerald-600/95"
+        : phase === "expand"
+          ? "bg-sky-200/95"
+          : "bg-white/95";
 
   return (
     <div
       className={
-        "pointer-events-none fixed z-50 flex items-center justify-center transition-all duration-200 ease-out " +
+        "pointer-events-none fixed z-50 flex items-center justify-center border border-emerald-500 shadow-lg transition-all duration-300 ease-out " +
         toneBg +
         (phase === "vanish" ? " opacity-0 scale-105" : " opacity-100")
       }

@@ -221,7 +221,7 @@ export default async function HomePage({
         <div className="grid grid-cols-2 gap-2">
           <CardLaunchLink
             href={`/nattu-vandi${townParam}`} title="നാട്ടുവണ്ടി" tone="blue"
-            className="group flex flex-col justify-between rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 p-2.5 text-slate-900 shadow-sm transition hover:brightness-105 active:border-2 active:border-emerald-800 active:bg-emerald-100 active:scale-[0.98]"          >
+            className="group flex flex-col justify-between rounded-2xl border border-emerald-500 bg-white/90 p-2.5 text-slate-900 shadow-sm backdrop-blur-[2px] transition hover:border-emerald-700 hover:bg-emerald-50 active:border-2 active:border-emerald-800 active:bg-emerald-100 active:scale-[0.98]"          >
             <div className="flex items-center justify-between gap-1.5">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1 shadow-xs">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -231,15 +231,15 @@ export default async function HomePage({
                   className="max-h-full max-w-full object-contain"
                 />
               </span>
-              <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold">
+              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
                 {totalDriversCount} {totalDriversCount === 1 ? "driver" : "drivers"}
               </span>
             </div>
             <div className="mt-2">
-              <span className="block text-base font-extrabold leading-tight">
+              <span className="block text-sm font-extrabold leading-snug text-slate-900">
                 {VEHICLE_HUB_NAME}
               </span>
-              <span className="block text-[11px] font-medium text-emerald-50">
+              <span className="block text-[11px] font-semibold text-slate-600">
                 {VEHICLE_HUB_NAME_EN} · Vehicles
               </span>
             </div>
