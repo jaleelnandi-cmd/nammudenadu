@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import { Alert, EmptyState, SectionTitle, Spinner } from "@/components/ui";
@@ -17,8 +17,8 @@ function StatCard({
   const toneClass: Record<typeof tone, string> = {
     slate: "bg-slate-50 text-slate-900 ring-slate-200",
     sky: "bg-sky-50 text-sky-900 ring-sky-200",
-    emerald: "bg-emerald-50 text-emerald-900 ring-emerald-200",
-    amber: "bg-amber-50 text-amber-900 ring-amber-200",
+    emerald: "bg-white text-emerald-900 ring-emerald-200",
+    amber: "bg-white text-amber-900 ring-amber-200",
   };
   return (
     <div className={`rounded-2xl p-4 ring-1 ${toneClass[tone]}`}>
@@ -83,10 +83,11 @@ export function AdminOverview({
 
       <SectionTitle>Directory Status</SectionTitle>
       <EmptyState
-        emoji="📍"
+        emoji="ðŸ“"
         title="Directory & Services Active"
         text="Manage towns, global & town-specific listings, service providers, and promo popups from the tabs above."
       />
     </div>
   );
 }
+

@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 @theme inline {
   --font-sans: var(--font-sans), var(--font-malayalam), system-ui, -apple-system, sans-serif;
@@ -26,4 +26,20 @@ strong,
 b {
   color: #020617;
   font-weight: 800;
+}
+
+/* UNIFIED_ML_EN_STYLES */
+:root {
+  --font-en: "Plus Jakarta Sans", sans-serif;
+  --font-ml: "Manjari", sans-serif;
+}
+
+.font-ml-black {
+  font-family: "Manjari", sans-serif !important;
+  color: #020617 !important;
+}
+
+.font-en-blue {
+  font-family: "Plus Jakarta Sans", sans-serif !important;
+  color: #1d4ed8 !important;
 }

@@ -69,7 +69,7 @@ export function IntroSplashOverlay() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/85 p-4 backdrop-blur-sm">
       <div className="w-full max-w-md rounded-3xl border border-white/15 bg-white p-5 text-slate-900 shadow-2xl">
         <div className="flex items-center justify-between gap-2 pb-3">
           <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold text-emerald-900">

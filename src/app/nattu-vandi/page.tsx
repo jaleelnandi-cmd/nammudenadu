@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { and, eq, sql } from "drizzle-orm";
 
@@ -16,7 +16,7 @@ import {
 import { resolveServerTown } from "@/lib/towns";
 
 export const metadata: Metadata = {
-  title: `${VEHICLE_HUB_NAME} · ${VEHICLE_HUB_NAME_EN}`,
+  title: `${VEHICLE_HUB_NAME} Â· ${VEHICLE_HUB_NAME_EN}`,
 };
 export const dynamic = "force-dynamic";
 
@@ -30,7 +30,7 @@ const VEHICLE_IMAGES: Record<string, string> = {
 };
 
 /**
- * Dedicated Vehicle Sub-Hub ("നാട്ടുവണ്ടി" / Nattu Vandi)
+ * Dedicated Vehicle Sub-Hub ("à´¨à´¾à´Ÿàµà´Ÿàµà´µà´£àµà´Ÿà´¿" / Nattu Vandi)
  * Filtered by the currently selected town/village, showing available vehicle types.
  */
 export default async function NattuVandiPage({
@@ -66,7 +66,7 @@ export default async function NattuVandiPage({
 
   return (
     <AppShell
-      title={`${VEHICLE_HUB_NAME} · ${VEHICLE_HUB_NAME_EN}`}
+      title={`${VEHICLE_HUB_NAME} Â· ${VEHICLE_HUB_NAME_EN}`}
       subtitle={
         selectedTown
           ? `Local vehicles in ${selectedTown.name}`
@@ -74,7 +74,7 @@ export default async function NattuVandiPage({
       }
       back="/"
     >
-      <div className="mb-4 rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-600 p-4 text-white shadow-sm">
+      <div className="mb-4 rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-600 p-4 text-slate-900 shadow-sm">
         <p className="text-xs font-bold uppercase tracking-wider text-emerald-100">
           {VEHICLE_HUB_NAME_EN}
         </p>
@@ -129,7 +129,7 @@ export default async function NattuVandiPage({
                 <span className="block text-xs font-medium text-slate-500">
                   {cat.malayalam}
                 </span>
-                <span className="mt-1 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+                <span className="mt-1 inline-block rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
                   {driverCount} driver{driverCount === 1 ? "" : "s"}
                 </span>
               </div>

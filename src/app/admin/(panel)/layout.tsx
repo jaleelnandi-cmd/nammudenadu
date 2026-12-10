@@ -395,7 +395,7 @@ function HomePagePreviewPanel() {
         </div>
         <a
           href="/"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
+          className="rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
         >
           🏠 View Live Home
         </a>
@@ -502,7 +502,7 @@ function HomePagePreviewPanel() {
                       type="button"
                       disabled={idx === 0}
                       onClick={() => moveFolder(sec.slug, "up")}
-                      className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-bold text-slate-700 hover:bg-emerald-50 disabled:opacity-35"
+                      className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-bold text-slate-700 hover:bg-white disabled:opacity-35"
                     >
                       ↑
                     </button>
@@ -510,7 +510,7 @@ function HomePagePreviewPanel() {
                       type="button"
                       disabled={idx === allSections.length - 1}
                       onClick={() => moveFolder(sec.slug, "down")}
-                      className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-bold text-slate-700 hover:bg-emerald-50 disabled:opacity-35"
+                      className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-bold text-slate-700 hover:bg-white disabled:opacity-35"
                     >
                       ↓
                     </button>
@@ -538,7 +538,7 @@ function HomePagePreviewPanel() {
                   <button
                     type="button"
                     onClick={() => openNewSubSection(sec.slug)}
-                    className="rounded-lg bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100"
+                    className="rounded-lg bg-white px-2 py-1 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100"
                   >
                     + Sub
                   </button>

@@ -137,14 +137,14 @@ export function TownBar({
           setFrequencies(getTownFrequencies());
           setOpen(true);
         }}
-        className={`flex w-full items-center justify-between gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/90 text-left shadow-sm transition hover:bg-emerald-100/75 active:scale-[0.99] ${
+        className={`flex w-full items-center justify-between gap-2.5 rounded-2xl border border-emerald-200 bg-white/90 text-left shadow-sm transition hover:bg-emerald-100/75 active:scale-[0.99] ${
           compact ? "px-3 py-2" : "border-2 px-4 py-3"
         }`}
         aria-label="Select town or village"
       >
         <div className="flex min-w-0 items-center gap-2.5">
           <span
-            className={`flex shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-white shadow-sm ${
+            className={`flex shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-slate-900 shadow-sm ${
               compact ? "h-8 w-8 text-sm" : "h-10 w-10 text-lg"
             }`}
             aria-hidden="true"
@@ -210,7 +210,7 @@ export function TownBar({
                   onClick={() => selectTown(town.slug)}
                   className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition ${
                     active
-                      ? "border-emerald-600 bg-emerald-50 ring-2 ring-emerald-200"
+                      ? "border-emerald-600 bg-white ring-2 ring-emerald-200"
                       : idx % 2 === 0
                         ? "border-slate-200 bg-white hover:bg-slate-50"
                         : "border-blue-200 bg-[#EFF6FF] hover:bg-blue-100/70"
@@ -232,7 +232,7 @@ export function TownBar({
                     </span>
                   </div>
                   {active ? (
-                    <span className="shrink-0 rounded-full bg-emerald-700 px-2.5 py-0.5 text-xs font-bold text-white">
+                    <span className="shrink-0 rounded-full bg-emerald-700 px-2.5 py-0.5 text-xs font-bold text-slate-900">
                       Selected
                     </span>
                   ) : (
@@ -249,7 +249,7 @@ export function TownBar({
             onClick={() => selectTown("all")}
             className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition ${
               !selectedTown
-                ? "border-emerald-600 bg-emerald-50 ring-2 ring-emerald-200"
+                ? "border-emerald-600 bg-white ring-2 ring-emerald-200"
                 : "border-slate-200 bg-slate-50/70 hover:bg-slate-100"
             }`}
           >
@@ -262,7 +262,7 @@ export function TownBar({
               </span>
             </div>
             {!selectedTown ? (
-              <span className="rounded-full bg-emerald-700 px-2.5 py-0.5 text-xs font-bold text-white">
+              <span className="rounded-full bg-emerald-700 px-2.5 py-0.5 text-xs font-bold text-slate-900">
                 Selected
               </span>
             ) : (
@@ -274,3 +274,4 @@ export function TownBar({
     </>
   );
 }
+

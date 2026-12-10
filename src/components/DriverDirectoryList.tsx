@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { MobileText, buttonClass } from "@/components/ui";
 import type { CategoryMeta } from "@/lib/categories";
@@ -37,18 +37,18 @@ export function DriverDirectoryList({
                   {d.name}
                 </p>
                 <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                  <span className="inline-block rounded-md bg-slate-900 px-2 py-0.5 font-mono text-xs font-bold tracking-wide text-white">
+                  <span className="inline-block rounded-md bg-white px-2 py-0.5 font-mono text-xs font-bold tracking-wide text-slate-900">
                     {d.vehicleNumber}
                   </span>
                   {d.townName ? (
-                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 ring-1 ring-emerald-200">
-                      📍 {d.townName}
+                    <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-emerald-800 ring-1 ring-emerald-200">
+                      ðŸ“ {d.townName}
                     </span>
                   ) : null}
                 </div>
                 {d.vehicleNotes ? (
                   <p className="mt-1.5 text-xs font-semibold text-slate-700">
-                    🕒 {d.vehicleNotes}
+                    ðŸ•’ {d.vehicleNotes}
                   </p>
                 ) : null}
                 <p className="mt-1 text-sm text-slate-700">

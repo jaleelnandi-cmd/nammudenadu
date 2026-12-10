@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, type ReactNode } from "react";
 
@@ -35,7 +35,7 @@ export function Modal({
         type="button"
         aria-label="Close"
         onClick={onClose}
-        className="absolute inset-0 bg-slate-900/50 backdrop-blur-[1px]"
+        className="absolute inset-0 bg-white/50 backdrop-blur-[1px]"
       />
       <div
         role="dialog"
@@ -51,7 +51,7 @@ export function Modal({
             className="flex h-9 w-9 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
             aria-label="Close"
           >
-            ✕
+            âœ•
           </button>
         </div>
         {children}
@@ -59,3 +59,4 @@ export function Modal({
     </div>
   );
 }
+

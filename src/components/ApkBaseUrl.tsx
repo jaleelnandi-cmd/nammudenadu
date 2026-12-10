@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 import { Button, inputClass } from "@/components/ui";
@@ -23,15 +23,15 @@ export function AppServerAddress() {
   }
 
   return (
-    <section aria-labelledby="app-server-heading" className={`mt-5 rounded-2xl border p-4 text-sm ${PUBLIC_APP_ORIGIN ? "border-emerald-200 bg-emerald-50 text-emerald-950" : "border-amber-200 bg-amber-50 text-amber-950"}`}>
-      <h3 id="app-server-heading" className="font-bold">Shared app address · വെബ് വിലാസം</h3>
-      <p className="mt-2 leading-relaxed">Web, iOS, and Android connect to the same hosted നമ്മുടെ നാട് (Nammude Nadu) server. This address is not an admin ID or password.</p>
+    <section aria-labelledby="app-server-heading" className={`mt-5 rounded-2xl border p-4 text-sm ${PUBLIC_APP_ORIGIN ? "border-emerald-200 bg-white text-emerald-950" : "border-amber-200 bg-white text-amber-950"}`}>
+      <h3 id="app-server-heading" className="font-bold">Shared app address Â· à´µàµ†à´¬àµ à´µà´¿à´²à´¾à´¸à´‚</h3>
+      <p className="mt-2 leading-relaxed">Web, iOS, and Android connect to the same hosted à´¨à´®àµà´®àµà´Ÿàµ† à´¨à´¾à´Ÿàµ (Nammude Nadu) server. This address is not an admin ID or password.</p>
       {PUBLIC_APP_ORIGIN ? (
         <div className="mt-3 space-y-2">
           <label className="block text-xs font-semibold" htmlFor="app-base-url">Configured public HTTPS address</label>
           <input ref={field} id="app-base-url" value={PUBLIC_APP_ORIGIN} readOnly className={inputClass} onFocus={(event) => event.currentTarget.select()} />
           <Button type="button" onClick={() => void copy()} className="w-full">Copy server address</Button>
-          <p className="text-xs">Use only this origin—no /admin or /api suffix.</p>
+          <p className="text-xs">Use only this originâ€”no /admin or /api suffix.</p>
           {notice ? <p role="status" className="text-xs font-medium">{notice}</p> : null}
         </div>
       ) : (
@@ -52,3 +52,4 @@ export function AppServerAddress() {
 }
 
 export { AppServerAddress as ApkBaseUrl };
+

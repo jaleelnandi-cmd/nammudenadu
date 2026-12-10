@@ -1167,7 +1167,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
           <button
             type="button"
             onClick={() => setSectionMenuOpen((o) => !o)}
-            className="rounded-xl bg-white px-4 py-2.5 text-left shadow-sm ring-1 ring-slate-200 hover:bg-emerald-50/60"
+            className="rounded-xl bg-white px-4 py-2.5 text-left shadow-sm ring-1 ring-slate-200 hover:bg-white/60"
           >
             <div className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
               Total Numbers — Click for Section Menu
@@ -1186,7 +1186,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
             onClick={() => void toggleOpenAdd()}
             className={`rounded-xl px-3.5 py-2.5 text-xs font-extrabold transition ${
               openAddEnabled === false
-                ? "bg-rose-700 text-white hover:bg-rose-800"
+                ? "bg-rose-700 text-slate-900 hover:bg-rose-800"
                 : "bg-amber-100 text-amber-950 ring-1 ring-amber-300 hover:bg-amber-200"
             }`}
           >
@@ -1199,7 +1199,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
         </div>
 
         {sectionMenuOpen ? (
-          <div className="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-3">
+          <div className="mt-3 rounded-2xl border border-emerald-200 bg-white/40 p-3">
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-900">
                 Sections (Home Card View · Quick Edit / Delete)
@@ -1223,7 +1223,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                     key={c.slug}
                     className={`flex flex-col justify-between rounded-2xl border p-3 transition ${
                       active
-                        ? "border-emerald-600 bg-emerald-600 text-white shadow-sm"
+                        ? "border-emerald-600 bg-emerald-600 text-slate-900 shadow-sm"
                         : "border-slate-200 bg-white text-slate-900 hover:border-emerald-400"
                     }`}
                   >
@@ -1257,7 +1257,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                 }}
                         className={`flex-1 rounded-lg px-2 py-1 text-[11px] font-semibold ${
                           active
-                            ? "bg-emerald-700 text-white hover:bg-emerald-800"
+                            ? "bg-emerald-700 text-slate-900 hover:bg-emerald-800"
                             : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                         }`}
                       >
@@ -1287,7 +1287,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                         }}
                         className={`rounded-lg px-2 py-1 text-[11px] font-semibold ${
                           active
-                            ? "bg-red-600 text-white hover:bg-red-700"
+                            ? "bg-red-600 text-slate-900 hover:bg-red-700"
                             : "bg-red-50 text-red-700 hover:bg-red-100"
                         }`}
                       >
@@ -1400,8 +1400,8 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
             onClick={() => setPendingOnly((v) => !v)}
             className={`whitespace-nowrap rounded-xl px-3 py-2 text-xs font-extrabold transition ${
               pendingOnly
-                ? "bg-amber-600 text-white"
-                : "bg-amber-50 text-amber-950 ring-1 ring-amber-300 hover:bg-amber-100"
+                ? "bg-amber-600 text-slate-900"
+                : "bg-white text-amber-950 ring-1 ring-amber-300 hover:bg-amber-100"
             }`}
           >
             ⏳ Pending ({allItems.filter((x) => !x.isActive).length})
@@ -1411,7 +1411,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
             onClick={() => setRepeatsOnly((v) => !v)}
             className={`whitespace-nowrap rounded-xl px-3 py-2 text-xs font-extrabold transition ${
               repeatsOnly
-                ? "bg-rose-700 text-white"
+                ? "bg-rose-700 text-slate-900"
                 : "bg-rose-50 text-rose-900 ring-1 ring-rose-200 hover:bg-rose-100"
             }`}
           >
@@ -1452,7 +1452,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-slate-900 px-2 text-xs font-extrabold text-white">
+                      <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-white px-2 text-xs font-extrabold text-slate-900">
                         #{idx + 1}
                       </span>
                       <span className="font-extrabold text-slate-900">{item.name}</span>
@@ -1460,7 +1460,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                         {cat?.emoji ?? "📌"} {cat?.name ?? item.category}
                       </span>
                       {item.townName ? (
-                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800 ring-1 ring-emerald-200">
+                        <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-emerald-800 ring-1 ring-emerald-200">
                           📍 {item.townName}
                         </span>
                       ) : (
@@ -1469,12 +1469,12 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                         </span>
                       )}
                       {!item.isActive ? (
-                        <span className="rounded-full bg-amber-600 px-2 py-0.5 text-[11px] font-extrabold text-white">
+                        <span className="rounded-full bg-amber-600 px-2 py-0.5 text-[11px] font-extrabold text-slate-900">
                           ⏳ Pending Approval
                         </span>
                       ) : null}
                       {isRepeat9 ? (
-                        <span className="rounded-full bg-rose-700 px-2 py-0.5 text-[11px] font-extrabold text-white">
+                        <span className="rounded-full bg-rose-700 px-2 py-0.5 text-[11px] font-extrabold text-slate-900">
                           ⚠ Same Last 9 Digits ({l9})
                         </span>
                       ) : null}
@@ -1499,7 +1499,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                   const query = encodeURIComponent(`${form.name || ""} ${form.address || "Nandi Kerala"}`.trim());
                   window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, "_blank", "noopener,noreferrer");
                 }}
-                      className="rounded-lg border border-emerald-400 bg-emerald-50 px-2.5 py-1 text-xs font-extrabold text-emerald-950 hover:bg-emerald-100"
+                      className="rounded-lg border border-emerald-400 bg-white px-2.5 py-1 text-xs font-extrabold text-emerald-950 hover:bg-emerald-100"
                     >
                       Move / Copy
                     </button>
@@ -1735,7 +1735,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                       setFormError(err instanceof Error ? err.message : "Photo upload failed");
                     }
                   }}
-                  className="block w-full text-xs text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-emerald-800 hover:file:bg-emerald-100"
+                  className="block w-full text-xs text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-emerald-800 hover:file:bg-emerald-100"
                 />
                 {form.photoUrl ? (
                   <button
@@ -1769,7 +1769,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                   const query = encodeURIComponent(`${form.name || ""} ${form.address || "Nandi Kerala"}`.trim());
                   window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, "_blank", "noopener,noreferrer");
                 }}
-                className="shrink-0 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-900 hover:bg-emerald-100"
+                className="shrink-0 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-extrabold text-emerald-900 hover:bg-emerald-100"
               >
                 Search Map
               </button>
@@ -2026,7 +2026,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                     onClick={() => setSplashSeconds(s)}
                     className={`rounded-lg px-2.5 py-1 text-xs font-extrabold ${
                       splashSeconds === s
-                        ? "bg-emerald-700 text-white"
+                        ? "bg-emerald-700 text-slate-900"
                         : "bg-slate-100 text-slate-800 hover:bg-slate-200"
                     }`}
                   >
@@ -2059,7 +2059,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
               type="file"
               accept="image/*,video/*"
               onChange={handleSplashFileSelect}
-              className="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white hover:file:bg-emerald-800"
+              className="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-slate-900 hover:file:bg-emerald-800"
             />
           </Field>
 
@@ -2141,7 +2141,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                   onClick={() => setTransferModal((prev) => (prev ? { ...prev, mode: "copy" } : prev))}
                   className={`rounded-xl border px-3 py-2 text-xs font-extrabold ${
                     transferModal.mode === "copy"
-                      ? "border-emerald-700 bg-emerald-700 text-white"
+                      ? "border-emerald-700 bg-emerald-700 text-slate-900"
                       : "border-slate-300 bg-white text-slate-800"
                   }`}
                 >
@@ -2152,7 +2152,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                   onClick={() => setTransferModal((prev) => (prev ? { ...prev, mode: "move" } : prev))}
                   className={`rounded-xl border px-3 py-2 text-xs font-extrabold ${
                     transferModal.mode === "move"
-                      ? "border-sky-700 bg-sky-700 text-white"
+                      ? "border-sky-700 bg-sky-700 text-slate-900"
                       : "border-slate-300 bg-white text-slate-800"
                   }`}
                 >
@@ -2235,4 +2235,5 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     </div>
   );
 }
+
 

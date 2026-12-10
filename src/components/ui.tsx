@@ -1,4 +1,4 @@
-import { IntroSplashOverlay } from "@/components/IntroSplashOverlay";
+﻿import { IntroSplashOverlay } from "@/components/IntroSplashOverlay";
 import Link from "next/link";
 import type {
   ButtonHTMLAttributes,
@@ -61,10 +61,10 @@ export function AppShell({
           {back ? (
             <Link
               href="/"
-              aria-label="Home – നമ്മുടെ നാട്"
-              className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-3 text-xs font-bold text-emerald-800 ring-1 ring-emerald-200 hover:bg-emerald-100 active:bg-emerald-200"
+              aria-label="Home â€“ à´¨à´®àµà´®àµà´Ÿàµ† à´¨à´¾à´Ÿàµ"
+              className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-white px-3 text-xs font-bold text-emerald-800 ring-1 ring-emerald-200 hover:bg-emerald-100 active:bg-emerald-200"
             >
-              <span aria-hidden="true">🏠</span>
+              <span aria-hidden="true">ðŸ </span>
               <span>Home</span>
             </Link>
           ) : null}
@@ -83,11 +83,11 @@ type Size = "sm" | "md" | "lg";
 
 const variantClasses: Record<Variant, string> = {
   primary:
-    "bg-emerald-700 text-white hover:bg-emerald-800 active:bg-emerald-900 shadow-sm shadow-emerald-700/20",
-  secondary: "bg-slate-900 text-white hover:bg-slate-800 active:bg-slate-700",
+    "bg-emerald-700 text-slate-900 hover:bg-emerald-800 active:bg-white shadow-sm shadow-emerald-700/20",
+  secondary: "bg-white text-slate-900 hover:bg-slate-800 active:bg-slate-700",
   ghost: "bg-transparent text-slate-700 hover:bg-slate-100 active:bg-slate-200",
-  danger: "bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800",
-  success: "bg-green-600 text-white hover:bg-green-700 active:bg-green-800",
+  danger: "bg-rose-600 text-slate-900 hover:bg-rose-700 active:bg-rose-800",
+  success: "bg-green-600 text-slate-900 hover:bg-green-700 active:bg-green-800",
   outline:
     "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 active:bg-slate-100",
 };
@@ -127,7 +127,7 @@ export function Button({
   );
 }
 
-/** Direct phone call button – opens the device dialer (tel: link). */
+/** Direct phone call button â€“ opens the device dialer (tel: link). */
 export function CallButton({
   mobile,
   label = "Call",
@@ -222,8 +222,8 @@ export function Alert({
   const styles = {
     info: "bg-sky-50 text-sky-900 ring-sky-200",
     error: "bg-rose-50 text-rose-900 ring-rose-200",
-    success: "bg-emerald-50 text-emerald-900 ring-emerald-200",
-    warning: "bg-amber-50 text-amber-900 ring-amber-200",
+    success: "bg-white text-emerald-900 ring-emerald-200",
+    warning: "bg-white text-amber-900 ring-amber-200",
   }[kind];
   return (
     <div role={kind === "error" ? "alert" : "status"} className={`rounded-xl px-3 py-2.5 text-sm ring-1 ${styles}`}>
@@ -293,12 +293,12 @@ export function StatusBadge({
     >
       {status === "open" ? (
         <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-500 opacity-75" />
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white0 opacity-75" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-600" />
         </span>
       ) : status === "locked" ? (
         <span className="relative flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white0 opacity-75" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
         </span>
       ) : null}
@@ -320,3 +320,4 @@ export function CategoryChip({ category }: { category: VehicleCategory }) {
 export function MobileText({ mobile }: { mobile: string }) {
   return <span className="font-mono tabular-nums">+91 {formatMobile(mobile)}</span>;
 }
+

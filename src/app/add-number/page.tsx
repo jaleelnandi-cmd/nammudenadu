@@ -427,7 +427,7 @@ function AddNumberFormInner() {
             onClick={() => setEntryMode("directory")}
             className={`rounded-xl px-3 py-2.5 text-xs font-extrabold transition ${
               entryMode === "directory"
-                ? "bg-emerald-700 text-white shadow"
+                ? "bg-emerald-700 text-slate-900 shadow"
                 : "text-slate-700 hover:bg-slate-100"
             }`}
           >
@@ -438,7 +438,7 @@ function AddNumberFormInner() {
             onClick={() => setEntryMode("vehicle")}
             className={`rounded-xl px-3 py-2.5 text-xs font-extrabold transition ${
               entryMode === "vehicle"
-                ? "bg-emerald-700 text-white shadow"
+                ? "bg-emerald-700 text-slate-900 shadow"
                 : "text-slate-700 hover:bg-slate-100"
             }`}
           >
@@ -457,7 +457,7 @@ function AddNumberFormInner() {
           ) : null}
 
           {successMsg ? (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-900">
+            <div className="rounded-2xl border border-emerald-200 bg-white px-4 py-3 text-xs font-bold text-emerald-900">
               {successMsg}
             </div>
           ) : null}
@@ -521,7 +521,7 @@ function AddNumberFormInner() {
                               setSubCategory(sub.slug);
                               setSubDropdownOpen(false);
                             }}
-                            className={`flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left transition ${isSelected ? "bg-emerald-50 text-emerald-950" : "hover:bg-slate-50"}`}
+                            className={`flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left transition ${isSelected ? "bg-white text-emerald-950" : "hover:bg-slate-50"}`}
                           >
                             <span className="flex flex-wrap items-center gap-1.5">
                               <span className="text-base leading-none">{sub.emoji}</span>
@@ -711,3 +711,4 @@ export default function AddNumberPage() {
     </Suspense>
   );
 }
+

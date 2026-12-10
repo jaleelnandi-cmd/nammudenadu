@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 
@@ -8,7 +8,7 @@ import type { DirectoryListingDTO } from "@/lib/types";
 import { displayPhone } from "@/lib/utils";
 
 /**
- * Interactive Services directory ("സർവീസുകൾ"):
+ * Interactive Services directory ("à´¸àµ¼à´µàµ€à´¸àµà´•àµ¾"):
  *  - Common across ALL towns/villages
  *  - Supports filtering by Service Type sub-category:
  *      Workshop, AC Service, Fridge & Washing Machine, Dish/DTH, CCTV, Other
@@ -55,7 +55,7 @@ export function ServicesList({
       {/* Service Type Filter Chips */}
       <div>
         <p className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
-          Filter by Service Type · സേവന വിഭാഗം
+          Filter by Service Type Â· à´¸àµ‡à´µà´¨ à´µà´¿à´­à´¾à´—à´‚
         </p>
         <div className="flex flex-wrap gap-2">
           <FilterChip
@@ -82,12 +82,12 @@ export function ServicesList({
       <Input
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        placeholder="Search services (Workshop, AC, Fridge, Dish, CCTV, name, phone)…"
+        placeholder="Search services (Workshop, AC, Fridge, Dish, CCTV, name, phone)â€¦"
       />
 
       {visible.length === 0 ? (
         <EmptyState
-          emoji="🛠️"
+          emoji="ðŸ› ï¸"
           title="No matching service providers found"
           text="Try choosing 'All' above or clearing your search. Admins can add new service numbers anytime."
           action={
@@ -98,7 +98,7 @@ export function ServicesList({
                   setSelectedType("all");
                   setSearch("");
                 }}
-                className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800"
+                className="rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-emerald-800"
               >
                 Show All Services
               </button>
@@ -126,13 +126,13 @@ export function ServicesList({
                         "bg-violet-100 text-violet-800 ring-violet-200"
                       }`}
                     >
-                      <span aria-hidden="true">{st?.emoji ?? "🛠️"}</span>
+                      <span aria-hidden="true">{st?.emoji ?? "ðŸ› ï¸"}</span>
                       <span>
-                        {st ? `${st.name} · ${st.malayalam}` : "Local Service"}
+                        {st ? `${st.name} Â· ${st.malayalam}` : "Local Service"}
                       </span>
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-800 ring-1 ring-sky-200">
-                      🌐 All Towns
+                      ðŸŒ All Towns
                     </span>
                   </div>
 
@@ -142,18 +142,18 @@ export function ServicesList({
                   <p className="mt-1 text-sm text-slate-600">{item.address}</p>
                   {item.notes ? (
                     <p className="mt-1.5 rounded-xl bg-slate-50/90 px-2.5 py-1.5 text-xs text-slate-600 ring-1 ring-slate-200/70">
-                      ℹ️ {item.notes}
+                      â„¹ï¸ {item.notes}
                     </p>
                   ) : null}
                 </div>
 
                 <div className="mt-3.5 border-t border-slate-200/70 pt-3">
                   <p className="mb-2 font-mono text-sm font-bold text-slate-800">
-                    📞 {displayPhone(item.phone)}
+                    ðŸ“ž {displayPhone(item.phone)}
                   </p>
                   <CallButton
                     mobile={item.phone}
-                    label={`Call · ${displayPhone(item.phone)}`}
+                    label={`Call Â· ${displayPhone(item.phone)}`}
                     size="lg"
                     className="w-full"
                   />
@@ -182,7 +182,7 @@ function FilterChip({
       onClick={onClick}
       className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
         active
-          ? "bg-slate-900 text-white shadow-sm"
+          ? "bg-white text-slate-900 shadow-sm"
           : "bg-slate-100 text-slate-700 hover:bg-slate-200"
       }`}
     >

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AppShell, buttonClass } from "@/components/ui";
@@ -8,26 +8,26 @@ import { APP_NAME, APP_NAME_EN } from "@/lib/config";
 export const metadata: Metadata = { title: "About" };
 
 const SECTIONS = [
-  { emoji: "🛺", name: "നാട്ടുവണ്ടി (Nattu Vandi)" },
-  { emoji: "🏛️", name: "Govt Offices" },
-  { emoji: "🏫", name: "Schools" },
-  { emoji: "🏥", name: "Hospitals" },
-  { emoji: "🏪", name: "Shops & Hotels" },
+  { emoji: "ðŸ›º", name: "à´¨à´¾à´Ÿàµà´Ÿàµà´µà´£àµà´Ÿà´¿ (Nattu Vandi)" },
+  { emoji: "ðŸ›ï¸", name: "Govt Offices" },
+  { emoji: "ðŸ«", name: "Schools" },
+  { emoji: "ðŸ¥", name: "Hospitals" },
+  { emoji: "ðŸª", name: "Shops & Hotels" },
 ];
 
 export default function AboutPage() {
   return (
-    <AppShell title="About" subtitle={`${APP_NAME} · ${APP_NAME_EN}`} back="/">
-      <div className="rounded-2xl bg-gradient-to-br from-emerald-800 to-teal-600 p-5 text-white shadow-md">
+    <AppShell title="About" subtitle={`${APP_NAME} Â· ${APP_NAME_EN}`} back="/">
+      <div className="rounded-2xl bg-gradient-to-br from-emerald-800 to-teal-600 p-5 text-slate-900 shadow-md">
         <h2 className="text-2xl font-extrabold">{APP_NAME}</h2>
         <p className="mt-1 text-sm text-emerald-50">
-          {APP_NAME_EN} · Local directory &amp; transport hub
+          {APP_NAME_EN} Â· Local directory &amp; transport hub
         </p>
       </div>
 
       <section className="mt-5">
         <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-slate-500">
-          മലയാളം
+          à´®à´²à´¯à´¾à´³à´‚
         </h3>
         <p className="leading-relaxed text-slate-800" lang="ml">
           {ABOUT.ml}
@@ -67,7 +67,7 @@ export default function AboutPage() {
           Explore {APP_NAME}
         </Link>
         <Link href="/nattu-vandi" className={buttonClass("outline", "md")}>
-          Open നാട്ടുവണ്ടി (Vehicle Booking)
+          Open à´¨à´¾à´Ÿàµà´Ÿàµà´µà´£àµà´Ÿà´¿ (Vehicle Booking)
         </Link>
         <Link href="/contact" className={buttonClass("ghost", "md")}>
           Contact us
@@ -76,3 +76,4 @@ export default function AboutPage() {
     </AppShell>
   );
 }
+

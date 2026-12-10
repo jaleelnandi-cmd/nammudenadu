@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
@@ -212,10 +212,10 @@ export function DriverManager({ onSessionExpired }: { onSessionExpired?: (error?
         <div>
           <h2 className="text-lg font-extrabold text-slate-900">Nattu Vandi Directory</h2>
           <p className="text-xs text-slate-500">
-            {list ? `${list.length} total · ${list.filter((d) => d.isActive).length} active` : "Loading…"}
+            {list ? `${list.length} total Â· ${list.filter((d) => d.isActive).length} active` : "Loadingâ€¦"}
           </p>
         </div>
-        <Button onClick={openNew}>＋ Add Vehicle</Button>
+        <Button onClick={openNew}>ï¼‹ Add Vehicle</Button>
       </div>
 
       {notice ? (
@@ -258,12 +258,12 @@ export function DriverManager({ onSessionExpired }: { onSessionExpired?: (error?
           ) : (
             <div role="status" className="flex justify-center py-10 text-slate-400">
               <Spinner />
-              <span className="sr-only">Loading…</span>
+              <span className="sr-only">Loadingâ€¦</span>
             </div>
           )
         ) : visible.length === 0 ? (
           <EmptyState
-            emoji="🛺"
+            emoji="ðŸ›º"
             title="No vehicles found"
             text="Add driver name, mobile number, vehicle number and timing."
             action={<Button onClick={openNew}>Add Vehicle</Button>}
@@ -300,19 +300,19 @@ export function DriverManager({ onSessionExpired }: { onSessionExpired?: (error?
                       <MobileText mobile={d.mobile} />
                     </p>
                     <p className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-                      <span className="rounded-md bg-slate-900 px-2 py-0.5 font-mono font-bold text-white">
+                      <span className="rounded-md bg-white px-2 py-0.5 font-mono font-bold text-slate-900">
                         {d.vehicleNumber}
                       </span>
                       <span className="text-slate-500">{cat?.name}</span>
                       {d.townName ? (
-                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-800 ring-1 ring-emerald-200">
-                          📍 {d.townName}
+                        <span className="rounded-full bg-white px-2 py-0.5 font-semibold text-emerald-800 ring-1 ring-emerald-200">
+                          ðŸ“ {d.townName}
                         </span>
                       ) : null}
                     </p>
                     {d.vehicleNotes ? (
                       <p className="mt-1.5 text-xs font-semibold text-slate-700">
-                        🕒 {d.vehicleNotes}
+                        ðŸ•’ {d.vehicleNotes}
                       </p>
                     ) : null}
                   </div>
@@ -320,7 +320,7 @@ export function DriverManager({ onSessionExpired }: { onSessionExpired?: (error?
 
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button size="sm" variant="outline" onClick={() => openEdit(d)}>
-                    ✏️ Edit
+                    âœï¸ Edit
                   </Button>
                   <Button
                     size="sm"
@@ -328,7 +328,7 @@ export function DriverManager({ onSessionExpired }: { onSessionExpired?: (error?
                     loading={busyId === d.id}
                     onClick={() => void toggleActive(d)}
                   >
-                    {d.isActive ? "⏸ Hide" : "▶ Show"}
+                    {d.isActive ? "â¸ Hide" : "â–¶ Show"}
                   </Button>
                   <CallButton mobile={d.mobile} size="sm" variant="ghost" label="Call" />
                   <Button
@@ -357,7 +357,7 @@ export function DriverManager({ onSessionExpired }: { onSessionExpired?: (error?
             <Input
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="Name / പേര്"
+              placeholder="Name / à´ªàµ‡à´°àµ"
               required
             />
           </Field>
@@ -396,7 +396,7 @@ export function DriverManager({ onSessionExpired }: { onSessionExpired?: (error?
             >
               {CATEGORIES.map((c) => (
                 <option key={c.slug} value={c.slug}>
-                  {c.emoji} {c.name} – {c.subtitle}
+                  {c.emoji} {c.name} â€“ {c.subtitle}
                 </option>
               ))}
             </Select>
@@ -409,7 +409,7 @@ export function DriverManager({ onSessionExpired }: { onSessionExpired?: (error?
               <option value="">All Towns</option>
               {towns.map((t) => (
                 <option key={t.id} value={String(t.id)}>
-                  📍 {t.name} ({t.nameMl})
+                  ðŸ“ {t.name} ({t.nameMl})
                 </option>
               ))}
             </Select>
@@ -456,7 +456,7 @@ function FilterChip({
       type="button"
       onClick={onClick}
       className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold transition ${
-        active ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+        active ? "bg-white text-slate-900" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
       }`}
     >
       {children}

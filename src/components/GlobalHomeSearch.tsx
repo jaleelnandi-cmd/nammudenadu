@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -88,7 +88,7 @@ export function GlobalHomeSearch() {
     <section className="mx-auto w-full max-w-3xl px-3 pt-3 pb-1">
       <div className="relative rounded-2xl border border-emerald-200 bg-white/95 p-2.5 shadow-sm backdrop-blur">
         <div className="flex items-center gap-2">
-          <span className="pl-2 text-lg" aria-hidden="true">🔍</span>
+          <span className="pl-2 text-lg" aria-hidden="true">ðŸ”</span>
           <input
             type="text"
             value={query}
@@ -103,7 +103,7 @@ export function GlobalHomeSearch() {
               onClick={() => setQuery("")}
               className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600 hover:bg-slate-200"
             >
-              ✕
+              âœ•
             </button>
           ) : null}
         </div>
@@ -155,9 +155,9 @@ export function GlobalHomeSearch() {
                     {item.phone ? (
                       <a
                         href={`tel:${cleanTel(item.phone)}`}
-                        className="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-700"
+                        className="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-extrabold text-slate-900 shadow-sm hover:bg-emerald-700"
                       >
-                        📞 Call
+                        ðŸ“ž Call
                       </a>
                     ) : null}
                   </div>
@@ -170,3 +170,4 @@ export function GlobalHomeSearch() {
     </section>
   );
 }
+

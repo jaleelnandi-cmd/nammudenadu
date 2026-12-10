@@ -219,7 +219,7 @@ export default async function HomePage({
         <div className="grid grid-cols-2 gap-2">
           <Link
             href={`/nattu-vandi${townParam}`}
-            className="group flex flex-col justify-between rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 p-2.5 text-white shadow-sm transition hover:brightness-105 active:scale-[0.98]"
+            className="group flex flex-col justify-between rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 p-2.5 text-slate-900 shadow-sm transition hover:brightness-105 active:scale-[0.98]"
           >
             <div className="flex items-center justify-between gap-1.5">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1 shadow-xs">
@@ -252,7 +252,7 @@ export default async function HomePage({
               <div className="flex items-center justify-between gap-1.5">
                 <span
                   aria-hidden="true"
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${resolvedShopSec.gradient} text-xl text-white shadow-sm`}
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${resolvedShopSec.gradient} text-xl text-slate-900 shadow-sm`}
                 >
                   {resolvedShopSec.emoji}
                 </span>
@@ -297,7 +297,7 @@ export default async function HomePage({
               >
                 <span
                   aria-hidden="true"
-                  className={`inline-flex h-10 min-w-10 max-w-full flex-nowrap items-center justify-center gap-0.5 whitespace-nowrap rounded-xl bg-gradient-to-br ${sec.gradient} px-2 text-lg leading-none text-white shadow-sm`}
+                  className={`inline-flex h-10 min-w-10 max-w-full flex-nowrap items-center justify-center gap-0.5 whitespace-nowrap rounded-xl bg-gradient-to-br ${sec.gradient} px-2 text-lg leading-none text-slate-900 shadow-sm`}
                 >
                   {sec.emoji}
                 </span>

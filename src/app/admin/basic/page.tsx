@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { asc, count, eq } from "drizzle-orm";
 
 import { db } from "@/db";
@@ -19,9 +19,9 @@ const ERRORS: Record<string, string> = {
 
 function BasicLogin({ error, signedOut }: { error?: string; signedOut?: boolean }) {
   return (
-    <AppShell title="Admin Panel" subtitle="Basic login · no JavaScript required" back="/">
+    <AppShell title="Admin Panel" subtitle="Basic login Â· no JavaScript required" back="/">
       <div className="mb-6 text-center">
-        <span aria-hidden="true" className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-900 text-3xl">🛡️</span>
+        <span aria-hidden="true" className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-3xl">ðŸ›¡ï¸</span>
         <h2 className="mt-4 text-xl font-extrabold">Basic admin login</h2>
         <p className="mt-2 text-sm text-slate-500">Use the same admin username and password. This sign-in works even if the normal page&apos;s scripts do not load.</p>
       </div>
@@ -33,7 +33,7 @@ function BasicLogin({ error, signedOut }: { error?: string; signedOut?: boolean 
         <Button type="submit" variant="secondary" size="lg" className="w-full">Login as Admin</Button>
       </form>
       <a href="/admin/login" className="mt-5 block text-center text-sm font-semibold text-emerald-700">Return to standard login</a>
-      <p className="mt-4 text-center text-[10px] text-slate-400">Admin access · v5 · Basic mode</p>
+      <p className="mt-4 text-center text-[10px] text-slate-400">Admin access Â· v5 Â· Basic mode</p>
     </AppShell>
   );
 }
@@ -66,17 +66,17 @@ export default async function BasicAdminPage({ searchParams }: {
     ]);
 
     return (
-      <AppShell title="Admin Panel" subtitle={`Signed in as ${admin.username} · Basic mode`} back="/" wide
+      <AppShell title="Admin Panel" subtitle={`Signed in as ${admin.username} Â· Basic mode`} back="/" wide
         right={<form action="/admin/sign-out" method="post"><Button type="submit" variant="outline" size="sm">Logout</Button></form>}>
         <h2 className="text-xl font-extrabold">Directory overview</h2>
         <p className="mt-2 text-sm text-slate-500">Read-only compatibility view. To add or edit directory listings, use the full management panel.</p>
         <a href="/admin" className={buttonClass("primary", "md", "mt-3")}>Open full management panel</a>
         <div className="mt-5 grid grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-emerald-50 p-3 ring-1 ring-emerald-100">
+          <div className="rounded-2xl bg-white p-3 ring-1 ring-emerald-100">
             <p className="text-2xl font-bold">{townCount.value}</p>
             <p className="text-xs text-slate-600">Towns / Villages</p>
           </div>
-          <div className="rounded-2xl bg-emerald-50 p-3 ring-1 ring-emerald-100">
+          <div className="rounded-2xl bg-white p-3 ring-1 ring-emerald-100">
             <p className="text-2xl font-bold">{listingCount.value}</p>
             <p className="text-xs text-slate-600">Active Listings</p>
           </div>
@@ -85,7 +85,7 @@ export default async function BasicAdminPage({ searchParams }: {
         <ul className="space-y-2">
           {townRows.map((t) => (
             <li key={t.id} className="rounded-xl border border-slate-200 px-3 py-2 text-sm">
-              <strong>{t.name}</strong> · {t.nameMl}
+              <strong>{t.name}</strong> Â· {t.nameMl}
             </li>
           ))}
           {townRows.length === 0 ? <li className="text-sm text-slate-500">No towns added yet.</li> : null}
@@ -96,11 +96,11 @@ export default async function BasicAdminPage({ searchParams }: {
             <li key={item.id} className="rounded-2xl border border-slate-200 p-4">
               <div className="flex items-center justify-between gap-2">
                 <strong>{item.name}</strong>
-                <span className={`rounded-full px-2 py-1 text-xs ${item.isActive ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800"}`}>
+                <span className={`rounded-full px-2 py-1 text-xs ${item.isActive ? "bg-white text-emerald-800" : "bg-rose-50 text-rose-800"}`}>
                   {item.isActive ? "Active" : "Inactive"}
                 </span>
               </div>
-              <p className="mt-1 text-sm text-slate-600">{getCategory(item.category)?.name ?? item.category} · {item.phone}</p>
+              <p className="mt-1 text-sm text-slate-600">{getCategory(item.category)?.name ?? item.category} Â· {item.phone}</p>
             </li>
           ))}
           {recentListings.length === 0 ? <li className="text-sm text-slate-500">No listings added yet.</li> : null}
