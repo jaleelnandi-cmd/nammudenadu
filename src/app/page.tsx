@@ -1,4 +1,5 @@
-﻿import { CardLaunchLink, CardTransitionHost } from "@/components/CardTransition";
+﻿import { ScrollingNoticeBanner } from "@/components/ScrollingNoticeBanner";
+import { CardLaunchLink, CardTransitionHost } from "@/components/CardTransition";
 ﻿import Link from "next/link";
 import { and, eq, or, sql } from "drizzle-orm";
 
@@ -198,6 +199,7 @@ export default async function HomePage({
       </header>
 
       <main className="relative z-10 flex-1 px-3.5 pb-6 pt-3">
+        <ScrollingNoticeBanner page="main" />
         <GlobalHomeSearch />
         <div className="space-y-2">
           <TownBar

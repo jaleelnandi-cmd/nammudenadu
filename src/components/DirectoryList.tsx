@@ -1,4 +1,5 @@
-﻿"use client";
+﻿import { ScrollingNoticeBanner } from "@/components/ScrollingNoticeBanner";
+"use client";
 
 import { useEffect, useMemo, useState } from "react";
 
@@ -640,7 +641,8 @@ export function DirectoryList({
         );
       })() : null}
 {visible.length === 0 ? (
-        <EmptyState
+        <ScrollingNoticeBanner page="folder" sectionSlug={section.slug} />
+      <EmptyState
           emoji={section.emoji}
           title={
             selectedSub !== "all"
