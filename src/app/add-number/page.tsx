@@ -9,6 +9,7 @@ import { CATEGORIES } from "@/lib/categories";
 import {
   DIRECTORY_SECTIONS,
   getSubCategoriesForCategory,
+  mapCustomMainSections,
   type SubCategoryMeta,
 } from "@/lib/directory";
 
@@ -28,6 +29,7 @@ type CustomSectionItem = {
 };
 
 type DbSectionRow = {
+  id?: number;
   slug: string;
   title: string;
   titleMl?: string | null;
@@ -177,27 +179,42 @@ function AddNumberFormInner() {
         title: c.name,
         malayalam: c.malayalam || c.name,
         emoji: c.emoji || "📌",
-        categories: [c.slug],
+        categories: [c.slug as never],
       });
     }
 
-    for (const d of dbSections) {
-      if (d.parentSlug) continue;
-      const existingIdx = base.findIndex((b) => b.slug === d.slug);
+    const mappedDb = mapCustomMainSections(
+      dbSections.map((d, idx) => ({
+        id: d.id ?? idx + 1,
+        slug: d.slug,
+        title: d.title,
+        titleMl: d.titleMl || d.title,
+        parentSlug: d.parentSlug ?? null,
+        emoji: d.emoji || "📌",
+        isTownSpecific: Boolean(d.isTownSpecific),
+        sortOrder: 50,
+        isActive: d.isActive !== false,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })),
+    );
+
+    for (const m of mappedDb) {
+      const existingIdx = base.findIndex((b) => b.slug === m.slug);
       if (existingIdx >= 0) {
         base[existingIdx] = {
           ...base[existingIdx],
-          title: d.title || base[existingIdx].title,
-          malayalam: d.titleMl || d.title || base[existingIdx].malayalam,
-          emoji: d.emoji || base[existingIdx].emoji,
+          title: m.title || base[existingIdx].title,
+          malayalam: m.malayalam || m.title || base[existingIdx].malayalam,
+          emoji: m.emoji || base[existingIdx].emoji,
         };
       } else {
         base.push({
-          slug: d.slug,
-          title: d.title,
-          malayalam: d.titleMl || d.title,
-          emoji: d.emoji || "📌",
-          categories: [d.slug],
+          slug: m.slug,
+          title: m.title,
+          malayalam: m.malayalam || m.title,
+          emoji: m.emoji || "📌",
+          categories: m.categories,
         });
       }
     }
@@ -236,7 +253,7 @@ function AddNumberFormInner() {
       );
     };
 
-    const libSubs = getSubCategoriesForCategory(resolvedCategory, customSections as never) || [];
+    const libSubs = getSubCategoriesForCategory(resolvedCategory, dbSections as never) || [];
     const extraCustom = customSections
       .filter((s) => matchesParent(s.parentSlug) && !hiddenSlugs.includes(s.slug))
       .map((s) => ({
@@ -327,6 +344,8 @@ function AddNumberFormInner() {
             name: name.trim(),
             phone: phone.trim(),
             category: resolvedCategory,
+            subCategory: subCategory || null,
+            serviceType: subCategory || null,
             address: address.trim() || "Nandi Bazar",
             notes: finalNotes || undefined,
             townId: isGlobal ? null : townId ? Number(townId) : null,

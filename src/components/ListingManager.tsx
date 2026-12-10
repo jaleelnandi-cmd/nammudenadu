@@ -35,8 +35,36 @@ type FormState = {
   address: string;
   phone: string;
   notes: string;
+  photoUrl: string;
+  routeMap: string;
   isActive: boolean;
 };
+async function compressListingPhoto(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 900;
+        const scale = img.width > maxW ? maxW / img.width : 1;
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(String(reader.result || ""));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.72));
+      };
+      img.onerror = () => reject(new Error("Could not load photo"));
+      img.src = String(reader.result || "");
+    };
+    reader.onerror = () => reject(new Error("Could not read photo"));
+    reader.readAsDataURL(file);
+  });
+}
 
 const emptyForm = (defaultTownId: string): FormState => ({
   townId: defaultTownId,
@@ -46,6 +74,8 @@ const emptyForm = (defaultTownId: string): FormState => ({
   address: "",
   phone: "",
   notes: "",
+  photoUrl: "",
+  routeMap: "",
   isActive: true,
 });
 
@@ -489,6 +519,8 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
       address: item.address || "",
       phone: item.phone || "",
       notes: item.notes || "",
+      photoUrl: (item as unknown as { photoUrl?: string | null }).photoUrl || "",
+      routeMap: (item as unknown as { routeMap?: string | null }).routeMap || "",
       isActive: Boolean(item.isActive),
     });
     setFormError(null);
@@ -514,6 +546,8 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
         address: form.address.trim(),
         phone: form.phone.trim(),
         notes: form.notes.trim(),
+        photoUrl: form.photoUrl.trim() || null,
+        routeMap: form.routeMap.trim() || null,
         isActive: form.isActive,
       };
       if (editing === "new") {
@@ -1703,6 +1737,64 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
               onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
             />
           </Field>
+          <Field label="Establishment Photo (optional)">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      const compressed = await compressListingPhoto(file);
+                      setForm((f) => ({ ...f, photoUrl: compressed }));
+                    } catch (err) {
+                      setFormError(err instanceof Error ? err.message : "Photo upload failed");
+                    }
+                  }}
+                  className="block w-full text-xs text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-emerald-800 hover:file:bg-emerald-100"
+                />
+                {form.photoUrl ? (
+                  <button
+                    type="button"
+                    onClick={() => setForm((f) => ({ ...f, photoUrl: "" }))}
+                    className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700"
+                  >
+                    Remove Photo
+                  </button>
+                ) : null}
+              </div>
+              {form.photoUrl ? (
+                <img
+                  src={form.photoUrl}
+                  alt="Preview"
+                  className="h-28 w-full rounded-xl border border-slate-200 object-cover"
+                />
+              ) : null}
+            </div>
+          </Field>
+          <Field label="Route Map / Location Link (optional)">
+            <div className="flex gap-2">
+              <Input
+                value={form.routeMap}
+                onChange={(e) => setForm((f) => ({ ...f, routeMap: e.target.value }))}
+                placeholder="Paste Google Maps link or place query"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const query = encodeURIComponent(
+                    ${form.name || ""} .trim(),
+                  );
+                  window.open(https://www.google.com/maps/search/?api=1&query=, "_blank", "noopener,noreferrer");
+                }}
+                className="shrink-0 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-900 hover:bg-emerald-100"
+              >
+                Search Map
+              </button>
+            </div>
+          </Field>
 
           <label className="flex items-center gap-2 text-sm font-bold text-slate-800">
             <input
@@ -2163,3 +2255,4 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     </div>
   );
 }
+
