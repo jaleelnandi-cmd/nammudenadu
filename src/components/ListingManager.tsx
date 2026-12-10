@@ -341,7 +341,8 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
         if (!hay.includes(q)) return false;
       }
       return true;
-    });
+    });
+
   }, [allItems, townFilter, catFilter, subCatFilter, pendingOnly, repeatsOnly, last9CountMap, search]);
 
   function openNew() {
@@ -1228,11 +1229,10 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                   >
                     <button
                       type="button"
-                      onClick={() => {
-                        setCatFilter(c.slug);
-                        setSubCatFilter("all");
-                        setSectionMenuOpen(false);
-                      }}
+                onClick={() => {
+                  const query = encodeURIComponent(`${form.name || ""} ${form.address || "Nandi Kerala"}`.trim());
+                  window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, "_blank", "noopener,noreferrer");
+                }}
                       className="flex w-full flex-col items-center text-center"
                     >
                       <span className="text-2xl leading-none">{c.emoji}</span>
@@ -1251,15 +1251,10 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                     <div className="mt-2.5 flex items-center justify-between gap-1 border-t border-slate-100 pt-2">
                       <button
                         type="button"
-                        onClick={() => {
-                          setSecTargetSlug(c.slug);
-                          setSecMode("edit");
-                          setSecName(c.name);
-                          setSecNameMl(c.malayalam ?? "");
-                          setSecEmoji(c.emoji || "📁");
-                          setSecError("");
-                          setSecModalOpen(true);
-                        }}
+                onClick={() => {
+                  const query = encodeURIComponent(`${form.name || ""} ${form.address || "Nandi Kerala"}`.trim());
+                  window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, "_blank", "noopener,noreferrer");
+                }}
                         className={`flex-1 rounded-lg px-2 py-1 text-[11px] font-semibold ${
                           active
                             ? "bg-emerald-700 text-white hover:bg-emerald-800"
@@ -1313,17 +1308,10 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                           >
                             <button
                               type="button"
-                              onClick={() => {
-                                setSubParent(c.slug);
-                                setSubTargetSlug(sub.slug);
-                                setSubMode("edit");
-                                setSubName(sub.name);
-                                setSubNameMl(sub.malayalam ?? "");
-                                setSubEmoji(sub.emoji ?? "📁");
-                                setSubError("");
-                                setSubModalOpen(true);
-                              }}
-                              title="Edit sub-section"
+                onClick={() => {
+                  const query = encodeURIComponent(`${form.name || ""} ${form.address || "Nandi Kerala"}`.trim());
+                  window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, "_blank", "noopener,noreferrer");
+                }}
                               className="hover:underline"
                             >
                               {sub.malayalam || sub.name}
@@ -1507,16 +1495,10 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                     <button
                       type="button"
                       disabled={busyId === item.id}
-                      onClick={() => {
-                        const subs = getSectionSubOptions(item.category);
-                        setTransferModal({
-                          mode: "copy",
-                          item,
-                          targetCategory: item.category,
-                          targetSubCategory: item.serviceType || subs[0]?.slug || "",
-                          targetTownId: item.townId ? String(item.townId) : towns[0] ? String(towns[0].id) : "",
-                        });
-                      }}
+                onClick={() => {
+                  const query = encodeURIComponent(`${form.name || ""} ${form.address || "Nandi Kerala"}`.trim());
+                  window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, "_blank", "noopener,noreferrer");
+                }}
                       className="rounded-lg border border-emerald-400 bg-emerald-50 px-2.5 py-1 text-xs font-extrabold text-emerald-950 hover:bg-emerald-100"
                     >
                       Move / Copy
@@ -1784,10 +1766,8 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
               <button
                 type="button"
                 onClick={() => {
-                  const query = encodeURIComponent(
-                    ${form.name || ""} .trim(),
-                  );
-                  window.open(https://www.google.com/maps/search/?api=1&query=, "_blank", "noopener,noreferrer");
+                  const query = encodeURIComponent(`${form.name || ""} ${form.address || "Nandi Kerala"}`.trim());
+                  window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, "_blank", "noopener,noreferrer");
                 }}
                 className="shrink-0 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs font-extrabold text-emerald-900 hover:bg-emerald-100"
               >
@@ -2102,10 +2082,10 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
               <div className="mt-1.5 flex justify-end">
                 <button
                   type="button"
-                  onClick={() => {
-                    setSplashMediaUrl("");
-                    setSplashMediaType("none");
-                  }}
+                onClick={() => {
+                  const query = encodeURIComponent(`${form.name || ""} ${form.address || "Nandi Kerala"}`.trim());
+                  window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, "_blank", "noopener,noreferrer");
+                }}
                   className="text-xs font-bold text-rose-700 hover:underline"
                 >
                   Remove File
