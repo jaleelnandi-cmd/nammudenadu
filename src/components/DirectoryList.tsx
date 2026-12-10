@@ -624,7 +624,7 @@ export function DirectoryList({
               </button>
             </div>
 
-            <div clasween gap-2 rounded-2xl border border-emerald-200 bg-white/70 px-3.5 py-2.5">
+            <div className="gap-2 rounded-2xl border border-emerald-200 bg-white/70 px-3.5 py-2.5">
               <span >
                 ഈ വിഭാഗത്തിൽ പുതിയ നമ്പർ ചേർക്കണോ?
               </span>
