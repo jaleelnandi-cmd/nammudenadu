@@ -600,7 +600,7 @@ export function DirectoryList({
         const activeSubMeta = subSectionItems.list.find((s) => s.slug === selectedSub);
         return (
           <div >
-              <div className="flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 p-4 text-slate-900 shadow-md">
+            <dims-center justify-between gap-3 rounded-2xl bg-gradient-to-r className="from-emerald-600 to-teal-700 p-4 text-slate-900 shadow-md">
               <div >
                 <div >
                   <span aria-hidden="true">{activeSubMeta?.emoji ?? "🏷️"}</span>
@@ -624,7 +624,7 @@ export function DirectoryList({
               </button>
             </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-white/70 px-3.5 py-2.5">
+            <div className="gap-2 rounded-2xl border border-emerald-200 bg-white/70 px-3.5 py-2.5">
               <span >
                 ഈ വിഭാഗത്തിൽ പുതിയ നമ്പർ ചേർക്കണോ?
               </span>
@@ -715,9 +715,9 @@ export function DirectoryList({
                     </h3>
                     <p >{item.address}</p>
                     {media.cleanNotes ? (
-                      <p style={{ fontFamily: "var(--font-jakarta), 'Plus Jakarta Sans', sans-serif", color: "#1d4ed8" }} className="mt-1 text-xs font-normal leading-snug">ℹ️ {media.cleanNotes}</p>
+                      <ans', sans-serif", color: "#1d4ed8" }} className="mt-1 text-xs font-normal leading-snug">ℹ️ {media.cleanNotes}</p>
                     ) : null}
-                    <p style={{ fontFamily: "var(--font-jakarta), 'Plus Jakarta Sans', sans-serif", color: "#1d4ed8" }} className="mt-2 text-sm font-bold tracking-wide tabular-nums">
+                    <p s', sans-serif" }} className="mt-2 text-sm font-bold tracking-wide text-slate-900 tabular-nums">
                       📞 {displayPhone(item.phone)}
                     </p>
 
@@ -733,7 +733,7 @@ export function DirectoryList({
                               mapHref: mapsHref,
                             })
                           }
-                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100"
+                         -lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100"
                         >
                           <span>🖼️</span>
                           <span>ഫോട്ടോ കാണുക (Photo)</span>
@@ -744,7 +744,7 @@ export function DirectoryList({
                         href={mapsHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
+                        cg border border-emerald-300 bg-white px-2.5 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
                       >
                         <span>🗺️</span>
                         <span>Google Map Route</span>
@@ -765,7 +765,7 @@ export function DirectoryList({
                       href={waHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-extrabold text-slate-900 shadow-sm hover:bg-emerald-700"
+                    e-flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-extrabold text-slate-900 shadow-sm hover:bg-emerald-700"
                     >
                       <span>💬</span>
                       <span>WhatsApp</span>
@@ -799,7 +799,7 @@ export function DirectoryList({
                 href={viewingPhoto.mapHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="bg-emerald-700 px-3 py-2 text-xs font-bold text-slate-900 hover:bg-emerald-800"
+                cd-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-slate-900 hover:bg-emerald-800"
               >
                 <span>🗺️</span>
                 <span>Google Map Route തുറക്കുക</span>
