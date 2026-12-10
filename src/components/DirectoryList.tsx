@@ -1,5 +1,5 @@
-﻿import { ScrollingNoticeBanner } from "@/components/ScrollingNoticeBanner";
-"use client";
+﻿"use client";
+import { ScrollingNoticeBanner } from "@/components/ScrollingNoticeBanner";
 
 import { useEffect, useMemo, useState } from "react";
 
@@ -641,24 +641,26 @@ export function DirectoryList({
         );
       })() : null}
 {visible.length === 0 ? (
+      <div>
         <ScrollingNoticeBanner page="folder" sectionSlug={section.slug} />
-      <EmptyState
-          emoji={section.emoji}
-          title={
-            selectedSub !== "all"
-              ? "ഈ വിഭാഗത്തിൽ നിലവിൽ വിവരങ്ങളൊന്നുമില്ല"
-              : section.scope === "town" && selectedTownName
-                ? `No ${section.title.toLowerCase()} listed in ${selectedTownName} yet`
-                : `No ${section.title.toLowerCase()} found`
-          }
-          text={
-            selectedSub !== "all"
-              ? "മറ്റൊരു സബ്-സെക്ഷൻ തിരഞ്ഞെടുക്കുകയോ 'എല്ലാം' ക്ലിക്ക് ചെയ്യുകയോ ചെയ്യുക."
-              : section.scope === "town"
-                ? "Try switching towns above or clearing your search. Admins can add new shops anytime."
-                : "Try clearing your search. Admins can add new entries anytime."
-          }
+        <EmptyState
+            emoji={section.emoji}
+            title={
+              selectedSub !== "all"
+                ? "ഈ വിഭാഗത്തിൽ നിലവിൽ വിവരങ്ങളൊന്നുമില്ല"
+                : section.scope === "town" && selectedTownName
+                  ? `No ${section.title.toLowerCase()} listed in ${selectedTownName} yet`
+                  : `No ${section.title.toLowerCase()} found`
+            }
+            text={
+              selectedSub !== "all"
+                ? "മറ്റൊരു സബ്-സെക്ഷൻ തിരഞ്ഞെടുക്കുകയോ 'എല്ലാം' ക്ലിക്ക് ചെയ്യുകയോ ചെയ്യുക."
+                : section.scope === "town"
+                  ? "Try switching towns above or clearing your search. Admins can add new shops anytime."
+                  : "Try clearing your search. Admins can add new entries anytime."
+            }
         />
+      </div>
       ) : (
         <ul >
           {visible.map((item, idx) => {

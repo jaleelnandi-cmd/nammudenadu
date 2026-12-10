@@ -42,26 +42,28 @@ export function ScrollingNoticeBanner({
 
   if (matched.length === 0) return null;
 
+  const marqueeCss = [
+    "@keyframes nnScrollMarquee {",
+    "  0% { transform: translateX(100%); }",
+    "  100% { transform: translateX(-100%); }",
+    "}",
+    ".nn-marquee-continuous {",
+    "  display: inline-block;",
+    "  white-space: nowrap;",
+    "  padding-left: 100%;",
+    "  animation: nnScrollMarquee 18s linear infinite;",
+    "}",
+    ".nn-marquee-once {",
+    "  display: inline-block;",
+    "  white-space: nowrap;",
+    "  padding-left: 100%;",
+    "  animation: nnScrollMarquee 15s linear 1 forwards;",
+    "}",
+  ].join("\n");
+
   return (
     <div className="mb-3 space-y-1.5">
-      <style>{
-        @keyframes nnScrollMarquee {
-          0% { transform: translateX(100%); }
-          100% { transform: translateX(-100%); }
-        }
-        .nn-marquee-continuous {
-          display: inline-block;
-          white-space: nowrap;
-          padding-left: 100%;
-          animation: nnScrollMarquee 18s linear infinite;
-        }
-        .nn-marquee-once {
-          display: inline-block;
-          white-space: nowrap;
-          padding-left: 100%;
-          animation: nnScrollMarquee 15s linear 1 forwards;
-        }
-      }</style>
+      <style>{marqueeCss}</style>
       {matched.map((item) => {
         const textClass =
           item.textTone === "black" ? "text-slate-950" : "text-blue-950";
@@ -78,7 +80,11 @@ export function ScrollingNoticeBanner({
               </span>
               <div className="min-w-0 flex-1 overflow-hidden">
                 <div
-                  className={	ext-sm font-extrabold leading-relaxed  }
+                  className={`text-sm font-extrabold leading-relaxed ${textClass} ${
+                    item.scrollMode === "once"
+                      ? "nn-marquee-once"
+                      : "nn-marquee-continuous"
+                  }`}
                   onAnimationEnd={() => {
                     if (item.scrollMode === "once") {
                       setHiddenOnceIds((prev) => ({ ...prev, [item.id]: true }));

@@ -1,5 +1,5 @@
-﻿import { AdminScrollingNotices } from "@/components/AdminScrollingNotices";
-"use client";
+﻿"use client";
+import { AdminScrollingNotices } from "@/components/AdminScrollingNotices";
 import { getCardEffectMode, setCardEffectMode, type CardEffectMode } from "@/components/CardTransition";
 
 import { useState, type FormEvent } from "react";

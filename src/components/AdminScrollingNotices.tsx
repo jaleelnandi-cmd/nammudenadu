@@ -27,8 +27,7 @@ const FOLDER_OPTIONS = [
 
 function createEmptyNotice(): ScrollingNoticeItem {
   return {
-    id: 
-otice--,
+    id: "notice-" + String(Date.now()) + "-" + Math.random().toString(36).slice(2, 6),
     messageMl: "",
     scope: "main",
     sectionSlug: "entertainment",

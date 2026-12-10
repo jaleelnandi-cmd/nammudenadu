@@ -9,7 +9,7 @@ export type ScrollingNoticeItem = {
   sectionSlug: string;
   subFolderSlug: string;
   scrollMode: NoticeScrollMode;
-  expiresAt: string; // ISO string or datetime-local string
+  expiresAt: string;
   active: boolean;
   textTone: NoticeTextTone;
   updatedAt: string;
@@ -31,9 +31,9 @@ export function parseNoticesFromNotes(notes?: string | null): ScrollingNoticeIte
         const scope: NoticeScope = raw.scope === "folder" ? "folder" : "main";
         const scrollMode: NoticeScrollMode = raw.scrollMode === "once" ? "once" : "continuous";
         const textTone: NoticeTextTone = raw.textTone === "black" ? "black" : "blue";
+        const fallbackId = "notice-" + String(idx + 1);
         return {
-          id: String(raw.id ?? 
-otice-),
+          id: String(raw.id ?? fallbackId),
           messageMl,
           scope,
           sectionSlug: String(raw.sectionSlug ?? "").trim(),
@@ -53,8 +53,8 @@ otice-),
 
 export function embedNoticesInNotes(existingNotes: string | null | undefined, notices: ScrollingNoticeItem[]): string {
   const cleaned = (existingNotes ?? "").replace(/\[SCROLL_NOTICES:[\s\S]*?\]/gi, "").trim();
-  const payload = [SCROLL_NOTICES:];
-  return cleaned ? ${cleaned}\n : payload;
+  const payload = "[SCROLL_NOTICES:" + JSON.stringify(notices) + "]";
+  return cleaned ? cleaned + "\n" + payload : payload;
 }
 
 export function isNoticeActiveNow(n: ScrollingNoticeItem, nowMs = Date.now()): boolean {
