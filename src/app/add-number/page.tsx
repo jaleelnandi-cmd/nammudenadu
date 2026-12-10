@@ -275,6 +275,8 @@ function AddNumberFormInner() {
     };
   }, [activeSection?.slug, sectionSlug, townId]);
 
+  const [subDropdownOpen, setSubDropdownOpen] = useState(false);
+
   const availableSubs: SubCategoryMeta[] = useMemo(() => {
     const dbBySlug = new Map<string, DbSectionRow>();
     for (const d of dbSections) {
@@ -466,20 +468,77 @@ function AddNumberFormInner() {
                 <label className="mb-1 block text-xs font-bold text-slate-700">
                   വിഭാഗം (Section)
                 </label>
-                <select
-                  value={sectionSlug}
-                  onChange={(e) => {
-                    setSectionSlug(e.target.value);
-                    setSubCategory("");
-                  }}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900"
-                >
-                  {mergedSections.map((sec) => (
-                    <option key={sec.slug} value={sec.slug}>
-                      {sec.emoji} {sec.title} ({sec.malayalam})
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setSubDropdownOpen((prev) => !prev)}
+                    className="flex w-full items-center justify-between gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-left shadow-sm transition hover:border-emerald-500 focus:border-emerald-600 focus:outline-none"
+                  >
+                    {(() => {
+                      const currentSub = availableSubs.find((x) => x.slug === subCategory);
+                      if (!currentSub) {
+                        return (
+                          <span style={{ fontFamily: "'Manjari', sans-serif" }} className="text-sm font-bold text-slate-800">
+                            -- സബ്-സെക്ഷൻ തിരഞ്ഞെടുക്കുക --
+                          </span>
+                        );
+                      }
+                      return (
+                        <span className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-base leading-none">{currentSub.emoji}</span>
+                          <span style={{ fontFamily: "'Manjari', sans-serif" }} className="text-sm font-bold text-slate-950">
+                            {currentSub.malayalam}
+                          </span>
+                          <span style={{ fontFamily: "'Inter', sans-serif" }} className="text-xs font-extrabold text-indigo-700">
+                            ({currentSub.name})
+                          </span>
+                        </span>
+                      );
+                    })()}
+                    <span className="text-xs font-bold text-slate-700">▼</span>
+                  </button>
+
+                  {subDropdownOpen ? (
+                    <div className="absolute z-30 mt-1.5 max-h-64 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-xl">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSubCategory("");
+                          setSubDropdownOpen(false);
+                        }}
+                        style={{ fontFamily: "'Manjari', sans-serif" }}
+                        className="flex w-full items-center px-3.5 py-2 text-left text-xs font-bold text-slate-600 hover:bg-slate-50"
+                      >
+                        -- സബ്-സെക്ഷൻ തിരഞ്ഞെടുക്കുക --
+                      </button>
+                      {availableSubs.map((sub) => {
+                        const isSelected = sub.slug === subCategory;
+                        return (
+                          <button
+                            key={sub.slug}
+                            type="button"
+                            onClick={() => {
+                              setSubCategory(sub.slug);
+                              setSubDropdownOpen(false);
+                            }}
+                            className={`flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left transition ${isSelected ? "bg-emerald-50 text-emerald-950" : "hover:bg-slate-50"}`}
+                          >
+                            <span className="flex flex-wrap items-center gap-1.5">
+                              <span className="text-base leading-none">{sub.emoji}</span>
+                              <span style={{ fontFamily: "'Manjari', sans-serif" }} className="text-sm font-bold text-slate-950">
+                                {sub.malayalam}
+                              </span>
+                              <span style={{ fontFamily: "'Inter', sans-serif" }} className="text-xs font-extrabold text-indigo-700">
+                                ({sub.name})
+                              </span>
+                            </span>
+                            {isSelected ? <span className="text-xs font-extrabold text-emerald-700">✓</span> : null}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                </div>
               </div>
 
               <div>
