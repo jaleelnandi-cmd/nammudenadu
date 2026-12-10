@@ -799,7 +799,7 @@ export function DirectoryList({
                 href={viewingPhoto.mapHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                cd-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-slate-900 hover:bg-emerald-800"
+                className="bg-emerald-700 px-3 py-2 text-xs font-bold text-slate-900 hover:bg-emerald-800"
               >
                 <span>🗺️</span>
                 <span>Google Map Route തുറക്കുക</span>
