@@ -733,7 +733,7 @@ export function DirectoryList({
                               mapHref: mapsHref,
                             })
                           }
-                         -lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100"
                         >
                           <span>🖼️</span>
                           <span>ഫോട്ടോ കാണുക (Photo)</span>
