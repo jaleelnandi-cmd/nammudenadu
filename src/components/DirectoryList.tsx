@@ -717,9 +717,9 @@ export function DirectoryList({
                     </h3>
                     <p className="mt-1 text-sm text-slate-600">{item.address}</p>
                     {media.cleanNotes ? (
-                      <p className="mt-1 text-xs text-slate-500">ℹ️ {media.cleanNotes}</p>
+                      <p style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: "#1d4ed8" }} className="mt-1 text-xs font-normal leading-snug">ℹ️ {media.cleanNotes}</p>
                     ) : null}
-                    <p className="mt-2 font-mono text-sm font-bold text-slate-800">
+                    <p style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }} className="mt-2 text-sm font-bold tracking-wide text-slate-900 tabular-nums">
                       📞 {displayPhone(item.phone)}
                     </p>
 
@@ -821,3 +821,4 @@ export function DirectoryList({
   );
 }
 export default DirectoryList;
+
