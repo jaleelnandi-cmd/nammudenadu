@@ -58,10 +58,7 @@ export async function GET(req: Request) {
 
     return ok({
       listings: rows.map((r) => ({
-        ...toDirectoryListingDTO(r.listing, r.town),
-        photoUrl: r.listing.photoUrl ?? null,
-        routeMap: r.listing.routeMap ?? null,
-        subCategory: r.listing.subCategory ?? r.listing.serviceType ?? null,
+        ...toDirectoryListingDTO(r.listing, r.town),        subCategory: r.listing.subCategory ?? r.listing.serviceType ?? null,
       })),
     });
   } catch (err) {
@@ -129,20 +126,14 @@ export async function POST(req: Request) {
         name: data.name,
         address: data.address,
         phone: data.phone,
-        notes: data.notes,
-        photoUrl: photoUrlValue,
-        routeMap: routeMapValue,
-        isActive: data.isActive ?? true,
+        notes: data.notes,        isActive: data.isActive ?? true,
       })
       .returning();
 
     return ok(
       {
         listing: {
-          ...toDirectoryListingDTO(created, town),
-          photoUrl: created.photoUrl ?? null,
-          routeMap: created.routeMap ?? null,
-          subCategory: created.subCategory ?? created.serviceType ?? null,
+          ...toDirectoryListingDTO(created, town),          subCategory: created.subCategory ?? created.serviceType ?? null,
         },
       },
       { status: 201 },
@@ -151,3 +142,4 @@ export async function POST(req: Request) {
     return handleApiError(err);
   }
 }
+
