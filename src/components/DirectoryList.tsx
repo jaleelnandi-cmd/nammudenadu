@@ -436,27 +436,27 @@ export function DirectoryList({
   }, [effectiveListings, selectedSub, search]);
 
   return (
-    <div className="space-y-4">
+    <div >
       {activePopup ? (
         <div
           role="dialog"
           aria-live="polite"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-white/60 p-4 backdrop-blur-[1px]"
+          
         >
-          <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-            <div className="flex items-center justify-between bg-emerald-700 px-4 py-2.5 text-slate-900">
-              <span className="text-xs font-extrabold tracking-wide">
+          <div >
+            <div >
+              <span >
                 📢 പുതിയ അറിയിപ്പ് / സർവീസ്
               </span>
-              <div className="flex items-center gap-2">
-                <span className="rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-bold">
+              <div >
+                <span >
                   {secondsLeft}s
                 </span>
                 <button
                   type="button"
                   onClick={() => setActivePopup(null)}
                   aria-label="Close popup"
-                  className="rounded-lg bg-white/15 px-2 py-0.5 text-xs font-bold hover:bg-white/25"
+                  
                 >
                   ✕
                 </button>
@@ -464,28 +464,28 @@ export function DirectoryList({
             </div>
 
             {activePopup.photoUrl ? (
-              <div className="bg-slate-100">
+              <div >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={activePopup.photoUrl}
                   alt={activePopup.title || "Announcement"}
-                  className="max-h-64 w-full object-contain"
+                  
                 />
               </div>
             ) : null}
 
-            <div className="p-4">
+            <div >
               {activePopup.title ? (
-                <h3 className="text-base font-extrabold text-slate-900">
+                <h3 >
                   {activePopup.title}
                 </h3>
               ) : null}
               {activePopup.message ? (
-                <p className="mt-1.5 whitespace-pre-line text-sm text-slate-700">
+                <p >
                   {activePopup.message}
                 </p>
               ) : null}
-              <p className="mt-3 text-[11px] text-slate-400">
+              <p >
                 {secondsLeft} സെക്കൻഡിനുള്ളിൽ താനെ മാറും…
               </p>
             </div>
@@ -493,8 +493,8 @@ export function DirectoryList({
         </div>
       ) : null}
 
-      <div className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-white/70 px-3.5 py-2.5">
-        <span className="text-xs font-bold text-emerald-950">
+      <div >
+        <span >
           നിങ്ങളുടെ കടയോ സർവീസിനോ നമ്പർ ചേർക്കണോ?
         </span>
         <a
@@ -503,7 +503,7 @@ export function DirectoryList({
               ? `/add-number?section=${encodeURIComponent(section.slug)}&sub=${encodeURIComponent(selectedSub)}${selectedTownName ? `&town=${encodeURIComponent(selectedTownName)}` : ""}`
               : `/add-number?section=${encodeURIComponent(section.slug)}${selectedTownName ? `&town=${encodeURIComponent(selectedTownName)}` : ""}`
           }
-          className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-extrabold text-slate-900 shadow-sm hover:bg-emerald-800"
+          clas rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-extrabold text-slate-900 shadow-sm hover:bg-emerald-800"
         >
           <span>＋</span>
           <span>Add Number</span>
@@ -511,12 +511,12 @@ export function DirectoryList({
       </div>
 
       {isOfflineView ? (
-        <div className="rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-amber-900">
+        <div >
           📴 ഓഫ്‌ലൈൻ മോഡ്: മുമ്പ് ഓപ്പൺ ചെയ്ത് സേവ് ചെയ്ത ഫോൺ നമ്പറുകളും വിവരങ്ങളും കാണിക്കുന്നു.
         </div>
       ) : null}
 
-      <div className="relative flex items-center gap-2">
+      <div >
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -535,27 +535,27 @@ export function DirectoryList({
       </div>
 
       {showSubSections && selectedSub === "all" ? (
-        <div className="rounded-2xl border border-emerald-200/80 bg-white/40 p-3.5">
-          <div className="mb-3 flex items-center justify-between">
-            <span className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">
+        <div >
+          <div >
+            <span >
               🗂️ വിഭാഗങ്ങൾ തിരഞ്ഞെടുക്കുക (Sub-Sections)
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div >
             <button
               type="button"
               onClick={() => setSelectedSub("all")}
-              className="group flex cursor-pointer flex-col items-center justify-between rounded-2xl border border-emerald-600 bg-emerald-700 p-3.5 text-center text-slate-900 shadow-md transition"
+              cs-center justify-between rounded-2xl border border-emerald-600 bg-emerald-700 p-3.5 text-center text-slate-900 shadow-md transition"
             >
-              <span className="text-2xl leading-none">📋</span>
-              <span className="mt-2 block text-xs font-extrabold leading-snug break-words">
+              <span >📋</span>
+              <span >
                 എല്ലാം (All)
               </span>
-              <span className="mt-0.5 block text-[10px] leading-tight text-emerald-100 break-words">
+              <span >
                 All listings
               </span>
-              <span className="mt-2 inline-block rounded-full bg-white/20 px-2.5 py-0.5 text-[10px] font-bold text-slate-900">
+              <span >
                 {subSectionItems.totalCount}
               </span>
             </button>
@@ -568,7 +568,7 @@ export function DirectoryList({
                   setSelectedSub(sub.slug);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="group flex cursor-pointer flex-col items-center justify-between rounded-2xl border border-slate-200/90 bg-white p-3.5 text-center text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300"
+                clas0/90 bg-white p-3.5 text-center text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300"
               >
                   {(() => {
                     const pair = resolveStandardBilingualSub(sub);
@@ -576,20 +576,18 @@ export function DirectoryList({
                       <>
                         <span
                           style={{ fontFamily: "'Manjari', sans-serif" }}
-                          className="mt-1 block w-full text-xs sm:text-sm font-bold leading-snug text-slate-950 break-words"
+                          
                         >
                           {pair.ml}
                         </span>
                         <span
-                          style={{ fontFamily: "'Inter', sans-serif" }}
-                          style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: "#1d4ed8" }} className="mt-1 block w-full text-[11px] sm:text-xs font-bold leading-tight break-words"
                         >
                           {pair.en}
                         </span>
                       </>
                     );
                   })()}
-                <span className="mt-2 inline-block rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
+                <span >
                   {sub.count}
                 </span>
               </button>
@@ -601,17 +599,17 @@ export function DirectoryList({
       {showSubSections && selectedSub !== "all" ? (() => {
         const activeSubMeta = subSectionItems.list.find((s) => s.slug === selectedSub);
         return (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 p-4 text-slate-900 shadow-md">
-              <div className="flex items-center gap-3">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white text-3xl shadow-sm">
+          <div >
+            <dims-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 p-4 text-slate-900 shadow-md">
+              <div >
+                <div >
                   <span aria-hidden="true">{activeSubMeta?.emoji ?? "🏷️"}</span>
                 </div>
                 <div>
-                  <p className="text-lg font-extrabold leading-tight">
+                  <p >
                     {activeSubMeta?.malayalam ?? selectedSub}
                   </p>
-                  <p className="text-xs text-emerald-100">
+                  <p >
                     {activeSubMeta?.name ?? selectedSub} · {activeSubMeta?.count ?? 0} listings
                   </p>
                 </div>
@@ -620,19 +618,19 @@ export function DirectoryList({
               <button
                 type="button"
                 onClick={() => setSelectedSub("all")}
-                className="cursor-pointer shrink-0 rounded-xl bg-white/15 px-3 py-2 text-xs font-extrabold text-slate-900 backdrop-blur-sm hover:bg-white/25"
+                classd-xl bg-white/15 px-3 py-2 text-xs font-extrabold text-slate-900 backdrop-blur-sm hover:bg-white/25"
               >
                 ← എല്ലാ വിഭാഗങ്ങളും
               </button>
             </div>
 
-            <div className="flex items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-white/70 px-3.5 py-2.5">
-              <span className="text-xs font-bold text-emerald-950">
+            <div clasween gap-2 rounded-2xl border border-emerald-200 bg-white/70 px-3.5 py-2.5">
+              <span >
                 ഈ വിഭാഗത്തിൽ പുതിയ നമ്പർ ചേർക്കണോ?
               </span>
               <a
                 href={`/add-number?section=${encodeURIComponent(section.slug)}&sub=${encodeURIComponent(selectedSub)}${selectedTownName ? `&town=${encodeURIComponent(selectedTownName)}` : ""}`}
-                className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-extrabold text-slate-900 shadow-sm hover:bg-emerald-800"
+                clas rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-extrabold text-slate-900 shadow-sm hover:bg-emerald-800"
               >
                 <span>＋</span>
                 <span>Add Number</span>
@@ -660,7 +658,7 @@ export function DirectoryList({
           }
         />
       ) : (
-        <ul className="space-y-2.5">
+        <ul >
           {visible.map((item, idx) => {
             const cat = getDirectoryCategory(item.category);
             const subSlug = resolveItemSubCategory(item);
@@ -681,9 +679,9 @@ export function DirectoryList({
                 key={item.id}
                 className={`rounded-2xl border p-4 shadow-sm ${alternating}`}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
+                <div >
+                  <div >
+                    <div >
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ${
                           cat?.badgeClass ??
@@ -712,18 +710,18 @@ export function DirectoryList({
                       )}
                     </div>
 
-                    <h3 className="mt-2 text-base font-extrabold text-slate-900">
+                    <h3 >
                       {item.name}
                     </h3>
-                    <p className="mt-1 text-sm text-slate-600">{item.address}</p>
+                    <p >{item.address}</p>
                     {media.cleanNotes ? (
-                      <p style={{ fontFamily: "'Plus Jakarta Sans', sans-serif", color: "#1d4ed8" }} className="mt-1 text-xs font-normal leading-snug">ℹ️ {media.cleanNotes}</p>
+                      <ans', sans-serif", color: "#1d4ed8" }} className="mt-1 text-xs font-normal leading-snug">ℹ️ {media.cleanNotes}</p>
                     ) : null}
-                    <p style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }} className="mt-2 text-sm font-bold tracking-wide text-slate-900 tabular-nums">
+                    <p s', sans-serif" }} className="mt-2 text-sm font-bold tracking-wide text-slate-900 tabular-nums">
                       📞 {displayPhone(item.phone)}
                     </p>
 
-                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                    <div >
                       {media.photoUrl ? (
                         <button
                           type="button"
@@ -735,7 +733,7 @@ export function DirectoryList({
                               mapHref: mapsHref,
                             })
                           }
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100"
+                         -lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100"
                         >
                           <span>🖼️</span>
                           <span>ഫോട്ടോ കാണുക (Photo)</span>
@@ -746,7 +744,7 @@ export function DirectoryList({
                         href={mapsHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
+                        cg border border-emerald-300 bg-white px-2.5 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-100"
                       >
                         <span>🗺️</span>
                         <span>Google Map Route</span>
@@ -755,19 +753,19 @@ export function DirectoryList({
                   </div>
                 </div>
 
-                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                <div >
                   <CallButton
                     mobile={item.phone}
                     label={`Call · ${displayPhone(item.phone)}`}
                     size="lg"
-                    className="flex-1"
+                    
                   />
                   {waHref ? (
                     <a
                       href={waHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-extrabold text-slate-900 shadow-sm hover:bg-emerald-700"
+                    e-flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-extrabold text-slate-900 shadow-sm hover:bg-emerald-700"
                     >
                       <span>💬</span>
                       <span>WhatsApp</span>
@@ -786,22 +784,22 @@ export function DirectoryList({
         onClose={() => setViewingPhoto(null)}
       >
         {viewingPhoto ? (
-          <div className="space-y-3">
-            <p className="text-xs text-slate-600">{viewingPhoto.subtitle}</p>
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+          <div >
+            <p >{viewingPhoto.subtitle}</p>
+            <div >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={viewingPhoto.photoUrl}
                 alt={viewingPhoto.title}
-                className="max-h-96 w-full object-contain"
+                
               />
             </div>
-            <div className="flex flex-wrap justify-end gap-2 pt-1">
+            <div >
               <a
                 href={viewingPhoto.mapHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-slate-900 hover:bg-emerald-800"
+                cd-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-slate-900 hover:bg-emerald-800"
               >
                 <span>🗺️</span>
                 <span>Google Map Route തുറക്കുക</span>
