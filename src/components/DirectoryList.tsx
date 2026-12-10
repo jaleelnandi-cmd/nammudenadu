@@ -765,7 +765,7 @@ export function DirectoryList({
                       href={waHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                    e-flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-extrabold text-slate-900 shadow-sm hover:bg-emerald-700"
+                    className="e-flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-extrabold text-slate-900 shadow-sm hover:bg-emerald-700"
                     >
                       <span>💬</span>
                       <span>WhatsApp</span>
