@@ -7,12 +7,12 @@ import {
 } from "@/lib/scrolling-notice";
 
 export function ScrollingNoticeBanner({
-  page,
+  page = "main",
   sectionSlug,
   subFolderSlug,
   initialNotices = [],
 }: {
-  page: "main" | "folder";
+  page?: "main" | "folder";
   sectionSlug?: string;
   subFolderSlug?: string;
   initialNotices?: ScrollingNoticeItem[];
@@ -32,7 +32,7 @@ export function ScrollingNoticeBanner({
         .catch(() => null);
     };
     load();
-    const timer = window.setInterval(load, 15000);
+    const timer = window.setInterval(load, 10000);
     const onFocus = () => load();
     window.addEventListener("focus", onFocus);
     return () => {
@@ -51,26 +51,26 @@ export function ScrollingNoticeBanner({
   if (matched.length === 0) return null;
 
   const marqueeCss = [
-    "@keyframes nnTopPopupScroll {",
-    "  0% { transform: translateX(90%); }",
+    "@keyframes nnTopPopupSlide {",
+    "  0% { transform: translateX(85%); }",
     "  100% { transform: translateX(-115%); }",
     "}",
     ".nn-top-popup-continuous {",
     "  display: inline-block;",
     "  white-space: nowrap;",
     "  will-change: transform;",
-    "  animation: nnTopPopupScroll 14s linear infinite;",
+    "  animation: nnTopPopupSlide 13s linear infinite;",
     "}",
     ".nn-top-popup-once {",
     "  display: inline-block;",
     "  white-space: nowrap;",
     "  will-change: transform;",
-    "  animation: nnTopPopupScroll 12s linear 1 forwards;",
+    "  animation: nnTopPopupSlide 11s linear 1 forwards;",
     "}",
   ].join("\n");
 
   return (
-    <div className="fixed top-2 left-1/2 z-50 w-[min(96vw,780px)] -translate-x-1/2 space-y-1.5 pointer-events-none">
+    <div className="fixed top-2 left-1/2 z-[9999] w-[min(96vw,780px)] -translate-x-1/2 space-y-1.5 pointer-events-none">
       <style>{marqueeCss}</style>
       {matched.map((item) => {
         const textClass =
@@ -80,7 +80,7 @@ export function ScrollingNoticeBanner({
             key={item.id}
             role="status"
             aria-live="polite"
-            className="pointer-events-auto w-full overflow-hidden rounded-2xl border border-sky-400/90 bg-white/95 px-3 py-2 shadow-lg backdrop-blur-xs"
+            className="pointer-events-auto w-full overflow-hidden rounded-2xl border border-sky-400 bg-white/95 px-3 py-2 shadow-xl"
           >
             <div className="flex items-center gap-2">
               <span className="shrink-0 rounded-lg border border-sky-300 bg-sky-50 px-2 py-0.5 text-[11px] font-extrabold text-blue-900">
