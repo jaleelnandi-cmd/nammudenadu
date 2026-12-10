@@ -570,22 +570,25 @@ export function DirectoryList({
                 }}
                 className="group flex cursor-pointer flex-col items-center justify-between rounded-2xl border border-slate-200/90 bg-white p-3.5 text-center text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300"
               >
-                {(() => {
-                  const pair = resolveStandardBilingualSub(sub);
-                  return (
-                    <>
-                      <span
-                        style={{ fontFamily: "'Manjari', sans-serif" }}
-                        className="mt-1 block w-full text-xs sm:text-sm font-bold leading-snug text-slate-950 break-words"
-                      >
-                        {pair.ml}
-                      </span>
-                      <span
-                        style={{ fontFamily: "'Inter', sans-serif" }}
-                        className="mt-1 block w-full text-[11px] sm:text-xs font-extrabold leading-tight text-indigo-700 break-words"
-                      >
-                        {pair.en}
-                      </span>
+                  {(() => {
+                    const pair = resolveStandardBilingualSub(sub);
+                    return (
+                      <>
+                        <span
+                          style={{ fontFamily: "'Manjari', sans-serif" }}
+                          className="mt-1 block w-full text-xs sm:text-sm font-bold leading-snug text-slate-950 break-words"
+                        >
+                          {pair.ml}
+                        </span>
+                        <span
+                          style={{ fontFamily: "'Inter', sans-serif" }}
+                          className="mt-1 block w-full text-[11px] sm:text-xs font-extrabold leading-tight text-indigo-700 break-words"
+                        >
+                          {pair.en}
+                        </span>
+                      </>
+                    );
+                  })()}
                 <span className="mt-2 inline-block rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-800">
                   {sub.count}
                 </span>
