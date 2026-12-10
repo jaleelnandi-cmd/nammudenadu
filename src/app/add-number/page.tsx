@@ -256,7 +256,6 @@ function AddNumberFormInner() {
     };
   }, [activeSection?.slug, sectionSlug, townId]);
 
-  const [cmsSubSections, setCmsSubSections] = useState<Array<{ slug: string; parentSlug: string; title: string; titleMl: string; emoji: string; badgeClass?: string }>>([]);
 
   useEffect(() => {
     let active = true;
