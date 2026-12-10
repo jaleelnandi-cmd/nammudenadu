@@ -236,7 +236,7 @@ export function AdminScrollingNotices() {
 
                 <Field label="എത്ര മണി വരെ കാണണം (Expires Until)">
                   <Input
-                    type="datetime-local"
+                    type="datetime-local" className="w-full min-w-[210px]"
                     value={item.expiresAt}
                     onChange={(e) =>
                       updateItem(item.id, { expiresAt: e.target.value })
