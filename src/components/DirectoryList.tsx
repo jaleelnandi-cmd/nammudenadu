@@ -542,11 +542,11 @@ export function DirectoryList({
             </span>
           </div>
 
-          <div >
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <button
               type="button"
               onClick={() => setSelectedSub("all")}
-              cs-center justify-between rounded-2xl className="border border-emerald-600 bg-emerald-700 p-3.5 text-center text-slate-900 shadow-md transition"
+              className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-emerald-600 bg-emerald-700 p-3.5 text-center text-slate-900 shadow-md transition"
             >
               <span >📋</span>
               <span >
@@ -568,7 +568,7 @@ export function DirectoryList({
                   setSelectedSub(sub.slug);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="bg-white p-3.5 text-center text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300"
+                className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-slate-200 bg-white p-3.5 text-center text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300"
               >
                   {(() => {
                     const pair = resolveStandardBilingualSub(sub);
