@@ -1,3 +1,4 @@
+import { CardTransitionHost, triggerCardLaunch } from "@/components/CardTransition";
 ﻿import Link from "next/link";
 import { and, eq, or, sql } from "drizzle-orm";
 
@@ -170,6 +171,7 @@ export default async function HomePage({
   const townParam = selectedTown
     ? `?town=${encodeURIComponent(selectedTown.slug)}`
     : "";
+      <CardTransitionHost />
 
   return (
     <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden bg-white sm:my-6 sm:min-h-[calc(100dvh-3rem)] sm:rounded-3xl sm:shadow-xl sm:ring-1 sm:ring-slate-200">
@@ -221,6 +223,7 @@ export default async function HomePage({
             href={`/nattu-vandi${townParam}`}
             className="group flex flex-col justify-between rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 p-2.5 text-slate-900 shadow-sm transition hover:brightness-105 active:border-2 active:border-emerald-800 active:bg-emerald-100 active:scale-[0.98]"
           >
+            onClick={(e) => triggerCardLaunch(e, `/nattu-vandi${townParam}`, "???????????", "blue")}
             <div className="flex items-center justify-between gap-1.5">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1 shadow-xs">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
