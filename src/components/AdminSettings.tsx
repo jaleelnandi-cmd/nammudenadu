@@ -214,18 +214,10 @@ export function AdminSettings({
       <div className="mt-4 rounded-2xl border border-slate-400 bg-white p-4 shadow-sm">
         <div className="text-sm font-extrabold text-slate-900">Card Open Transition (Fast Device &amp; Network Only)</div>
         <div className="mt-1 text-xs text-slate-600">Default is Color Shift &amp; Vanish. Slow networks/devices open directly.</div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {(["color-vanish", "glass-shatter", "off"] as CardEffectMode[]).map((m) => (
-            <button
-              key={m}
-              type="button"
-              onClick={() => { setCardEffectMode(m); window.location.reload(); }}
-              className="rounded-xl border border-slate-400 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900 hover:bg-emerald-50 active:border-2 active:border-emerald-800"
-            >
-              {m === "color-vanish" ? "1. Color Shift & Vanish (Live)" : m === "glass-shatter" ? "2. Glass Shatter & Fall" : "Off (Direct)"}
-            </button>
-          ))}
-        </div>
+      <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+        <p className="text-xs font-extrabold text-slate-900">Fast Direct Navigation (Active)</p>
+        <p className="mt-0.5 text-xs text-slate-600">Pop-up overlays, color vanish, and glass shatter effects are removed for fast screen movement.</p>
+      </div>
       </div>
 
       </Card>
