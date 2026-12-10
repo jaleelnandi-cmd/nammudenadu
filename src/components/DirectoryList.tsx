@@ -715,9 +715,9 @@ export function DirectoryList({
                     </h3>
                     <p >{item.address}</p>
                     {media.cleanNotes ? (
-                      <style={{ fontFamily: "var(--font-manjari), Manjari, sans-serif", color: "#1d4ed8" }} className="mt-1 text-xs font-normal leading-snug">ℹ️ {media.cleanNotes}</p>
+                      <p style={{ fontFamily: "var(--font-manjari), Manjari, sans-serif", color: "#1d4ed8" }} className="mt-1 text-xs font-normal leading-snug">
                     ) : null}
-                    <p s', sans-serif" }} className="mt-2 text-sm font-bold tracking-wide text-slate-900 tabular-nums">
+                    <p style={{ fontFamily: "var(--font-manjari), Manjari, sans-serif" }} className="mt-2 text-sm font-bold tracking-wide text-slate-900 tabular-nums">
                       📞 {displayPhone(item.phone)}
                     </p>
 
