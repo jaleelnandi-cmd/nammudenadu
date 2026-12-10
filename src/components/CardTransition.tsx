@@ -1,5 +1,6 @@
-"use client";
+﻿"use client";
 
+import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -234,5 +235,29 @@ export function triggerCardLaunch(
     new CustomEvent<LaunchPayload>("nammude-card-launch", {
       detail: { href, rect, title, tone },
     }),
+  );
+}
+
+export function CardLaunchLink({
+  href,
+  title,
+  tone = "blue",
+  className,
+  children,
+}: {
+  href: string;
+  title: string;
+  tone?: "blue" | "red";
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className={className}
+      onClick={(e) => triggerCardLaunch(e, href, title, tone)}
+    >
+      {children}
+    </Link>
   );
 }
