@@ -104,7 +104,7 @@ export default async function NattuVandiPage({
             <Link
               key={cat.slug}
               href={`/category/${cat.slug}${townQuery}`}
-              className={`group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_6px_20px_-6px_rgba(15,23,42,0.14)] transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-lg active:scale-[0.98] ${
+              className={`group relative overflow-hidden rounded-2xl border border-slate-400 bg-white p-4 shadow-[0_6px_20px_-6px_rgba(15,23,42,0.14)] transition hover:-translate-y-0.5 hover:border-emerald-700 hover:bg-emerald-50 hover:shadow-lg active:border-2 active:border-emerald-800 active:bg-emerald-100 active:scale-[0.98] ${
                 isFullWidth
                   ? "col-span-2 flex items-center justify-center gap-5 px-6 py-4"
                   : "flex flex-col items-center text-center"

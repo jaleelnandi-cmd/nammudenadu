@@ -568,7 +568,7 @@ export function DirectoryList({
                   setSelectedSub(sub.slug);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-slate-200 bg-white p-3.5 text-center text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300"
+                className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-slate-400 bg-white p-3.5 text-center text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-700 hover:bg-emerald-50"
               >
                   {(() => {
                     const pair = resolveStandardBilingualSub(sub);
@@ -624,7 +624,7 @@ export function DirectoryList({
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-white px-3.5 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-500 bg-white px-3.5 py-2.5">
               <span >
                 ഈ വിഭാഗത്തിൽ പുതിയ നമ്പർ ചേർക്കണോ?
               </span>
@@ -671,7 +671,7 @@ export function DirectoryList({
             );
             const alternating =
               idx % 2 === 0
-                ? "border-slate-200 bg-white"
+                ? "border-slate-400 bg-white"
                 : "border-blue-200 bg-[#EFF6FF]";
 
             return (

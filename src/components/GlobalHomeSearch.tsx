@@ -88,7 +88,7 @@ export function GlobalHomeSearch() {
     <section className="mx-auto w-full max-w-3xl px-3 pt-3 pb-1">
       <div className="relative rounded-2xl border border-emerald-200 bg-white/95 p-2.5 shadow-sm backdrop-blur">
         <div className="flex items-center gap-2">
-          <span className="pl-2 text-lg" aria-hidden="true">ðŸ”</span>
+          <span className="pl-2 text-lg" aria-hidden="true">🔍</span>
           <input
             type="text"
             value={query}
@@ -157,7 +157,7 @@ export function GlobalHomeSearch() {
                         href={`tel:${cleanTel(item.phone)}`}
                         className="shrink-0 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-extrabold text-slate-900 shadow-sm hover:bg-emerald-700"
                       >
-                        ðŸ“ž Call
+                        📞 Call
                       </a>
                     ) : null}
                   </div>

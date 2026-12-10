@@ -219,7 +219,7 @@ export default async function HomePage({
         <div className="grid grid-cols-2 gap-2">
           <Link
             href={`/nattu-vandi${townParam}`}
-            className="group flex flex-col justify-between rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 p-2.5 text-slate-900 shadow-sm transition hover:brightness-105 active:scale-[0.98]"
+            className="group flex flex-col justify-between rounded-2xl bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 p-2.5 text-slate-900 shadow-sm transition hover:brightness-105 active:border-2 active:border-emerald-800 active:bg-emerald-100 active:scale-[0.98]"
           >
             <div className="flex items-center justify-between gap-1.5">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1 shadow-xs">
@@ -247,7 +247,7 @@ export default async function HomePage({
           {resolvedShopSec ? (
             <Link
               href={`${resolvedShopSec.href}${townParam}`}
-              className="group flex flex-col justify-between rounded-2xl border border-emerald-200 bg-white/90 p-2.5 text-slate-900 shadow-sm backdrop-blur-[2px] transition hover:border-emerald-300 active:scale-[0.98]"
+              className="group flex flex-col justify-between rounded-2xl border border-emerald-500 bg-white/90 p-2.5 text-slate-900 shadow-sm backdrop-blur-[2px] transition hover:border-emerald-700 hover:bg-emerald-50 active:border-2 active:border-emerald-800 active:bg-emerald-100 active:scale-[0.98]"
             >
               <div className="flex items-center justify-between gap-1.5">
                 <span
@@ -293,7 +293,7 @@ export default async function HomePage({
               <Link
                 key={sec.slug}
                 href={href}
-                className="group flex flex-col items-center justify-between rounded-2xl border border-slate-200/90 bg-white/90 px-2 py-2.5 text-center shadow-sm backdrop-blur-[2px] transition hover:border-emerald-300 hover:bg-white active:scale-[0.98]"
+                className="group flex flex-col items-center justify-between rounded-2xl border border-slate-400 bg-white/90 px-2 py-2.5 text-center shadow-sm backdrop-blur-[2px] transition hover:border-emerald-700 hover:bg-emerald-50 hover:bg-white active:border-2 active:border-emerald-800 active:bg-emerald-100 active:scale-[0.98]"
               >
                 <span
                   aria-hidden="true"

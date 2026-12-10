@@ -64,7 +64,7 @@ export function AppShell({
               aria-label="Home â€“ à´¨à´®àµà´®àµà´Ÿàµ† à´¨à´¾à´Ÿàµ"
               className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-white px-3 text-xs font-bold text-emerald-800 ring-1 ring-emerald-200 hover:bg-emerald-100 active:bg-emerald-200"
             >
-              <span aria-hidden="true">ðŸ </span>
+              <span aria-hidden="true">🏠 </span>
               <span>Home</span>
             </Link>
           ) : null}
@@ -161,7 +161,7 @@ export function Card({
   className?: string;
 }) {
   return (
-    <div className={`rounded-2xl border border-slate-200 bg-white p-4 shadow-sm ${className}`}>
+    <div className={`rounded-2xl border border-slate-400 bg-white p-4 shadow-sm ${className}`}>
       {children}
     </div>
   );

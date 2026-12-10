@@ -111,12 +111,12 @@ export function ServicesList({
             const st = getServiceType(item.serviceType ?? "other");
             const alternating =
               idx % 2 === 0
-                ? "border-slate-200/90 bg-white"
+                ? "border-slate-400 bg-white"
                 : "border-blue-200/90 bg-[#EFF6FF]";
             return (
               <article
                 key={item.id}
-                className={`group flex flex-col justify-between rounded-2xl border p-4 shadow-[0_6px_20px_-6px_rgba(15,23,42,0.14)] transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-lg ${alternating}`}
+                className={`group flex flex-col justify-between rounded-2xl border p-4 shadow-[0_6px_20px_-6px_rgba(15,23,42,0.14)] transition hover:-translate-y-0.5 hover:border-emerald-700 hover:bg-emerald-50 hover:shadow-lg ${alternating}`}
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -147,7 +147,7 @@ export function ServicesList({
                   ) : null}
                 </div>
 
-                <div className="mt-3.5 border-t border-slate-200/70 pt-3">
+                <div className="mt-3.5 border-t border-slate-400/70 pt-3">
                   <p className="mb-2 font-mono text-sm font-bold text-slate-800">
                     ðŸ“ž {displayPhone(item.phone)}
                   </p>
