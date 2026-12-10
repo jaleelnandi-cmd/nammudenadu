@@ -765,7 +765,7 @@ export function DirectoryList({
                       href={waHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                    className="e-flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-extrabold text-slate-900 shadow-sm hover:bg-emerald-700"
+                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-extrabold text-slate-900 shadow-sm hover:bg-emerald-700"
                     >
                       <span>💬</span>
                       <span>WhatsApp</span>
@@ -799,7 +799,7 @@ export function DirectoryList({
                 href={viewingPhoto.mapHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                cd-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-slate-900 hover:bg-emerald-800"
+                className="cd-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-slate-900 hover:bg-emerald-800"
               >
                 <span>🗺️</span>
                 <span>Google Map Route തുറക്കുക</span>
