@@ -1,36 +1,48 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+﻿import { and, asc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/db";
 import { directoryListings, towns } from "@/db/schema";
 import { ensureSeeded } from "@/db/seed";
 import { ApiError, handleApiError, ok, parseJson } from "@/lib/api";
-import { getDirectoryCategory, isGlobalDirectoryCategory } from "@/lib/directory";
+import { isGlobalDirectoryCategory } from "@/lib/directory";
 import { toDirectoryListingDTO } from "@/lib/dto";
 import { requireAdmin } from "@/lib/guards";
 import { createListingSchema } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
-/** GET /api/admin/listings?townId=&category= – all directory listings (global + town-specific). */
+async function ensureListingColumns() {
+  await db
+    .execute(sql`ALTER TABLE directory_listings ADD COLUMN IF NOT EXISTS sort_order integer`)
+    .catch(() => null);
+  await db
+    .execute(sql`ALTER TABLE directory_listings ADD COLUMN IF NOT EXISTS photo_url text`)
+    .catch(() => null);
+  await db
+    .execute(sql`ALTER TABLE directory_listings ADD COLUMN IF NOT EXISTS route_map text`)
+    .catch(() => null);
+}
+
+/** GET /api/admin/listings?townId=&category= */
 export async function GET(req: Request) {
   try {
     await ensureSeeded();
     await requireAdmin();
-    await db.execute(sql`ALTER TABLE directory_listings ADD COLUMN IF NOT EXISTS sort_order integer`).catch(() => null);
+    await ensureListingColumns();
+
     const { searchParams } = new URL(req.url);
     const townIdRaw = searchParams.get("townId");
     const categoryRaw = searchParams.get("category");
 
     const conditions = [];
-    if (townIdRaw) {
+    if (townIdRaw && townIdRaw !== "all" && townIdRaw !== "global") {
       const townId = Number(townIdRaw);
       if (Number.isInteger(townId) && townId > 0) {
         conditions.push(eq(directoryListings.townId, townId));
       }
     }
-    if (categoryRaw) {
-      const cat = getDirectoryCategory(categoryRaw);
-      if (cat) conditions.push(eq(directoryListings.category, cat.slug));
+    if (categoryRaw && categoryRaw !== "all") {
+      conditions.push(eq(directoryListings.category, categoryRaw));
     }
 
     const rows = await db
@@ -45,28 +57,33 @@ export async function GET(req: Request) {
       );
 
     return ok({
-      listings: rows.map((r) => toDirectoryListingDTO(r.listing, r.town)),
+      listings: rows.map((r) => ({
+        ...toDirectoryListingDTO(r.listing, r.town),
+        photoUrl: r.listing.photoUrl ?? null,
+        routeMap: r.listing.routeMap ?? null,
+        subCategory: r.listing.subCategory ?? r.listing.serviceType ?? null,
+      })),
     });
   } catch (err) {
     return handleApiError(err);
   }
 }
 
-/**
- * POST /api/admin/listings
- *  - Global categories (government, school, emergency, hospital, hotel):
- *    saved with isGlobal = true and townId = null (appears across ALL towns).
- *  - Town-specific category (shop):
- *    saved with isGlobal = false and linked to the chosen townId.
- */
+/** POST /api/admin/listings */
 export async function POST(req: Request) {
   try {
     await ensureSeeded();
     await requireAdmin();
-    await db.execute(sql`ALTER TABLE directory_listings ADD COLUMN IF NOT EXISTS sort_order integer`).catch(() => null);
+    await ensureListingColumns();
+
+    const rawBody = (await req.clone().json().catch(() => ({}))) as Record<string, unknown>;
     const data = await parseJson(req, createListingSchema);
 
-    const isGlobal = isGlobalDirectoryCategory(data.category);
+    const isGlobal =
+      typeof rawBody.isGlobal === "boolean"
+        ? rawBody.isGlobal
+        : isGlobalDirectoryCategory(data.category);
+
     let town: typeof towns.$inferSelect | null = null;
 
     if (!isGlobal) {
@@ -84,23 +101,50 @@ export async function POST(req: Request) {
       town = found;
     }
 
+    const subValue =
+      typeof rawBody.subCategory === "string" && rawBody.subCategory.trim()
+        ? rawBody.subCategory.trim()
+        : typeof rawBody.serviceType === "string" && rawBody.serviceType.trim()
+          ? rawBody.serviceType.trim()
+          : data.serviceType ?? null;
+
+    const photoUrlValue =
+      typeof rawBody.photoUrl === "string" && rawBody.photoUrl.trim()
+        ? rawBody.photoUrl.trim()
+        : null;
+
+    const routeMapValue =
+      typeof rawBody.routeMap === "string" && rawBody.routeMap.trim()
+        ? rawBody.routeMap.trim()
+        : null;
+
     const [created] = await db
       .insert(directoryListings)
       .values({
         townId: isGlobal ? null : town!.id,
         isGlobal,
         category: data.category,
-        serviceType: data.category === "service" ? data.serviceType : null,
+        subCategory: subValue,
+        serviceType: subValue,
         name: data.name,
         address: data.address,
         phone: data.phone,
         notes: data.notes,
+        photoUrl: photoUrlValue,
+        routeMap: routeMapValue,
         isActive: data.isActive ?? true,
       })
       .returning();
 
     return ok(
-      { listing: toDirectoryListingDTO(created, town) },
+      {
+        listing: {
+          ...toDirectoryListingDTO(created, town),
+          photoUrl: created.photoUrl ?? null,
+          routeMap: created.routeMap ?? null,
+          subCategory: created.subCategory ?? created.serviceType ?? null,
+        },
+      },
       { status: 201 },
     );
   } catch (err) {
