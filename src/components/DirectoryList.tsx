@@ -756,7 +756,7 @@ export function DirectoryList({
                 <div >
                   <CallButton
                     mobile={item.phone}
-                    label={`Call · ${formatPhone(item.phone)}`}
+                    label={`Call · ${displayPhone(item.phone)}`}
                     size="lg"
                     
                   />
