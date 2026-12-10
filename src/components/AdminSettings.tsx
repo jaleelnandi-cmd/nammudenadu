@@ -215,7 +215,6 @@ export function AdminSettings({
         <p className="text-xs font-extrabold text-slate-900">Fast Direct Navigation (Active)</p>
         <p className="mt-0.5 text-xs text-slate-600">Pop-up overlays, color vanish, and glass shatter effects are removed for fast screen movement.</p>
       </div>
-
       </Card>
     </div>
   );
