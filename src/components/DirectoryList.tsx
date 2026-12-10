@@ -503,7 +503,7 @@ export function DirectoryList({
               ? `/add-number?section=${encodeURIComponent(section.slug)}&sub=${encodeURIComponent(selectedSub)}${selectedTownName ? `&town=${encodeURIComponent(selectedTownName)}` : ""}`
               : `/add-number?section=${encodeURIComponent(section.slug)}${selectedTownName ? `&town=${encodeURIComponent(selectedTownName)}` : ""}`
           }
-          clas rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-extrabold text-slate-900 shadow-sm hover:bg-emerald-800"
+          className="rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-extrabold text-slate-900 shadow-sm hover:bg-emerald-800""
         >
           <span>＋</span>
           <span>Add Number</span>
@@ -630,7 +630,7 @@ export function DirectoryList({
               </span>
               <a
                 href={`/add-number?section=${encodeURIComponent(section.slug)}&sub=${encodeURIComponent(selectedSub)}${selectedTownName ? `&town=${encodeURIComponent(selectedTownName)}` : ""}`}
-                clas rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-extrabold text-slate-900 shadow-sm hover:bg-emerald-800"
+                className="rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-extrabold text-slate-900 shadow-sm hover:bg-emerald-800""
               >
                 <span>＋</span>
                 <span>Add Number</span>
