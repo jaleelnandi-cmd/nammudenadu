@@ -503,7 +503,7 @@ export function DirectoryList({
               ? `/add-number?section=${encodeURIComponent(section.slug)}&sub=${encodeURIComponent(selectedSub)}${selectedTownName ? `&town=${encodeURIComponent(selectedTownName)}` : ""}`
               : `/add-number?section=${encodeURIComponent(section.slug)}${selectedTownName ? `&town=${encodeURIComponent(selectedTownName)}` : ""}`
           }
-          className="rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-extrabold text-slate-900 shadow-sm hover:bg-emerald-800"
+          className="rounded-xl border border-rose-400 bg-rose-50 px-3 py-1.5 text-xs font-extrabold text-rose-700 shadow-xs transition hover:bg-rose-100"
         >
           <span>＋</span>
           <span>Add Number</span>
@@ -546,7 +546,7 @@ export function DirectoryList({
             <button
               type="button"
               onClick={() => setSelectedSub("all")}
-              className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-emerald-600 bg-emerald-700 p-3.5 text-center text-slate-900 shadow-md transition"
+              className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-sky-400 bg-sky-50 p-3.5 text-center text-slate-900 shadow-sm transition hover:border-sky-600 hover:bg-sky-100"
             >
               <span >📋</span>
               <span >
@@ -630,7 +630,7 @@ export function DirectoryList({
               </span>
               <a
                 href={`/add-number?section=${encodeURIComponent(section.slug)}&sub=${encodeURIComponent(selectedSub)}${selectedTownName ? `&town=${encodeURIComponent(selectedTownName)}` : ""}`}
-                className="rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-extrabold text-slate-900 shadow-sm hover:bg-emerald-800"
+                className="rounded-xl border border-rose-400 bg-rose-50 px-3 py-1.5 text-xs font-extrabold text-rose-700 shadow-xs transition hover:bg-rose-100"
               >
                 <span>＋</span>
                 <span>Add Number</span>
