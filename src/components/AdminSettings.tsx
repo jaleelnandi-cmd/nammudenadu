@@ -1,5 +1,5 @@
+﻿"use client";
 import { getCardEffectMode, setCardEffectMode, type CardEffectMode } from "@/components/CardTransition";
-"use client";
 
 import { useState, type FormEvent } from "react";
 
