@@ -237,23 +237,45 @@ function AddNumberFormInner() {
   const resolvedCategory = activeSection?.categories?.[0] ?? activeSection?.slug ?? "shop";
 
   const availableSubs: SubCategoryMeta[] = useMemo(() => {
-    const parentSlug = activeSection?.slug || sectionSlug;
-    const norm = parentSlug.replace(/-/g, "_");
+    const candidates = new Set<string>(
+      [
+        activeSection?.slug,
+        sectionSlug,
+        resolvedCategory,
+        ...(activeSection?.categories ?? []),
+      ]
+        .filter(Boolean)
+        .map((v) => String(v).toLowerCase().replace(/-/g, "_")),
+    );
+
     const matchesParent = (p?: string | null) => {
       if (!p) return false;
-      const np = p.replace(/-/g, "_");
-      return (
-        np === norm ||
-        (norm === "emergency" && np === "emergency_numbers") ||
-        (norm === "emergency_numbers" && np === "emergency") ||
-        (norm === "hospital" && np === "hospitals") ||
-        (norm === "hospitals" && np === "hospital") ||
-        (norm === "representatives" && np === "public_representatives") ||
-        (norm === "public_representatives" && np === "representatives")
-      );
+      const np = String(p).toLowerCase().replace(/-/g, "_");
+      if (candidates.has(np)) return true;
+      if ((candidates.has("service") || candidates.has("services")) && (np === "service" || np === "services")) return true;
+      if ((candidates.has("shop") || candidates.has("shops")) && (np === "shop" || np === "shops")) return true;
+      if ((candidates.has("emergency") || candidates.has("emergency_numbers")) && (np === "emergency" || np === "emergency_numbers")) return true;
+      if ((candidates.has("hospital") || candidates.has("hospitals")) && (np === "hospital" || np === "hospitals")) return true;
+      if ((candidates.has("representatives") || candidates.has("public_representatives")) && (np === "representatives" || np === "public_representatives")) return true;
+      return false;
     };
 
     const libSubs = getSubCategoriesForCategory(resolvedCategory, dbSections as never) || [];
+
+    const dbBySlug = new Map<string, DbSectionRow>();
+    for (const d of dbSections) {
+      if (d?.slug && d.isActive !== false) {
+        dbBySlug.set(d.slug, d);
+      }
+    }
+
+    const customBySlug = new Map<string, CustomSectionItem>();
+    for (const c of customSections) {
+      if (c?.slug) {
+        customBySlug.set(c.slug, c);
+      }
+    }
+
     const extraCustom = customSections
       .filter((s) => matchesParent(s.parentSlug) && !hiddenSlugs.includes(s.slug))
       .map((s) => ({
@@ -264,6 +286,7 @@ function AddNumberFormInner() {
         parentCategory: resolvedCategory,
         badgeClass: "bg-slate-100 text-slate-700",
       }));
+
     const extraDb = dbSections
       .filter((s) => matchesParent(s.parentSlug) && !hiddenSlugs.includes(s.slug))
       .map((s) => ({
@@ -278,16 +301,18 @@ function AddNumberFormInner() {
     const map = new Map<string, SubCategoryMeta>();
     for (const item of [...libSubs, ...extraCustom, ...extraDb]) {
       if (hiddenSlugs.includes(item.slug)) continue;
+      const dbRow = dbBySlug.get(item.slug);
+      const customRow = customBySlug.get(item.slug);
       const ov = overrides[item.slug];
       map.set(item.slug, {
         ...item,
-        name: ov?.name || item.name,
-        malayalam: ov?.malayalam ?? item.malayalam,
-        emoji: ov?.emoji || item.emoji,
+        name: ov?.name || dbRow?.title || customRow?.name || item.name,
+        malayalam: ov?.malayalam ?? dbRow?.titleMl ?? customRow?.malayalam ?? item.malayalam,
+        emoji: ov?.emoji || dbRow?.emoji || customRow?.emoji || item.emoji,
       });
     }
     return Array.from(map.values());
-  }, [activeSection?.slug, sectionSlug, resolvedCategory, customSections, dbSections, hiddenSlugs, overrides]);
+  }, [activeSection?.slug, activeSection?.categories, sectionSlug, resolvedCategory, customSections, dbSections, hiddenSlugs, overrides]);
 
   useEffect(() => {
     if (initialSub) {
