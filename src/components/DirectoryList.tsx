@@ -546,7 +546,7 @@ export function DirectoryList({
             <button
               type="button"
               onClick={() => setSelectedSub("all")}
-              cs-center justify-between rounded-2xl border border-emerald-600 bg-emerald-700 p-3.5 text-center text-slate-900 shadow-md transition"
+              cs-center justify-between rounded-2xl className="border border-emerald-600 bg-emerald-700 p-3.5 text-center text-slate-900 shadow-md transition"
             >
               <span >📋</span>
               <span >
