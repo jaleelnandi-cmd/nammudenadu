@@ -600,7 +600,7 @@ export function DirectoryList({
         const activeSubMeta = subSectionItems.list.find((s) => s.slug === selectedSub);
         return (
           <div >
-            <dims-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 p-4 text-slate-900 shadow-md">
+            <dims-center justify-between gap-3 rounded-2xl bg-gradient-to-r className="from-emerald-600 to-teal-700 p-4 text-slate-900 shadow-md">
               <div >
                 <div >
                   <span aria-hidden="true">{activeSubMeta?.emoji ?? "🏷️"}</span>
