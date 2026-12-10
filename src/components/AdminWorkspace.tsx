@@ -236,7 +236,7 @@ export function AdminWorkspace({ initialTab = "overview" }: { initialTab?: Admin
     return (
       <AppShell title="Admin Panel" subtitle="Restricted access" back="/">
         <div className="mb-6 flex flex-col items-center text-center">
-          <span className="flex h-20 w-20 items-center justify-center rounded-3xl bg-white text-4xl shadow-lg" aria-hidden="true">ðŸ›¡ï¸</span>
+          <span className="flex h-20 w-20 items-center justify-center rounded-3xl bg-white text-4xl shadow-lg" aria-hidden="true">📌</span>
           <h2 className="mt-4 text-xl font-extrabold text-slate-900">Administrator Login</h2>
           <p className="mt-1 text-sm text-slate-500">Manage towns, directory establishments, and driver accounts.</p>
         </div>

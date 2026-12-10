@@ -83,7 +83,7 @@ export function AdminOverview({
 
       <SectionTitle>Directory Status</SectionTitle>
       <EmptyState
-        emoji="ðŸ“"
+        emoji="📌"
         title="Directory & Services Active"
         text="Manage towns, global & town-specific listings, service providers, and promo popups from the tabs above."
       />

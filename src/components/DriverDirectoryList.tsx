@@ -42,13 +42,13 @@ export function DriverDirectoryList({
                   </span>
                   {d.townName ? (
                     <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-emerald-800 ring-1 ring-emerald-200">
-                      ðŸ“ {d.townName}
+                      📌 {d.townName}
                     </span>
                   ) : null}
                 </div>
                 {d.vehicleNotes ? (
                   <p className="mt-1.5 text-xs font-semibold text-slate-700">
-                    ðŸ•’ {d.vehicleNotes}
+                    📌 {d.vehicleNotes}
                   </p>
                 ) : null}
                 <p className="mt-1 text-sm text-slate-700">

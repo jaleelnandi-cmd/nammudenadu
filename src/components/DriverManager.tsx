@@ -263,7 +263,7 @@ export function DriverManager({ onSessionExpired }: { onSessionExpired?: (error?
           )
         ) : visible.length === 0 ? (
           <EmptyState
-            emoji="ðŸ›º"
+            emoji="📌"
             title="No vehicles found"
             text="Add driver name, mobile number, vehicle number and timing."
             action={<Button onClick={openNew}>Add Vehicle</Button>}
@@ -306,13 +306,13 @@ export function DriverManager({ onSessionExpired }: { onSessionExpired?: (error?
                       <span className="text-slate-500">{cat?.name}</span>
                       {d.townName ? (
                         <span className="rounded-full bg-white px-2 py-0.5 font-semibold text-emerald-800 ring-1 ring-emerald-200">
-                          ðŸ“ {d.townName}
+                          📌 {d.townName}
                         </span>
                       ) : null}
                     </p>
                     {d.vehicleNotes ? (
                       <p className="mt-1.5 text-xs font-semibold text-slate-700">
-                        ðŸ•’ {d.vehicleNotes}
+                        📌 {d.vehicleNotes}
                       </p>
                     ) : null}
                   </div>
@@ -409,7 +409,7 @@ export function DriverManager({ onSessionExpired }: { onSessionExpired?: (error?
               <option value="">All Towns</option>
               {towns.map((t) => (
                 <option key={t.id} value={String(t.id)}>
-                  ðŸ“ {t.name} ({t.nameMl})
+                  📌 {t.name} ({t.nameMl})
                 </option>
               ))}
             </Select>

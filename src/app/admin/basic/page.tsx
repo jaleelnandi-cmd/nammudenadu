@@ -21,7 +21,7 @@ function BasicLogin({ error, signedOut }: { error?: string; signedOut?: boolean 
   return (
     <AppShell title="Admin Panel" subtitle="Basic login Â· no JavaScript required" back="/">
       <div className="mb-6 text-center">
-        <span aria-hidden="true" className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-3xl">ðŸ›¡ï¸</span>
+        <span aria-hidden="true" className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-3xl">📌</span>
         <h2 className="mt-4 text-xl font-extrabold">Basic admin login</h2>
         <p className="mt-2 text-sm text-slate-500">Use the same admin username and password. This sign-in works even if the normal page&apos;s scripts do not load.</p>
       </div>

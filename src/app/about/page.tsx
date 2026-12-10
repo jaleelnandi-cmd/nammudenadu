@@ -8,11 +8,11 @@ import { APP_NAME, APP_NAME_EN } from "@/lib/config";
 export const metadata: Metadata = { title: "About" };
 
 const SECTIONS = [
-  { emoji: "ðŸ›º", name: "à´¨à´¾à´Ÿàµà´Ÿàµà´µà´£àµà´Ÿà´¿ (Nattu Vandi)" },
-  { emoji: "ðŸ›ï¸", name: "Govt Offices" },
-  { emoji: "ðŸ«", name: "Schools" },
-  { emoji: "ðŸ¥", name: "Hospitals" },
-  { emoji: "ðŸª", name: "Shops & Hotels" },
+  { emoji: "📌", name: "à´¨à´¾à´Ÿàµà´Ÿàµà´µà´£àµà´Ÿà´¿ (Nattu Vandi)" },
+  { emoji: "📌", name: "Govt Offices" },
+  { emoji: "📌", name: "Schools" },
+  { emoji: "📌", name: "Hospitals" },
+  { emoji: "📌", name: "Shops & Hotels" },
 ];
 
 export default function AboutPage() {

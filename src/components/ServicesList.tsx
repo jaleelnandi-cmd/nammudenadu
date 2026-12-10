@@ -87,7 +87,7 @@ export function ServicesList({
 
       {visible.length === 0 ? (
         <EmptyState
-          emoji="ðŸ› ï¸"
+          emoji="📌 ï¸"
           title="No matching service providers found"
           text="Try choosing 'All' above or clearing your search. Admins can add new service numbers anytime."
           action={
@@ -126,13 +126,13 @@ export function ServicesList({
                         "bg-violet-100 text-violet-800 ring-violet-200"
                       }`}
                     >
-                      <span aria-hidden="true">{st?.emoji ?? "ðŸ› ï¸"}</span>
+                      <span aria-hidden="true">{st?.emoji ?? "📌 ï¸"}</span>
                       <span>
                         {st ? `${st.name} Â· ${st.malayalam}` : "Local Service"}
                       </span>
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-800 ring-1 ring-sky-200">
-                      ðŸŒ All Towns
+                      📌 All Towns
                     </span>
                   </div>
 
@@ -149,7 +149,7 @@ export function ServicesList({
 
                 <div className="mt-3.5 border-t border-slate-400/70 pt-3">
                   <p className="mb-2 font-mono text-sm font-bold text-slate-800">
-                    ðŸ“ž {displayPhone(item.phone)}
+                    📌 {displayPhone(item.phone)}
                   </p>
                   <CallButton
                     mobile={item.phone}
