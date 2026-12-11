@@ -105,11 +105,11 @@ function toDbSectionArray(items: CustomSectionItem[]): DirectorySection[] {
 }
 
 const VEHICLE_OPTIONS = [
-  { slug: "auto", name: "Auto (Vehicle)", malayalam: "ഓട്ടോ", emoji: "🛺" },
-  { slug: "car", name: "Car (Vehicle)", malayalam: "കാർ", emoji: "🚗" },
-  { slug: "goods", name: "Goods Vehicle (Vehicle)", malayalam: "ഗുഡ്സ് വാഹനം", emoji: "🚚" },
-  { slug: "traveller", name: "Traveller (Vehicle)", malayalam: "ട്രാവലർ", emoji: "🚐" },
-  { slug: "bus", name: "Bus (Vehicle)", malayalam: "ബസ്", emoji: "🚌" },
+  { slug: "auto", name: "Auto", malayalam: "ഓട്ടോ", emoji: "🛺" },
+  { slug: "car", name: "Car", malayalam: "കാർ", emoji: "🚗" },
+  { slug: "goods", name: "Goods Vehicle", malayalam: "ഗുഡ്സ് വാഹനം", emoji: "🚚" },
+  { slug: "traveller", name: "Traveller", malayalam: "ട്രാവലർ", emoji: "🚐" },
+  { slug: "bus", name: "Bus", malayalam: "ബസ്", emoji: "🚌" },
 ] as const;
 
 export function ListingManager({
@@ -2253,6 +2253,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     </div>
   );
 }
+
 
 
 
