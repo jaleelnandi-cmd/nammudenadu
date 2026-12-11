@@ -104,6 +104,14 @@ function toDbSectionArray(items: CustomSectionItem[]): DirectorySection[] {
   }));
 }
 
+const VEHICLE_OPTIONS = [
+  { slug: "auto", name: "Auto (Vehicle)", malayalam: "ഓട്ടോ", emoji: "🛺" },
+  { slug: "car", name: "Car (Vehicle)", malayalam: "കാർ", emoji: "🚗" },
+  { slug: "goods", name: "Goods Vehicle (Vehicle)", malayalam: "ഗുഡ്സ് വാഹനം", emoji: "🚚" },
+  { slug: "traveller", name: "Traveller (Vehicle)", malayalam: "ട്രാവലർ", emoji: "🚐" },
+  { slug: "bus", name: "Bus (Vehicle)", malayalam: "ബസ്", emoji: "🚌" },
+] as const;
+
 export function ListingManager({
   onSessionExpired,
   subAdminOnly = false,
@@ -241,7 +249,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
         badgeClass: "bg-emerald-100 text-emerald-800 ring-emerald-200",
       }));
 
-    const vehicleCats = CATEGORIES.map((v) => ({
+    const vehicleCats = VEHICLE_OPTIONS.map((v) => ({
       slug: v.slug as unknown as DirectoryCategory,
       name: `${v.name} (Vehicle)`,
       malayalam: v.malayalam,
@@ -2245,6 +2253,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     </div>
   );
 }
+
 
 
 
