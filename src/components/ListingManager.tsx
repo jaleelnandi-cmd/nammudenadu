@@ -104,13 +104,22 @@ function toDbSectionArray(items: CustomSectionItem[]): DirectorySection[] {
   }));
 }
 
-const VEHICLE_OPTIONS = [
-  { slug: "auto", name: "Auto", malayalam: "ഓട്ടോ", emoji: "🛺" },
-  { slug: "car", name: "Car", malayalam: "കാർ", emoji: "🚗" },
-  { slug: "goods", name: "Goods Vehicle", malayalam: "ഗുഡ്സ് വാഹനം", emoji: "🚚" },
-  { slug: "traveller", name: "Traveller", malayalam: "ട്രാവലർ", emoji: "🚐" },
-  { slug: "bus", name: "Bus", malayalam: "ബസ്", emoji: "🚌" },
-] as const;
+const VEHICLE_MAIN_CATEGORY = {
+  slug: "vehicle" as unknown as DirectoryCategory,
+  name: "Vehicles",
+  malayalam: "വാഹനങ്ങൾ / നാട്ടുവണ്ടി",
+  emoji: "🚗",
+  scope: "town" as const,
+  badgeClass: "bg-emerald-100 text-emerald-900 ring-emerald-200",
+};
+
+const VEHICLE_SUB_OPTIONS: SubCategoryMeta[] = [
+  { slug: "auto", name: "Auto", malayalam: "ഓട്ടോ", emoji: "🛺", parentCategory: "vehicle", badgeClass: "bg-amber-100 text-amber-900" },
+  { slug: "car", name: "Car", malayalam: "കാർ", emoji: "🚗", parentCategory: "vehicle", badgeClass: "bg-sky-100 text-sky-900" },
+  { slug: "goods", name: "Goods Vehicle", malayalam: "ഗുഡ്സ് വാഹനം", emoji: "🚚", parentCategory: "vehicle", badgeClass: "bg-emerald-100 text-emerald-900" },
+  { slug: "traveller", name: "Traveller", malayalam: "ട്രാവലർ", emoji: "🚐", parentCategory: "vehicle", badgeClass: "bg-indigo-100 text-indigo-900" },
+  { slug: "bus", name: "Bus", malayalam: "ബസ്", emoji: "🚌", parentCategory: "vehicle", badgeClass: "bg-rose-100 text-rose-900" },
+];
 
 export function ListingManager({
   onSessionExpired,
@@ -249,14 +258,8 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
         badgeClass: "bg-emerald-100 text-emerald-800 ring-emerald-200",
       }));
 
-    const vehicleCats = VEHICLE_OPTIONS.map((v) => ({
-      slug: v.slug as unknown as DirectoryCategory,
-      name: `${v.name} (Vehicle)`,
-      malayalam: v.malayalam,
-      emoji: v.emoji,
-      scope: "town" as const,
-      badgeClass: "bg-emerald-100 text-emerald-900 ring-emerald-200",
-    }));
+    const hasVehicleAlready = base.some((b) => String(b.slug) === "vehicle" || String(b.slug) === "nattu-vandi");
+    const vehicleCats = hasVehicleAlready ? [] : [VEHICLE_MAIN_CATEGORY];
 
     return [...base, ...vehicleCats, ...extraMain];
   }, [customSections, sectionOverrides]);
@@ -2253,6 +2256,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     </div>
   );
 }
+
 
 
 
