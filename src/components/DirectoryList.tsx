@@ -721,7 +721,7 @@ export function DirectoryList({
                     {media.cleanNotes ? (
                       <p style={{ fontFamily: "var(--font-manjari), Manjari, sans-serif", color: "#1d4ed8" }} className="mt-1 text-xs font-normal leading-snug">{media.cleanNotes}</p>
                     ) : null}
-                    <p style={{ fontFamily: "var(--font-manjari), Manjari, sans-serif" }} className="mt-2 text-sm font-bold tracking-wide text-slate-900 tabular-nums">
+                    <p style={{ fontFamily: "var(--font-manjari), Manjari, sans-serif" }} className="mt-2 text-sm font-extrabold tracking-wide text-slate-900 tabular-nums">
                       📞 {displayPhone(item.phone)}
                     </p>
 
@@ -823,6 +823,7 @@ export function DirectoryList({
   );
 }
 export default DirectoryList;
+
 
 
 

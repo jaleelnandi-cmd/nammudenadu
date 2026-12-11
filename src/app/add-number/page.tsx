@@ -107,7 +107,7 @@ function AddNumberFormInner() {
 
   // Vehicle fields
   const [vehicleCategory, setVehicleCategory] = useState<string>(initialCategory);
-  const [vehicleNumber, setVehicleNumber] = useState<string>("");
+  const [vehicleNumber, setVehicleNumber] = useState<string>("KL 56 ");
   const [vehicleNotes, setVehicleNotes] = useState<string>("Day & night service");
 
   const [submitting, setSubmitting] = useState<boolean>(false);
@@ -399,7 +399,7 @@ function AddNumberFormInner() {
       setPhone("");
       setAddress("");
       setNotes("");
-      setVehicleNumber("");
+      setVehicleNumber("KL 56 ");
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "പിശക് സംഭവിച്ചു.");
     } finally {
@@ -652,5 +652,6 @@ export default function AddNumberPage() {
     </Suspense>
   );
 }
+
 
 

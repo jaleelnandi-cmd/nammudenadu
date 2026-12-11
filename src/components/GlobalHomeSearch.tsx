@@ -148,7 +148,7 @@ export function GlobalHomeSearch() {
                             {item.townSlug}
                           </span>
                         ) : null}
-                        <span className="text-slate-700">{item.phone}</span>
+                        <span className="font-extrabold tracking-wide text-slate-900 tabular-nums">{item.phone}</span>
                       </div>
                     </Link>
 
@@ -170,4 +170,5 @@ export function GlobalHomeSearch() {
     </section>
   );
 }
+
 
