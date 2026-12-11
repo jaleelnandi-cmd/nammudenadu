@@ -7,8 +7,6 @@ import { requireAdmin } from "@/lib/guards";
 import { GET as checkSession } from "@/app/api/admin/me/route";
 import { POST as endSession } from "@/app/api/admin/logout/route";
 import { GET as overview } from "@/app/api/admin/overview/route";
-import { GET as listDrivers, POST as createDriver } from "@/app/api/admin/drivers/route";
-import { PATCH as updateDriver, DELETE as deleteDriver } from "@/app/api/admin/drivers/[id]/route";
 import { GET as listTowns, POST as createTown } from "@/app/api/admin/towns/route";
 import { PATCH as updateTown, DELETE as deleteTown } from "@/app/api/admin/towns/[id]/route";
 import { GET as listListings, POST as createListing } from "@/app/api/admin/listings/route";
@@ -21,7 +19,6 @@ export const dynamic = "force-dynamic";
 const envelope = z.object({
   sessionToken: z.string().min(1).max(512).optional(),
   action: z.enum(ADMIN_RPC_ACTIONS),
-  driverId: z.number().int().positive().max(2147483647).optional(),
   townId: z.number().int().positive().max(2147483647).optional(),
   listingId: z.number().int().positive().max(2147483647).optional(),
   category: z.string().max(32).optional(),
@@ -65,10 +62,6 @@ export async function POST(req: Request) {
         headers: { "Content-Type": "application/json" },
         ...(payload !== undefined ? { body: JSON.stringify(payload) } : {}),
       });
-      const driverParams = () => {
-        if (!input.driverId) throw new ApiError(400, "Driver ID is required.");
-        return { params: Promise.resolve({ id: String(input.driverId) }) };
-      };
       const townParams = () => {
         if (!input.townId) throw new ApiError(400, "Town ID is required.");
         return { params: Promise.resolve({ id: String(input.townId) }) };
@@ -82,15 +75,6 @@ export async function POST(req: Request) {
         case "session.check": response = await checkSession(); break;
         case "session.end": response = await endSession(req); break;
         case "overview": response = await overview(); break;
-        case "drivers.list": {
-          const query = new URLSearchParams();
-          if (input.category) query.set("category", input.category);
-          response = await listDrivers(makeRequest(`/api/admin/drivers?${query}`, "GET"));
-          break;
-        }
-        case "drivers.create": response = await createDriver(makeRequest("/api/admin/drivers", "POST", input.payload ?? {})); break;
-        case "drivers.update": response = await updateDriver(makeRequest("/api/admin/drivers", "PATCH", input.payload ?? {}), driverParams()); break;
-        case "drivers.delete": response = await deleteDriver(makeRequest("/api/admin/drivers", "DELETE"), driverParams()); break;
         case "towns.list": response = await listTowns(); break;
         case "towns.create": response = await createTown(makeRequest("/api/admin/towns", "POST", input.payload ?? {})); break;
         case "towns.update": response = await updateTown(makeRequest("/api/admin/towns", "PATCH", input.payload ?? {}), townParams()); break;
@@ -113,7 +97,7 @@ export async function POST(req: Request) {
       response.headers.set("Cache-Control", "private, no-store, max-age=0");
       response.headers.set("X-Content-Type-Options", "nosniff");
       return response;
-    };
+      }
 
     if (input.sessionToken !== undefined) {
       return await withAdminSessionToken(String(input.sessionToken), runOperation);

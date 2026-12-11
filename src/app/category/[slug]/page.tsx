@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
 
 
-import { DriverDirectoryList } from "@/components/DriverDirectoryList";
 import { TownBar } from "@/components/TownSelector";
 import { AppShell, EmptyState } from "@/components/ui";
 import { db } from "@/db";
@@ -200,7 +199,7 @@ export default async function CategoryPage({
           text="Use the button above to add a number to this category."
         />
       ) : (
-        <DriverDirectoryList category={category} initialDrivers={list} />
+        <div className="space-y-3" />
       )}
     </AppShell>
   );

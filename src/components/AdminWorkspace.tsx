@@ -1,10 +1,9 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AdminLoginForm, type AdminLoginResult } from "@/components/AdminLoginForm";
 import { AdminLogoutButton, AdminNav, type AdminTab } from "@/components/AdminNav";
 import { AdminOverview } from "@/components/AdminOverview";
-import { DriverManager } from "@/components/DriverManager";
 import { AdminSettings } from "@/components/AdminSettings";
 import { ListingManager } from "@/components/ListingManager";
 import { TownManager } from "@/components/TownManager";
@@ -43,7 +42,6 @@ function isDataEntrySubAdmin(admin: AdminIdentityWithRole | null): boolean {
 
 function pathForTab(tab: AdminTab, subAdminMode: boolean) {
   if (subAdminMode) return "/admin/listings";
-  if (tab === "drivers") return "/admin/drivers";
   if (tab === "towns") return "/admin/towns";
   if (tab === "listings") return "/admin/listings";
   if (tab === "settings") return "/admin/settings";
@@ -268,7 +266,9 @@ export function AdminWorkspace({ initialTab = "overview" }: { initialTab?: Admin
         updateAddress(pathForTab(next, false), false);
       }} />
       {tab === "drivers" ? (
-        <DriverManager onSessionExpired={expired} />
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
+          Vehicles section has been reset.
+        </div>
       ) : tab === "towns" ? (
         <TownManager onSessionExpired={expired} />
       ) : tab === "listings" ? (

@@ -476,7 +476,22 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
           badgeClass: "bg-slate-100 text-slate-900",
         },
       ];
-    }
+  const getEffectiveListingMeta = useCallback(
+    (item: DirectoryListingDTO) => {
+      const subMatch = (item.notes ?? "").match(/\[SUB:([^\]]+)\]/i);
+      const effectiveSlug =
+        (item.category === "service" &&
+          (subMatch?.[1]?.trim() ||
+            (["auto", "car", "goods", "traveller", "bus", "vehicle", "taxi", "lorry", "three-wheeler", "two-wheeler"].includes(
+              (item.serviceType ?? "").trim().toLowerCase(),
+            )
+              ? item.serviceType?.trim()
+              : ""))) ||
+        item.category;
+      return getCategoryMeta(effectiveSlug) ?? getCategoryMeta(item.category);
+    },
+    [getCategoryMeta],
+  );
 
     return unique;
   }
@@ -1018,7 +1033,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
       });
       setCustomSections((prev) =>
         prev.filter((s) => s.slug !== slug && (kind === "section" ? s.parentSlug !== slug : true)),
-      );
+        ));
       setSectionOverrides((prev) => {
         const next = { ...prev };
         delete next[slug];
@@ -1114,7 +1129,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                 }
               : s,
           ),
-        );
+        ));
         setNotice(`Updated sub-section "${subName.trim()}".`);
       }
       setSubModalOpen(false);
@@ -1122,7 +1137,8 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
       setSubError(err instanceof Error ? err.message : "Could not save sub-section");
     } finally {
       setSubSaving(false);
-
+
+
     }
   }
 
@@ -1305,7 +1321,6 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                             });
                             setCustomSections((prev) =>
                               prev.filter((s) => s.slug !== c.slug && s.parentSlug !== c.slug),
-                            );
                             if (catFilter === c.slug) setCatFilter("all");
                           }
                         }}
@@ -1348,16 +1363,13 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                                   await fetch(
                                     `/api/admin/sections?slug=${encodeURIComponent(sub.slug)}`,
                                     { method: "DELETE" },
-                                  );
                                 } catch {
                                   // keep local hide
                                 }
                                 setHiddenSectionSlugs((prev) =>
                                   prev.includes(sub.slug) ? prev : [...prev, sub.slug],
-                                );
                                 setCustomSections((prev) =>
                                   prev.filter((s) => s.slug !== sub.slug),
-                                );
                               }}
                               title="Delete sub-section"
                               className="font-bold text-red-600 hover:text-red-800"
@@ -1369,7 +1381,6 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                       </div>
                     ) : null}
                   </div>
-                );
               })}
             </div>
           </div>
@@ -1600,7 +1611,6 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                             Move
                           </button>
                         </>
-                      );
                     })()}
 
                     <select
@@ -1616,7 +1626,6 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                           targetCat,
                           subs[0]?.slug ?? item.serviceType ?? null,
                           item.townId ? String(item.townId) : towns[0] ? String(towns[0].id) : "",
-                        );
                       }}
                       className="rounded-lg border border-sky-300 bg-sky-50 px-2 py-1 text-xs font-semibold text-sky-900"
                     >
@@ -1677,7 +1686,6 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                   </div>
                 </div>
               </div>
-            );
           })}
         </div>
       )}
@@ -2221,7 +2229,6 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                   const subs = getSectionSubOptions(nextCat);
                   setTransferModal((prev) =>
                     prev ? { ...prev, targetCategory: nextCat, targetSubCategory: subs[0]?.slug ?? "" } : prev,
-                  );
                 }}
               >
                 {allCategories.map((c) => (
@@ -2285,7 +2292,6 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
         ) : null}
       </Modal>
     </div>
-  );
 }
 
 

@@ -4,11 +4,6 @@ export const ADMIN_RPC_ACTIONS = [
   "session.check",
   "session.end",
   "overview",
-  "drivers.list",
-  "drivers.create",
-  "drivers.update",
-  "drivers.delete",
-  "drivers.password",
   "bookings.update",
   "towns.list",
   "towns.create",
@@ -23,7 +18,6 @@ export const ADMIN_RPC_ACTIONS = [
 export type AdminRpcAction = (typeof ADMIN_RPC_ACTIONS)[number];
 export type AdminRpcOperation = {
   action: AdminRpcAction;
-  driverId?: number;
   townId?: number;
   listingId?: number;
   bookingId?: string;
@@ -40,18 +34,6 @@ export function adminOperationFor(url: string, method = "GET"): AdminRpcOperatio
   if (path === "/api/admin/logout" && verb === "POST") return { action: "session.end" };
   if (path === "/api/admin/overview" && verb === "GET") return { action: "overview" };
   if (path === "/api/admin/settings" && verb === "POST") return { action: "settings.update" };
-  if (path === "/api/admin/drivers") {
-    if (verb === "GET") return { action: "drivers.list", category: parsed.searchParams.get("category") ?? undefined };
-    if (verb === "POST") return { action: "drivers.create" };
-  }
-  const driver = /^\/api\/admin\/drivers\/([1-9]\d*)(\/password)?$/.exec(path);
-  if (driver) {
-    const driverId = Number(driver[1]);
-    if (!Number.isSafeInteger(driverId) || driverId > 2147483647) return null;
-    if (driver[2] && verb === "POST") return { action: "drivers.password", driverId };
-    if (!driver[2] && verb === "PATCH") return { action: "drivers.update", driverId };
-    if (!driver[2] && verb === "DELETE") return { action: "drivers.delete", driverId };
-  }
   if (path === "/api/admin/towns") {
     if (verb === "GET") return { action: "towns.list" };
     if (verb === "POST") return { action: "towns.create" };

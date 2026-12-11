@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { Button } from "@/components/ui";
@@ -7,7 +7,6 @@ import { apiFetch, clearAdminToken } from "@/lib/client";
 export type AdminTab = "overview" | "drivers" | "towns" | "listings" | "preview" | "settings";
 const TABS: { tab: AdminTab; href: string; label: string; emoji: string }[] = [
   { tab: "overview", href: "/admin", label: "Overview", emoji: "📊" },
-  { tab: "drivers", href: "/admin/drivers", label: "Drivers", emoji: "🧑‍✈️" },
   { tab: "towns", href: "/admin/towns", label: "Towns", emoji: "🏘️" },
   { tab: "listings", href: "/admin/listings", label: "Directory", emoji: "📒" },
   { tab: "preview", href: "/admin?preview=1", label: "Home Page Preview", emoji: "🏠" },  { tab: "settings", href: "/admin/settings", label: "Security", emoji: "⚙️" },

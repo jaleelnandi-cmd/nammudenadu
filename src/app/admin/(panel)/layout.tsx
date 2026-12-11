@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AdminNav } from "@/components/AdminNav";
@@ -406,7 +406,6 @@ function HomePagePreviewPanel() {
         onChange={(tab) => {
           const map: Record<string, string> = {
             overview: "/admin",
-            drivers: "/admin/drivers",
             towns: "/admin/towns",
             listings: "/admin/listings",
             preview: "/admin?preview=1",
