@@ -241,7 +241,16 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
         badgeClass: "bg-emerald-100 text-emerald-800 ring-emerald-200",
       }));
 
-    return [...base, ...extraMain];
+    const vehicleCats = CATEGORIES.map((v) => ({
+      slug: v.slug as unknown as DirectoryCategory,
+      name: `${v.name} (Vehicle)`,
+      malayalam: v.malayalam,
+      emoji: v.emoji,
+      scope: "town" as const,
+      badgeClass: "bg-emerald-100 text-emerald-900 ring-emerald-200",
+    }));
+
+    return [...base, ...vehicleCats, ...extraMain];
   }, [customSections, sectionOverrides]);
 
   const getCategoryMeta = useCallback(
@@ -2236,6 +2245,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     </div>
   );
 }
+
 
 
 
