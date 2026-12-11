@@ -163,6 +163,7 @@ export function ListingManager({
   const [editing, setEditing] = useState<DirectoryListingDTO | "new" | null>(null);
   
   const [transferModal, setTransferModal] = useState<{ mode: "move" | "copy"; item: DirectoryListingDTO; targetCategory: string; targetSubCategory: string; targetTownId: string } | null>(null);
+  const [moveDrafts, setMoveDrafts] = useState<Record<number, { category: string; subCategory: string }>>({});
 const [form, setForm] = useState<FormState>(emptyForm(""));
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -1525,32 +1526,82 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                       className="rounded-lg border border-emerald-400 bg-white px-2.5 py-1 text-xs font-extrabold text-emerald-950 hover:bg-emerald-100"
                     >
                       Move / Copy
-                    </button>
+                    </button>                    {(() => {
+                      const draft = moveDrafts[item.id] ?? {
+                        category: item.category,
+                        subCategory: item.serviceType || "",
+                      };
+                      const subsForDraft = getSectionSubOptions(draft.category);
+                      return (
+                        <>
+                          <select
+                            aria-label="Move section"
+                            disabled={busyId === item.id}
+                            value={draft.category}
+                            onChange={(e) => {
+                              const nextCat = e.target.value;
+                              const nextSubs = getSectionSubOptions(nextCat);
+                              setMoveDrafts((prev) => ({
+                                ...prev,
+                                [item.id]: {
+                                  category: nextCat,
+                                  subCategory: nextSubs[0]?.slug || "",
+                                },
+                              }));
+                            }}
+                            className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800"
+                          >
+                            {allCategories.map((c) => (
+                              <option key={c.slug} value={c.slug}>
+                                Move → {c.name}
+                              </option>
+                            ))}
+                          </select>
 
-                    <select
-                      aria-label="Move section"
-                      disabled={busyId === item.id}
-                      value={item.category}
-                      onChange={(e) => {
-                        const nextCat = e.target.value;
-                        const subs = getSectionSubOptions(nextCat);
-                        void quickMove(
-                          item,
-                          nextCat,
-                          item.townId ? String(item.townId) : towns[0] ? String(towns[0].id) : "",
-                          subs[0]?.slug ?? item.serviceType ?? null,
-                        );
-                      }}
-                      className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800"
-                    >
-                      {allCategories.map((c) => (
-                        <option key={c.slug} value={c.slug}>
-                          Move → {c.name}
-                        </option>
-                      ))}
-                    </select>
+                          {subsForDraft.length > 0 ? (
+                            <select
+                              aria-label="Move sub-section"
+                              disabled={busyId === item.id}
+                              value={draft.subCategory}
+                              onChange={(e) => {
+                                const nextSub = e.target.value;
+                                setMoveDrafts((prev) => ({
+                                  ...prev,
+                                  [item.id]: {
+                                    category: draft.category,
+                                    subCategory: nextSub,
+                                  },
+                                }));
+                              }}
+                              className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800"
+                            >
+                              <option value="">Sub-Section</option>
+                              {subsForDraft.map((sub) => (
+                                <option key={sub.slug} value={sub.slug}>
+                                  Sub → {sub.name}
+                                </option>
+                              ))}
+                            </select>
+                          ) : null}
 
-                    {getSectionSubOptions(item.category).length > 0 ? (
+                          <button
+                            type="button"
+                            disabled={busyId === item.id}
+                            onClick={() =>
+                              void quickMove(
+                                item,
+                                draft.category,
+                                item.townId ? String(item.townId) : towns[0] ? String(towns[0].id) : "",
+                                draft.subCategory || null,
+                              )
+                            }
+                            className="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50"
+                          >
+                            Move
+                          </button>
+                        </>
+                      );
+                    })()}{getSectionSubOptions(item.category).length > 0 ? (
                       <select
                         aria-label="Move sub-section"
                         disabled={busyId === item.id}
@@ -2258,4 +2309,5 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     </div>
   );
 }
+
 
