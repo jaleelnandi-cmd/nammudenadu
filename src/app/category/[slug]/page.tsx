@@ -1,5 +1,5 @@
-import { notFound } from "next/navigation";
-import { and, asc, eq } from "drizzle-orm";
+﻿import { notFound } from "next/navigation";
+import { and, desc, eq, isNull, or } from "drizzle-orm";
 
 import { DriverDirectoryList } from "@/components/DriverDirectoryList";
 import { TownBar } from "@/components/TownSelector";
@@ -57,7 +57,7 @@ export default async function CategoryPage({
     .from(drivers)
     .leftJoin(towns, eq(drivers.townId, towns.id))
     .where(and(...conditions))
-    .orderBy(asc(drivers.id));
+    .orderBy(desc(drivers.id));
 
   const list: DriverContact[] = rows.map(({ driver, town }) => ({
     id: driver.id,
@@ -141,3 +141,4 @@ export default async function CategoryPage({
     </AppShell>
   );
 }
+
