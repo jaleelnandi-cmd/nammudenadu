@@ -286,31 +286,12 @@ function AddNumberInner() {
       }
     }
 
-    if (cmsSubSections.length > 0) {
-      return cmsSubSections
-        .filter((s) => !hiddenSlugs.includes(s.slug))
-        .map((s) => {
-          const ov = overrides[s.slug];
-          const dbRow = dbBySlug.get(s.slug);
-          const customRow = customBySlug.get(s.slug);
-          const engName = ov?.name || s.title || dbRow?.title || customRow?.name || s.slug;
-          const mlName = ov?.malayalam ?? s.titleMl ?? dbRow?.titleMl ?? customRow?.malayalam ?? engName;
-          const em = ov?.emoji || s.emoji || dbRow?.emoji || customRow?.emoji || "📌";
-          return {
-            slug: s.slug,
-            name: engName,
-            malayalam: mlName,
-            emoji: em,
-            parentCategory: resolvedCategory,
-            badgeClass: s.badgeClass || "bg-slate-100 text-slate-700",
-          };
-        });
-    }
-
-    const libSubs = getSubCategoriesForCategory(resolvedCategory, dbSections as never) || [];
     const map = new Map<string, SubCategoryMeta>();
+    const libSubs = getSubCategoriesForCategory(resolvedCategory, dbSections as never) || [];
+
     for (const item of libSubs) {
       if (hiddenSlugs.includes(item.slug)) continue;
+      if (resolvedCategory === "shop" && item.slug === "school") continue;
       const ov = overrides[item.slug];
       const dbRow = dbBySlug.get(item.slug);
       const customRow = customBySlug.get(item.slug);
@@ -321,6 +302,45 @@ function AddNumberInner() {
         emoji: ov?.emoji || dbRow?.emoji || customRow?.emoji || item.emoji,
       });
     }
+
+    for (const s of cmsSubSections) {
+      if (!s?.slug || hiddenSlugs.includes(s.slug)) continue;
+      if (resolvedCategory === "shop" && s.slug === "school") continue;
+      if (map.has(s.slug)) continue;
+      const ov = overrides[s.slug];
+      const dbRow = dbBySlug.get(s.slug);
+      const customRow = customBySlug.get(s.slug);
+      const engName = ov?.name || s.title || dbRow?.title || customRow?.name || s.slug;
+      const mlName = ov?.malayalam ?? s.titleMl ?? dbRow?.titleMl ?? customRow?.malayalam ?? engName;
+      const em = ov?.emoji || s.emoji || dbRow?.emoji || customRow?.emoji || "📌";
+      map.set(s.slug, {
+        slug: s.slug,
+        name: engName,
+        malayalam: mlName,
+        emoji: em,
+        parentCategory: resolvedCategory,
+        badgeClass: s.badgeClass || "bg-slate-100 text-slate-700",
+      });
+    }
+
+    for (const c of customSections) {
+      if (!c?.slug || hiddenSlugs.includes(c.slug) || map.has(c.slug)) continue;
+      const matchesParent =
+        !c.parentSlug ||
+        c.parentSlug === activeSection?.slug ||
+        c.parentSlug === resolvedCategory;
+      if (!matchesParent) continue;
+      const ov = overrides[c.slug];
+      map.set(c.slug, {
+        slug: c.slug,
+        name: ov?.name || c.name,
+        malayalam: ov?.malayalam ?? c.malayalam ?? c.name,
+        emoji: ov?.emoji || c.emoji || "📌",
+        parentCategory: resolvedCategory,
+        badgeClass: "bg-slate-100 text-slate-700",
+      });
+    }
+
     return Array.from(map.values());
   }, [cmsSubSections, resolvedCategory, dbSections, customSections, hiddenSlugs, overrides]);
 
@@ -659,4 +679,5 @@ export default function AddNumberPage() {
     </Suspense>
   );
 }
+
 

@@ -135,13 +135,7 @@ export const createListingSchema = z
     isActive: z.boolean().optional(),
   })
   .superRefine((data, ctx) => {
-    if (!isGlobalDirectoryCategory(data.category) && !data.townId) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["townId"],
-        message: "Shops must be assigned to a specific town / village",
-      });
-    }
+
     if (data.category === "service") {
       if (!data.serviceType) {
         ctx.addIssue({
@@ -328,4 +322,5 @@ export const submitReviewSchema = z.discriminatedUnion("source", [
   submitBookingReviewSchema,
   submitCallReviewSchema,
 ]);
+
 
