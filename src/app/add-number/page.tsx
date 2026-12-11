@@ -4,7 +4,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 import { AppShell, Input } from "@/components/ui";
-import { CATEGORY_META } from "@/lib/categories";
+import { CATEGORIES } from "@/lib/categories";
 import {
   DIRECTORY_SECTIONS,
   getSubCategoriesForCategory,
@@ -523,7 +523,7 @@ function AddNumberInner() {
                   onChange={(e) => setVehicleCategory(e.target.value)}
                   className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900"
                 >
-                  {CATEGORY_META.map((cat) => (
+                  {CATEGORIES.map((cat) => (
                     <option key={cat.slug} value={cat.slug}>
                       {cat.emoji} {cat.name} ({cat.malayalam})
                     </option>
@@ -659,3 +659,4 @@ export default function AddNumberPage() {
     </Suspense>
   );
 }
+
