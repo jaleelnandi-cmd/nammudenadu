@@ -30,7 +30,6 @@ export default async function CategoryPage({
   const { towns: townList, selectedTown, hasExplicitSelection } =
     await resolveServerTown(queryTown);
 
-  // 1) Primary unified source: directoryListings (same single route & format as Shops / Services)
   const listingConditions = [
     eq(directoryListings.isActive, true),
     or(
@@ -68,7 +67,6 @@ export default async function CategoryPage({
     townNameMl: town?.nameMl ?? null,
   }));
 
-  // 2) Existing drivers table rows (normalized to the exact same format)
   const driverConditions = [
     eq(drivers.vehicleCategory, category.slug),
     eq(drivers.isActive, true),
@@ -134,7 +132,7 @@ export default async function CategoryPage({
       title={category.name}
       subtitle={
         selectedTown
-          ? `${category.subtitle} · ${selectedTown.name}`
+          ? `${category.subtitle} Â· ${selectedTown.name}`
           : category.subtitle
       }
       back={`/nattu-vandi${townQuery}`}
@@ -162,13 +160,13 @@ export default async function CategoryPage({
 
       <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5">
         <span className="text-xs font-bold text-emerald-950">
-          ????? ????? / ????? ?????????
+          Add new vehicle / number?
         </span>
         <a
           href={addHref}
           className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-700"
         >
-          + ????????
+          + Add
         </a>
       </div>
 
@@ -188,4 +186,3 @@ export default async function CategoryPage({
     </AppShell>
   );
 }
-
