@@ -1,10 +1,14 @@
-﻿import { NextResponse } from "next/server";
+﻿import crypto from "node:crypto";
+import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { directoryListings, towns } from "@/db/schema";
+import { drivers, towns } from "@/db/schema";
 import { ensureSeeded } from "@/db/seed";
 import { handleApiError, ok } from "@/lib/api";
+import { hashPassword } from "@/lib/auth";
+import { isVehicleCategory } from "@/lib/categories";
+import { toDriverAdminDTO } from "@/lib/dto";
 
 export const dynamic = "force-dynamic";
 
@@ -18,16 +22,32 @@ export async function POST(req: Request) {
     const body = await req.json().catch(() => ({}));
 
     const name = String(body?.name ?? "").trim();
-    const phone = String(body?.mobile ?? body?.phone ?? "").trim();
-    const vehicleCategory = String(body?.vehicleCategory ?? "auto").trim();
-    const vehicleNumber = String(body?.vehicleNumber ?? "").trim();
+    const rawPhone = String(body?.mobile ?? body?.phone ?? "").trim();
+    const digits = rawPhone.replace(/\D/g, "");
+    const phone = digits.length >= 10 ? digits.slice(-10) : rawPhone;
+    const rawCategory = String(body?.vehicleCategory ?? "auto").trim();
+    const vehicleCategory = isVehicleCategory(rawCategory) ? rawCategory : "auto";
+    const vehicleNumber = String(body?.vehicleNumber ?? "").trim().toUpperCase();
     const vehicleNotes = String(body?.vehicleNotes ?? "").trim();
     const rawTownId = body?.townId;
 
-    if (!name || !phone) {
+    if (!name || !phone || digits.length < 10) {
       return NextResponse.json(
-        { error: "പേരും ഫോൺ നമ്പറും നിർബന്ധമാണ്." },
+        { error: "പേരും ശരിയായ 10 അക്ക ഫോൺ നമ്പറും നിർബന്ധമാണ്." },
         { status: 400 },
+      );
+    }
+
+    const [existing] = await db
+      .select({ id: drivers.id })
+      .from(drivers)
+      .where(eq(drivers.mobile, phone))
+      .limit(1);
+
+    if (existing) {
+      return NextResponse.json(
+        { error: "ഈ മൊബൈൽ നമ്പറിൽ വാഹനം ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്." },
+        { status: 409 },
       );
     }
 
@@ -47,26 +67,27 @@ export async function POST(req: Request) {
       resolvedTownId = firstTown?.id ?? null;
     }
 
-    const noteParts = [
-      vehicleCategory ? `[VEHICLE:${vehicleCategory}]` : "",
-      vehicleNumber ? `[REG:${vehicleNumber}]` : "",
-      vehicleNotes,
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .trim();
+    let town: { id: number; name: string; nameMl: string } | null = null;
+    if (resolvedTownId) {
+      const [foundTown] = await db
+        .select({ id: towns.id, name: towns.name, nameMl: towns.nameMl })
+        .from(towns)
+        .where(eq(towns.id, resolvedTownId))
+        .limit(1);
+      town = foundTown ?? null;
+    }
 
+    const tempPassword = crypto.randomBytes(12).toString("hex");
     const [created] = await db
-      .insert(directoryListings)
+      .insert(drivers)
       .values({
-        townId: resolvedTownId,
-        isGlobal: false,
-        category: "service",
-        serviceType: "other",
         name,
-        address: vehicleNumber || "Nandi Bazar",
-        phone,
-        notes: noteParts || null,
+        mobile: phone,
+        passwordHash: await hashPassword(tempPassword),
+        vehicleCategory,
+        townId: town?.id ?? null,
+        vehicleNumber: vehicleNumber || "N/A",
+        vehicleNotes: vehicleNotes || null,
         isActive: false,
       })
       .returning();
@@ -76,7 +97,7 @@ export async function POST(req: Request) {
         ok: true,
         pendingApproval: true,
         id: created.id,
-        listing: created,
+        driver: toDriverAdminDTO(created, town),
       },
       { status: 201 },
     );
