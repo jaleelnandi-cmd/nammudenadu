@@ -259,6 +259,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     [allCategories],
   );
 
+  const VEHICLE_SLUGS = useMemo(() => new Set(["auto", "car", "goods", "goods-vehicle", "traveller", "bus"]), []);
   const dbCustomSections = useMemo(
     () => toDbSectionArray(customSections),
     [customSections],
@@ -2235,5 +2236,6 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     </div>
   );
 }
+
 
 
