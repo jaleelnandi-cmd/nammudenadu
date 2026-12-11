@@ -559,84 +559,26 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     setSaving(true);
     setFormError(null);
     try {
-      const cleanFormCat = (form.category || "").trim().toLowerCase();
-      const vehicleSubSlugs = new Set(["auto", "car", "goods", "goods-vehicle", "traveller", "bus"]);
-      const isVehicleForm =
-        cleanFormCat === "vehicle" ||
-        cleanFormCat === "nattu-vandi" ||
-        cleanFormCat === "vehicles" ||
-        vehicleSubSlugs.has(cleanFormCat);
-      const resolvedVehicleCat = vehicleSubSlugs.has(cleanFormCat)
-        ? cleanFormCat
-        : form.serviceType && vehicleSubSlugs.has(form.serviceType.toLowerCase())
-          ? form.serviceType.toLowerCase()
-          : "auto";
-
+      const isGlobal = isGlobalCat(form.category);
+      const payload: Record<string, unknown> = {
+        category: form.category,
+        isGlobal,
+        townId: isGlobal ? null : form.townId ? Number(form.townId) : null,
+        serviceType: form.serviceType || null,
+        name: form.name.trim(),
+        address: (form.address || "").trim(),
+        phone: form.phone.trim(),
+        notes: form.notes.trim(),
+        photoUrl: form.photoUrl.trim() || null,
+        routeMap: form.routeMap.trim() || null,
+        isActive: true,
+      };
       if (editing === "new") {
-        if (isVehicleForm) {
-          await apiFetch("/api/admin/drivers", {
-            method: "POST",
-            json: {
-              name: form.name.trim(),
-              mobile: form.phone.trim(),
-              vehicleCategory: resolvedVehicleCat,
-              townId: form.townId ? Number(form.townId) : null,
-              vehicleNumber: (form.address || "N/A").trim().toUpperCase(),
-              vehicleNotes: form.notes.trim(),
-              isActive: true,
-            },
-          });
-          setNotice(`Added vehicle "${form.name.trim()}" to ${resolvedVehicleCat}.`);
-        } else {
-          const isGlobal = isGlobalCat(form.category);
-          const payload: Record<string, unknown> = {
-            category: form.category,
-            isGlobal,
-            townId: isGlobal ? null : form.townId ? Number(form.townId) : null,
-            serviceType: form.serviceType || null,
-            name: form.name.trim(),
-            address: form.address.trim(),
-            phone: form.phone.trim(),
-            notes: form.notes.trim(),
-            photoUrl: form.photoUrl.trim() || null,
-            routeMap: form.routeMap.trim() || null,
-            isActive: form.isActive,
-          };
-          await apiFetch("/api/admin/listings", { method: "POST", json: payload });
-          setNotice(`Added listing "${form.name.trim()}".`);
-        }
-      } else if (isVehicleForm) {
-        await apiFetch("/api/admin/drivers", {
-          method: "POST",
-          json: {
-            name: form.name.trim(),
-            mobile: form.phone.trim(),
-            vehicleCategory: resolvedVehicleCat,
-            townId: form.townId ? Number(form.townId) : editing.townId,
-            vehicleNumber: (form.address || "N/A").trim().toUpperCase(),
-            vehicleNotes: form.notes.trim(),
-            isActive: true,
-          },
-        });
-        await apiFetch(`/api/admin/listings/${editing.id}`, { method: "DELETE" });
-        setNotice(`Moved "${form.name.trim()}" to Vehicle Directory (${resolvedVehicleCat}).`);
+        await apiFetch("/api/admin/listings", { method: "POST", json: payload });
+        setNotice(`Added "${form.name.trim()}".`);
       } else {
-        const isGlobal = isGlobalCat(form.category);
-        const payload: Record<string, unknown> = {
-          category: form.category,
-          isGlobal,
-          townId: isGlobal ? null : form.townId ? Number(form.townId) : null,
-          serviceType: form.serviceType || null,
-          name: form.name.trim(),
-          address: form.address.trim(),
-          phone: form.phone.trim(),
-          notes: form.notes.trim(),
-          photoUrl: form.photoUrl.trim() || null,
-          routeMap: form.routeMap.trim() || null,
-          isActive: form.isActive,
-        };
         await apiFetch(`/api/admin/listings/${editing.id}`, { method: "PATCH", json: payload });
-        setNotice(`Updated listing "${form.name.trim()}".`);
+        setNotice(`Updated "${form.name.trim()}".`);
       }
       setEditing(null);
       await load();
@@ -656,42 +598,8 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     setBusyId(item.id);
     setError(null);
     try {
-      const cleanCat = (nextCategory || "").trim().toLowerCase();
-      const vehicleSubSlugs = new Set(["auto", "car", "goods", "goods-vehicle", "traveller", "bus"]);
-      const isVehicleTarget =
-        cleanCat === "vehicle" ||
-        cleanCat === "nattu-vandi" ||
-        cleanCat === "vehicles" ||
-        vehicleSubSlugs.has(cleanCat);
-      const targetTownId = nextTownIdRaw ? Number(nextTownIdRaw) : item.townId;
-
-      if (isVehicleTarget) {
-        const resolvedVehicleCat = vehicleSubSlugs.has(cleanCat)
-          ? cleanCat
-          : nextSubCategory && vehicleSubSlugs.has(nextSubCategory.toLowerCase())
-            ? nextSubCategory.toLowerCase()
-            : "auto";
-        const cleanReg = (item.address || "N/A").trim().toUpperCase();
-        await apiFetch("/api/admin/drivers", {
-          method: "POST",
-          json: {
-            name: item.name,
-            mobile: item.phone,
-            vehicleCategory: resolvedVehicleCat,
-            townId: targetTownId,
-            vehicleNumber: cleanReg,
-            vehicleNotes: item.notes || "",
-            isActive: true,
-          },
-        });
-        await apiFetch(`/api/admin/listings/${item.id}`, { method: "DELETE" });
-        setNotice(`Moved "${item.name}" to Vehicle Directory (${resolvedVehicleCat}).`);
-        await load();
-        return;
-      }
-
       const isGlobal = isGlobalCat(nextCategory);
-      const nextTownId = isGlobal ? null : targetTownId;
+      const nextTownId = isGlobal ? null : nextTownIdRaw ? Number(nextTownIdRaw) : item.townId;
       await apiFetch(`/api/admin/listings/${item.id}`, {
         method: "PATCH",
         json: {
@@ -2349,6 +2257,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     </div>
   );
 }
+
 
 
 
