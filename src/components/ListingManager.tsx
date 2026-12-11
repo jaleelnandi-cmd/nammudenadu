@@ -384,8 +384,6 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
       return VEHICLE_SUB_OPTIONS;
     }
     return getFilteredSubsForSection(catSlug);
-    }
-    return getFilteredSubsForSection(catSlug);
   }
 
     const [sectionOrder, setSectionOrder] = useState<string[]>(() => {
@@ -1123,6 +1121,8 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
       setSubError(err instanceof Error ? err.message : "Could not save sub-section");
     } finally {
       setSubSaving(false);
+
+    }
   }
 
   return (
@@ -2258,13 +2258,4 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     </div>
   );
 }
-
-
-
-
-
-
-
-
-
 
