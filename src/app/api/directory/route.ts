@@ -125,6 +125,16 @@ export async function POST(req: Request) {
       town = found;
     }
 
+    await db
+      .execute(sql`
+        ALTER TABLE directory_listings
+          ADD COLUMN IF NOT EXISTS service_type text,
+          ADD COLUMN IF NOT EXISTS sub_category text,
+          ADD COLUMN IF NOT EXISTS is_global boolean NOT NULL DEFAULT false,
+          ADD COLUMN IF NOT EXISTS sort_order integer
+      `)
+      .catch(() => null);
+
     const [created] = await db
       .insert(directoryListings)
       .values({
