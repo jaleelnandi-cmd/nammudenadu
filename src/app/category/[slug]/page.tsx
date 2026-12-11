@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { and, desc, eq, or } from "drizzle-orm";
+import { and, desc, eq, or, sql } from "drizzle-orm";
 
 import { DriverDirectoryList } from "@/components/DriverDirectoryList";
 import { TownBar } from "@/components/TownSelector";
@@ -25,88 +25,101 @@ export default async function CategoryPage({
   if (!category) notFound();
 
   await ensureSeeded().catch(() => undefined);
+  await db
+    .execute(sql`ALTER TABLE directory_listings ADD COLUMN IF NOT EXISTS service_type text`)
+    .catch(() => null);
+
   const query = await searchParams;
   const queryTown = typeof query.town === "string" ? query.town : undefined;
   const { towns: townList, selectedTown, hasExplicitSelection } =
     await resolveServerTown(queryTown);
 
-  const listingConditions = [
-    eq(directoryListings.isActive, true),
-    or(
-      eq(directoryListings.category, category.slug),
-      eq(directoryListings.subCategory, category.slug),
-      eq(directoryListings.serviceType, category.slug),
-    ),
-  ];
-  if (selectedTown) {
-    listingConditions.push(eq(directoryListings.townId, selectedTown.id));
+  let fromListings: DriverContact[] = [];
+  try {
+    const listingConditions = [
+      eq(directoryListings.isActive, true),
+      or(
+        eq(directoryListings.category, category.slug),
+        eq(directoryListings.serviceType, category.slug),
+      ),
+    ];
+    if (selectedTown) {
+      listingConditions.push(eq(directoryListings.townId, selectedTown.id));
+    }
+
+    const listingRows = await db
+      .select({
+        listing: directoryListings,
+        town: {
+          name: towns.name,
+          nameMl: towns.nameMl,
+        },
+      })
+      .from(directoryListings)
+      .leftJoin(towns, eq(directoryListings.townId, towns.id))
+      .where(and(...listingConditions))
+      .orderBy(desc(directoryListings.id));
+
+    fromListings = listingRows.map(({ listing, town }) => ({
+      id: listing.id,
+      name: listing.name,
+      mobile: listing.phone,
+      vehicleNumber: listing.address || category.name,
+      vehicleNotes: listing.notes ?? null,
+      vehicleCategory: category.slug,
+      townId: listing.townId ?? null,
+      townName: town?.name ?? null,
+      townNameMl: town?.nameMl ?? null,
+    }));
+  } catch {
+    fromListings = [];
   }
 
-  const listingRows = await db
-    .select({
-      listing: directoryListings,
-      town: {
-        name: towns.name,
-        nameMl: towns.nameMl,
-      },
-    })
-    .from(directoryListings)
-    .leftJoin(towns, eq(directoryListings.townId, towns.id))
-    .where(and(...listingConditions))
-    .orderBy(desc(directoryListings.id));
+  let fromDrivers: DriverContact[] = [];
+  try {
+    const driverConditions = [
+      eq(drivers.vehicleCategory, category.slug),
+      eq(drivers.isActive, true),
+    ];
+    if (selectedTown) {
+      driverConditions.push(eq(drivers.townId, selectedTown.id));
+    }
 
-  const fromListings: DriverContact[] = listingRows.map(({ listing, town }) => ({
-    id: listing.id,
-    name: listing.name,
-    mobile: listing.phone,
-    vehicleNumber: listing.address || category.name,
-    vehicleNotes: listing.notes ?? null,
-    vehicleCategory: category.slug,
-    townId: listing.townId ?? null,
-    townName: town?.name ?? null,
-    townNameMl: town?.nameMl ?? null,
-  }));
+    const driverRows = await db
+      .select({
+        driver: {
+          id: drivers.id,
+          name: drivers.name,
+          mobile: drivers.mobile,
+          vehicleNumber: drivers.vehicleNumber,
+          vehicleNotes: drivers.vehicleNotes,
+          vehicleCategory: drivers.vehicleCategory,
+          townId: drivers.townId,
+        },
+        town: {
+          name: towns.name,
+          nameMl: towns.nameMl,
+        },
+      })
+      .from(drivers)
+      .leftJoin(towns, eq(drivers.townId, towns.id))
+      .where(and(...driverConditions))
+      .orderBy(desc(drivers.id));
 
-  const driverConditions = [
-    eq(drivers.vehicleCategory, category.slug),
-    eq(drivers.isActive, true),
-  ];
-  if (selectedTown) {
-    driverConditions.push(eq(drivers.townId, selectedTown.id));
+    fromDrivers = driverRows.map(({ driver, town }) => ({
+      id: driver.id + 100000,
+      name: driver.name,
+      mobile: driver.mobile,
+      vehicleNumber: driver.vehicleNumber,
+      vehicleNotes: driver.vehicleNotes ?? null,
+      vehicleCategory: driver.vehicleCategory,
+      townId: driver.townId ?? null,
+      townName: town?.name ?? null,
+      townNameMl: town?.nameMl ?? null,
+    }));
+  } catch {
+    fromDrivers = [];
   }
-
-  const driverRows = await db
-    .select({
-      driver: {
-        id: drivers.id,
-        name: drivers.name,
-        mobile: drivers.mobile,
-        vehicleNumber: drivers.vehicleNumber,
-        vehicleNotes: drivers.vehicleNotes,
-        vehicleCategory: drivers.vehicleCategory,
-        townId: drivers.townId,
-      },
-      town: {
-        name: towns.name,
-        nameMl: towns.nameMl,
-      },
-    })
-    .from(drivers)
-    .leftJoin(towns, eq(drivers.townId, towns.id))
-    .where(and(...driverConditions))
-    .orderBy(desc(drivers.id));
-
-  const fromDrivers: DriverContact[] = driverRows.map(({ driver, town }) => ({
-    id: driver.id + 100000,
-    name: driver.name,
-    mobile: driver.mobile,
-    vehicleNumber: driver.vehicleNumber,
-    vehicleNotes: driver.vehicleNotes ?? null,
-    vehicleCategory: driver.vehicleCategory,
-    townId: driver.townId ?? null,
-    townName: town?.name ?? null,
-    townNameMl: town?.nameMl ?? null,
-  }));
 
   const seenPhones = new Set<string>();
   const list: DriverContact[] = [...fromListings, ...fromDrivers].filter((entry) => {
