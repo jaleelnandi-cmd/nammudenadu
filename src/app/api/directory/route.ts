@@ -176,6 +176,15 @@ export async function POST(req: Request) {
     );
   } catch (err) {
     console.error("[POST /api/directory]", err);
+    const pgErr = err as { code?: string; cause?: { code?: string; message?: string }; message?: string };
+    const code = pgErr?.code || pgErr?.cause?.code || "";
+    const detail = pgErr?.cause?.message || pgErr?.message || "";
+    if (code === "23505") {
+      return fail("ഈ നമ്പർ / എൻട്രി ഇതിനകം ലിസ്റ്റിലുണ്ട്.", 409);
+    }
+    if (code === "23502" || code === "22P02" || code === "23503") {
+      return fail(`ഡാറ്റാബേസ് വാലിഡേഷൻ പിശക് (${code}): ${detail}`, 400);
+    }
     return handleApiError(err);
   }
 }

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, {  useCallback, useEffect, useMemo, useState, type FormEvent  } from "react";
 import { Modal } from "@/components/Modal";
@@ -1601,29 +1601,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                           </button>
                         </>
                       );
-                    })()}{getSectionSubOptions(item.category).length > 0 ? (
-                      <select
-                        aria-label="Move sub-section"
-                        disabled={busyId === item.id}
-                        value={item.serviceType || ""}
-                        onChange={(e) =>
-                          void quickMove(
-                            item,
-                            item.category,
-                            item.townId ? String(item.townId) : towns[0] ? String(towns[0].id) : "",
-                            e.target.value || null,
-                          )
-                        }
-                        className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800"
-                      >
-                        <option value="">Sub-Section</option>
-                        {getSectionSubOptions(item.category).map((sub) => (
-                          <option key={sub.slug} value={sub.slug}>
-                            Sub → {sub.name}
-                          </option>
-                        ))}
-                      </select>
-                    ) : null}
+                    })()}
 
                     <select
                       aria-label="Copy to section"
