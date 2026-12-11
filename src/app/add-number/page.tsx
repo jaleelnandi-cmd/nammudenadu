@@ -115,9 +115,11 @@ function AddNumberFormInner() {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    setCustomSections(readLocalCustomSections());
-    setHiddenSlugs(readLocalHiddenSlugs());
-    setOverrides(readLocalOverrides());
+    queueMicrotask(() => {
+      setCustomSections(readLocalCustomSections());
+      setHiddenSlugs(readLocalHiddenSlugs());
+      setOverrides(readLocalOverrides());
+    });
 
     fetch("/api/admin/sections", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
@@ -314,19 +316,22 @@ function AddNumberFormInner() {
     return Array.from(map.values());
   }, [cmsSubSections, resolvedCategory, dbSections, customSections, hiddenSlugs, overrides]);
 
-  useEffect(() => {
-    if (availableSubs.length === 0) {
-      setSubCategory("");
-      return;
+  const effectiveSubCategory = useMemo(() => {
+    if (availableSubs.length === 0) return "";
+    if (subCategory && availableSubs.some((x) => x.slug === subCategory)) {
+      return subCategory;
     }
     if (initialSub && availableSubs.some((x) => x.slug === initialSub)) {
-      setSubCategory(initialSub);
-      return;
+      return initialSub;
     }
-    if (!availableSubs.some((x) => x.slug === subCategory)) {
-      setSubCategory(availableSubs[0].slug);
-    }
-  }, [sectionSlug, initialSub, availableSubs, subCategory]);
+    return availableSubs[0].slug;
+  }, [availableSubs, subCategory, initialSub]);
+
+  useEffect(() => {
+    queueMicrotask(() => {
+      setSubCategory((prev) => (prev === effectiveSubCategory ? prev : effectiveSubCategory));
+    });
+  }, [effectiveSubCategory]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -647,4 +652,5 @@ export default function AddNumberPage() {
     </Suspense>
   );
 }
+
 
