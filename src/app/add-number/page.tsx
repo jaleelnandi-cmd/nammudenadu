@@ -236,7 +236,9 @@ function AddNumberFormInner() {
     mergedSections.find((s) => s.slug === sectionSlug) ?? mergedSections[0];
   const resolvedCategory = activeSection?.categories?.[0] ?? activeSection?.slug ?? "shop";
 
-  const [cmsSubSections, setCmsSubSections] = useState<Array<{ slug: string; parentSlug: string; title: string; titleMl: string; emoji: string; badgeClass?: string }>>([]);
+  const [cmsSubSections, setCmsSubSections] = useState<
+    Array<{ slug: string; parentSlug: string; title: string; titleMl: string; emoji: string; badgeClass?: string }>
+  >([]);
 
   useEffect(() => {
     let active = true;
@@ -248,34 +250,17 @@ function AddNumberFormInner() {
         if (!active) return;
         if (data?.ok && Array.isArray(data.subSections)) {
           setCmsSubSections(data.subSections);
+        } else {
+          setCmsSubSections([]);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setCmsSubSections([]);
+      });
     return () => {
       active = false;
     };
   }, [activeSection?.slug, sectionSlug, townId]);
-
-
-  useEffect(() => {
-    let active = true;
-    const targetSec = encodeURIComponent(activeSection?.slug || sectionSlug || "service");
-    const townParam = townId ? `&townId=${encodeURIComponent(String(townId))}` : "";
-    fetch(`/api/cms-sections?section=${targetSec}${townParam}`, { cache: "no-store" })
-      .then((r) => r.json())
-      .then((data) => {
-        if (!active) return;
-        if (data?.ok && Array.isArray(data.subSections)) {
-          setCmsSubSections(data.subSections);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [activeSection?.slug, sectionSlug, townId]);
-
-  const [subDropdownOpen, setSubDropdownOpen] = useState(false);
 
   const availableSubs: SubCategoryMeta[] = useMemo(() => {
     const dbBySlug = new Map<string, DbSectionRow>();
@@ -328,10 +313,17 @@ function AddNumberFormInner() {
     }
     return Array.from(map.values());
   }, [cmsSubSections, resolvedCategory, dbSections, customSections, hiddenSlugs, overrides]);
+
   useEffect(() => {
-    if (initialSub) {
+    if (availableSubs.length === 0) {
+      setSubCategory("");
+      return;
+    }
+    if (initialSub && availableSubs.some((x) => x.slug === initialSub)) {
       setSubCategory(initialSub);
-    } else if (availableSubs.length > 0 && !availableSubs.some((x) => x.slug === subCategory)) {
+      return;
+    }
+    if (!availableSubs.some((x) => x.slug === subCategory)) {
       setSubCategory(availableSubs[0].slug);
     }
   }, [sectionSlug, initialSub, availableSubs, subCategory]);
@@ -364,7 +356,7 @@ function AddNumberFormInner() {
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(data?.error || "വാഹന നമ്പർ ചേർക്കാൻ കഴിഞ്ഞില്ല.");
+          throw new Error(data?.error || data?.message || "വാഹന നമ്പർ ചേർക്കാൻ കഴിഞ്ഞില്ല.");
         }
         setSuccessMsg("വാഹന നമ്പർ വിജയകരമായി ചേർത്തു!");
       } else {
@@ -376,7 +368,7 @@ function AddNumberFormInner() {
           .join(" ")
           .trim();
 
-        const res = await fetch("/api/listings", {
+        const res = await fetch("/api/directory", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -387,13 +379,13 @@ function AddNumberFormInner() {
             serviceType: subCategory || null,
             address: address.trim() || "Nandi Bazar",
             notes: finalNotes || undefined,
-            townId: isGlobal ? null : townId ? Number(townId) : null,
+            townId: isGlobal ? null : (townId && !Number.isNaN(Number(townId)) ? Number(townId) : null),
             isGlobal,
           }),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(data?.error || "നമ്പർ ചേർക്കാൻ കഴിഞ്ഞില്ല.");
+          throw new Error(data?.error || data?.message || "നമ്പർ ചേർക്കാൻ കഴിഞ്ഞില്ല.");
         }
         setSuccessMsg("നമ്പർ വിജയകരമായി ചേർത്തു! (Admin approval pending)");
       }
@@ -413,7 +405,7 @@ function AddNumberFormInner() {
   const backHref =
     entryMode === "vehicle"
       ? `/category/${encodeURIComponent(vehicleCategory)}`
-      : `/directory/${encodeURIComponent(sectionSlug || "shops")}`;
+      : `/directory/${encodeURIComponent(activeSection?.slug || sectionSlug || "shops")}`;
 
   return (
     <AppShell
@@ -427,7 +419,7 @@ function AddNumberFormInner() {
             onClick={() => setEntryMode("directory")}
             className={`rounded-xl px-3 py-2.5 text-xs font-extrabold transition ${
               entryMode === "directory"
-                ? "bg-emerald-700 text-slate-900 shadow"
+                ? "bg-emerald-700 text-white shadow"
                 : "text-slate-700 hover:bg-slate-100"
             }`}
           >
@@ -438,7 +430,7 @@ function AddNumberFormInner() {
             onClick={() => setEntryMode("vehicle")}
             className={`rounded-xl px-3 py-2.5 text-xs font-extrabold transition ${
               entryMode === "vehicle"
-                ? "bg-emerald-700 text-slate-900 shadow"
+                ? "bg-emerald-700 text-white shadow"
                 : "text-slate-700 hover:bg-slate-100"
             }`}
           >
@@ -457,7 +449,7 @@ function AddNumberFormInner() {
           ) : null}
 
           {successMsg ? (
-            <div className="rounded-2xl border border-emerald-200 bg-white px-4 py-3 text-xs font-bold text-emerald-900">
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-900">
               {successMsg}
             </div>
           ) : null}
@@ -468,77 +460,21 @@ function AddNumberFormInner() {
                 <label className="mb-1 block text-xs font-bold text-slate-700">
                   വിഭാഗം (Section)
                 </label>
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setSubDropdownOpen((prev) => !prev)}
-                    className="flex w-full items-center justify-between gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-left shadow-sm transition hover:border-emerald-500 focus:border-emerald-600 focus:outline-none"
-                  >
-                    {(() => {
-                      const currentSub = availableSubs.find((x) => x.slug === subCategory);
-                      if (!currentSub) {
-                        return (
-                          <span style={{ fontFamily: "'Manjari', sans-serif" }} className="text-sm font-bold text-slate-800">
-                            -- സബ്-സെക്ഷൻ തിരഞ്ഞെടുക്കുക --
-                          </span>
-                        );
-                      }
-                      return (
-                        <span className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-base leading-none">{currentSub.emoji}</span>
-                          <span style={{ fontFamily: "'Manjari', sans-serif" }} className="text-sm font-bold text-slate-950">
-                            {currentSub.malayalam}
-                          </span>
-                          <span style={{ fontFamily: "'Inter', sans-serif" }} className="text-xs font-extrabold text-indigo-700">
-                            ({currentSub.name})
-                          </span>
-                        </span>
-                      );
-                    })()}
-                    <span className="text-xs font-bold text-slate-700">▼</span>
-                  </button>
-
-                  {subDropdownOpen ? (
-                    <div className="absolute z-30 mt-1.5 max-h-64 w-full overflow-y-auto rounded-xl border border-slate-200 bg-white py-1 shadow-xl">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSubCategory("");
-                          setSubDropdownOpen(false);
-                        }}
-                        style={{ fontFamily: "'Manjari', sans-serif" }}
-                        className="flex w-full items-center px-3.5 py-2 text-left text-xs font-bold text-slate-600 hover:bg-slate-50"
-                      >
-                        -- സബ്-സെക്ഷൻ തിരഞ്ഞെടുക്കുക --
-                      </button>
-                      {availableSubs.map((sub) => {
-                        const isSelected = sub.slug === subCategory;
-                        return (
-                          <button
-                            key={sub.slug}
-                            type="button"
-                            onClick={() => {
-                              setSubCategory(sub.slug);
-                              setSubDropdownOpen(false);
-                            }}
-                            className={`flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left transition ${isSelected ? "bg-white text-emerald-950" : "hover:bg-slate-50"}`}
-                          >
-                            <span className="flex flex-wrap items-center gap-1.5">
-                              <span className="text-base leading-none">{sub.emoji}</span>
-                              <span style={{ fontFamily: "'Manjari', sans-serif" }} className="text-sm font-bold text-slate-950">
-                                {sub.malayalam}
-                              </span>
-                              <span style={{ fontFamily: "'Inter', sans-serif" }} className="text-xs font-extrabold text-indigo-700">
-                                ({sub.name})
-                              </span>
-                            </span>
-                            {isSelected ? <span className="text-xs font-extrabold text-emerald-700">✓</span> : null}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : null}
-                </div>
+                <select
+                  value={activeSection?.slug || sectionSlug}
+                  onChange={(e) => {
+                    const nextSec = e.target.value;
+                    setSectionSlug(nextSec);
+                    setSubCategory("");
+                  }}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900"
+                >
+                  {mergedSections.map((sec) => (
+                    <option key={sec.slug} value={sec.slug}>
+                      {sec.emoji} {sec.malayalam} ({sec.title})
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
