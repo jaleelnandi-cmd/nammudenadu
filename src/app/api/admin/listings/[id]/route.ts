@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { directoryListings, towns } from "@/db/schema";
-import { ApiError, fail, handleApiError, ok, parseJson } from "@/lib/api";
+import { ApiError, fail, handleApiError, ok } from "@/lib/api";
 import { isGlobalDirectoryCategory, SERVICE_TYPE_SLUGS } from "@/lib/directory";
 import { toDirectoryListingDTO } from "@/lib/dto";
 import { requireAdmin } from "@/lib/guards";
@@ -10,10 +10,31 @@ import { updateListingSchema } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
+const VEHICLE_SLUGS = new Set([
+  "auto",
+  "car",
+  "goods",
+  "goods-vehicle",
+  "traveller",
+  "bus",
+  "vehicle",
+  "taxi",
+  "lorry",
+  "three-wheeler",
+  "two-wheeler",
+]);
+
 function parseId(raw: string) {
   const id = Number(raw);
   if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, "Invalid listing id");
   return id;
+}
+
+function upsertSubTag(notes: string | null | undefined, subSlug: string | null | undefined): string | null {
+  const base = (notes ?? "").replace(/\[SUB:[^\]]+\]/gi, "").trim();
+  if (!subSlug) return base || null;
+  const tag = `[SUB:${subSlug}]`;
+  return base ? `${tag} ${base}` : tag;
 }
 
 /** PATCH /api/admin/listings/:id - edit listing details, move category/town, or toggle active. */
@@ -26,9 +47,23 @@ export async function PATCH(
     const id = parseId((await params).id);
     const rawBody = (await req.clone().json().catch(() => ({}))) as Record<string, unknown>;
 
+    const rawCategory = typeof rawBody.category === "string" ? rawBody.category.trim().toLowerCase() : undefined;
+    const isMovingToVehicle = rawCategory ? VEHICLE_SLUGS.has(rawCategory) : false;
+
     const sanitizedBody: Record<string, unknown> = { ...rawBody };
+    if (isMovingToVehicle && rawCategory) {
+      sanitizedBody.category = "service";
+      if (!sanitizedBody.serviceType) {
+        sanitizedBody.serviceType = rawCategory;
+      }
+      if (rawBody.isGlobal === undefined) {
+        sanitizedBody.isGlobal = false;
+      }
+    }
+
     if (
       typeof sanitizedBody.serviceType === "string" &&
+      !isMovingToVehicle &&
       !SERVICE_TYPE_SLUGS.includes(sanitizedBody.serviceType as (typeof SERVICE_TYPE_SLUGS)[number])
     ) {
       sanitizedBody.serviceType = null;
@@ -44,8 +79,13 @@ export async function PATCH(
 
     if (!existing) return fail("Listing not found", 404);
 
-    const nextCategory = data.category ?? existing.category;
-    const nextIsGlobal = isGlobalDirectoryCategory(nextCategory);
+    const effectiveCategory = data.category ?? existing.category;
+    const nextIsGlobal =
+      typeof rawBody.isGlobal === "boolean"
+        ? rawBody.isGlobal
+        : isMovingToVehicle
+          ? false
+          : isGlobalDirectoryCategory(effectiveCategory);
 
     let nextTownId = nextIsGlobal
       ? null
@@ -74,7 +114,7 @@ export async function PATCH(
     const nextServiceType =
       data.serviceType !== undefined
         ? data.serviceType
-        : nextCategory === "service"
+        : effectiveCategory === "service"
           ? existing.serviceType
           : null;
 
@@ -84,11 +124,17 @@ export async function PATCH(
       townId: nextTownId,
       serviceType: nextServiceType,
     };
+
+    if (isMovingToVehicle && rawCategory) {
+      patch.notes = upsertSubTag(data.notes !== undefined ? data.notes : existing.notes, rawCategory);
+    } else if (data.notes !== undefined) {
+      patch.notes = data.notes;
+    }
+
     if (data.category !== undefined) patch.category = data.category;
     if (data.name !== undefined) patch.name = data.name;
     if (data.address !== undefined) patch.address = data.address;
     if (data.phone !== undefined) patch.phone = data.phone;
-    if (data.notes !== undefined) patch.notes = data.notes;
     if (data.isActive !== undefined) patch.isActive = data.isActive;
     if (data.sortOrder !== undefined) patch.sortOrder = data.sortOrder;
 
