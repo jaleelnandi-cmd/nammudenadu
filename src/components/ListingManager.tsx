@@ -1033,7 +1033,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
       });
       setCustomSections((prev) =>
         prev.filter((s) => s.slug !== slug && (kind === "section" ? s.parentSlug !== slug : true)),
-        ));
+      );
       setSectionOverrides((prev) => {
         const next = { ...prev };
         delete next[slug];
@@ -1129,7 +1129,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                 }
               : s,
           ),
-        ));
+        );
         setNotice(`Updated sub-section "${subName.trim()}".`);
       }
       setSubModalOpen(false);
@@ -1320,7 +1320,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                               return next;
                             });
                             setCustomSections((prev) =>
-                              prev.filter((s) => s.slug !== c.slug && s.parentSlug !== c.slug),
+                              prev.filter((s) => s.slug !== c.slug && s.parentSlug !== c.slug));
                             if (catFilter === c.slug) setCatFilter("all");
                           }
                         }}
@@ -1362,14 +1362,15 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                                 try {
                                   await fetch(
                                     `/api/admin/sections?slug=${encodeURIComponent(sub.slug)}`,
-                                    { method: "DELETE" },
+                                    { method: "DELETE" });
                                 } catch {
                                   // keep local hide
                                 }
                                 setHiddenSectionSlugs((prev) =>
                                   prev.includes(sub.slug) ? prev : [...prev, sub.slug],
+                                );
                                 setCustomSections((prev) =>
-                                  prev.filter((s) => s.slug !== sub.slug),
+                                  prev.filter((s) => s.slug !== sub.slug));
                               }}
                               title="Delete sub-section"
                               className="font-bold text-red-600 hover:text-red-800"
@@ -1381,7 +1382,6 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                       </div>
                     ) : null}
                   </div>
-              })}
             </div>
           </div>
         ) : null}

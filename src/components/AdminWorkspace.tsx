@@ -234,11 +234,11 @@ export function AdminWorkspace({ initialTab = "overview" }: { initialTab?: Admin
     return (
       <AppShell title="Admin Panel" subtitle="Restricted access" back="/">
         <div className="mb-6 flex flex-col items-center text-center">
-          <span className="flex h-20 w-20 items-center justify-center rounded-3xl bg-white text-4xl shadow-lg" aria-hidden="true">📌</span>
+          <span className="flex h-20 w-20 items-center justify-center rounded-3xl bg-white text-4xl shadow-lg" aria-hidden="true">??</span>
           <h2 className="mt-4 text-xl font-extrabold text-slate-900">Administrator Login</h2>
           <p className="mt-1 text-sm text-slate-500">Manage towns, directory establishments, and driver accounts.</p>
         </div>
-        {checking ? <p role="status" className="mb-3 flex items-center justify-center gap-2 text-xs text-slate-500"><Spinner className="h-3 w-3" />Checking saved sessionâ€¦</p> : null}
+        {checking ? <p role="status" className="mb-3 flex items-center justify-center gap-2 text-xs text-slate-500"><Spinner className="h-3 w-3" />Checking saved session…</p> : null}
         {notice ? (
           <div className="mb-4 space-y-2">
             <Alert kind={notice.kind}>{notice.text}</Alert>
@@ -250,10 +250,10 @@ export function AdminWorkspace({ initialTab = "overview" }: { initialTab?: Admin
           <a href="/admin/recover" className="font-semibold text-emerald-700 hover:underline">Forgot admin ID or password?</a>
           <button type="button" onClick={() => void resetSavedSignIn()} disabled={resetting}
             className="font-semibold text-slate-500 underline disabled:opacity-60">
-            {resetting ? "Clearing saved sign-inâ€¦" : "Reset saved sign-in"}
+            {resetting ? "Clearing saved sign-in…" : "Reset saved sign-in"}
           </button>
         </div>
-        <p className="mt-4 text-center text-[10px] text-slate-400">Admin access Â· v5</p>
+        <p className="mt-4 text-center text-[10px] text-slate-400">Admin access · v5</p>
       </AppShell>
     );
   }
