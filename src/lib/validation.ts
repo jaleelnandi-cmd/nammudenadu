@@ -1,4 +1,4 @@
-import { z } from "zod";
+﻿import { z } from "zod";
 
 import { CATEGORY_SLUGS } from "@/lib/categories";
 import {
@@ -126,10 +126,10 @@ const optionalServiceTypeSchema = z
 export const createListingSchema = z
   .object({
     townId: optionalTownIdSchema,
-    category: directoryCategorySchema,
+    category: z.string().trim().min(1, "Section is required").max(80),
     serviceType: optionalServiceTypeSchema,
     name: z.string().trim().min(2, "Establishment name is required").max(180),
-    address: z.string().trim().min(2, "Address is required").max(500),
+    address: z.string().trim().max(500).optional().nullable().transform((v) => (v && v.length > 0 ? v : "Nandi Bazar")),
     phone: directoryPhoneSchema,
     notes: optionalText(500),
     isActive: z.boolean().optional(),
@@ -143,7 +143,7 @@ export const createListingSchema = z
       });
     }
     if (data.category === "service") {
-      if (!data.serviceType || !SERVICE_TYPE_SLUGS.includes(data.serviceType)) {
+      if (!data.serviceType) {
         ctx.addIssue({
           code: "custom",
           path: ["serviceType"],
@@ -328,3 +328,4 @@ export const submitReviewSchema = z.discriminatedUnion("source", [
   submitBookingReviewSchema,
   submitCallReviewSchema,
 ]);
+
