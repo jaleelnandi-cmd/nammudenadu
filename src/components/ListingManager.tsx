@@ -476,6 +476,11 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
           badgeClass: "bg-slate-100 text-slate-900",
         },
       ];
+    }
+
+    return unique;
+  }
+
   const getEffectiveListingMeta = useCallback(
     (item: DirectoryListingDTO) => {
       const subMatch = (item.notes ?? "").match(/\[SUB:([^\]]+)\]/i);
@@ -492,9 +497,6 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     },
     [getCategoryMeta],
   );
-
-    return unique;
-  }
 
   async function handleDownloadBackup() {
     setSaving(true);
@@ -1382,6 +1384,8 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                       </div>
                     ) : null}
                   </div>
+                );
+              })}
             </div>
           </div>
         ) : null}
@@ -1537,7 +1541,8 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                       className="rounded-lg border border-emerald-400 bg-white px-2.5 py-1 text-xs font-extrabold text-emerald-950 hover:bg-emerald-100"
                     >
                       Move / Copy
-                    </button>                    {(() => {
+                    </button>
+                    {(() => {
                       const draft = moveDrafts[item.id] ?? {
                         category: item.category,
                         subCategory: item.serviceType || "",
@@ -1611,7 +1616,8 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                             Move
                           </button>
                         </>
-                    })()}
+                        );
+                      })()}
 
                     <select
                       aria-label="Copy to section"
@@ -1626,7 +1632,9 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                           targetCat,
                           subs[0]?.slug ?? item.serviceType ?? null,
                           item.townId ? String(item.townId) : towns[0] ? String(towns[0].id) : "",
-                      }}
+                      );
+                        }
+                      }
                       className="rounded-lg border border-sky-300 bg-sky-50 px-2 py-1 text-xs font-semibold text-sky-900"
                     >
                       <option value="">Copy to Section...</option>
@@ -1686,7 +1694,9 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                   </div>
                 </div>
               </div>
-          })}
+          );
+          })
+          }
         </div>
       )}
 
@@ -2227,8 +2237,9 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                 onChange={(e) => {
                   const nextCat = e.target.value;
                   const subs = getSectionSubOptions(nextCat);
-                  setTransferModal((prev) =>
-                    prev ? { ...prev, targetCategory: nextCat, targetSubCategory: subs[0]?.slug ?? "" } : prev,
+                  setTransferModal((prev) => {
+                    return prev ? { ...prev, targetCategory: nextCat, targetSubCategory: subs[0]?.slug ?? "" } : prev;
+                  });
                 }}
               >
                 {allCategories.map((c) => (
@@ -2292,6 +2303,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
         ) : null}
       </Modal>
     </div>
+    );
 }
 
 
