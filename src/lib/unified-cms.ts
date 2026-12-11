@@ -1,4 +1,4 @@
-﻿import { asc, eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import {
@@ -228,6 +228,29 @@ export function resolveCardSubCategory(item: {
   return item.category === "shop" ? "other_shop" : "general";
 }
 
+const VEHICLE_CATEGORY_SLUGS = new Set([
+  "auto",
+  "car",
+  "goods",
+  "goods-vehicle",
+  "traveller",
+  "bus",
+  "vehicle",
+  "taxi",
+  "lorry",
+  "three-wheeler",
+  "two-wheeler",
+]);
+
+function isVehicleListing(item: {
+  serviceType?: string | null;
+  notes?: string | null;
+}): boolean {
+  const subMatch = (item.notes ?? "").match(/\[SUB:([^\]]+)\]/i);
+  const candidate = (subMatch?.[1] || item.serviceType || "").trim().toLowerCase();
+  return Boolean(candidate && VEHICLE_CATEGORY_SLUGS.has(candidate));
+}
+
 export async function getUnifiedCmsData(categoryInput: string, townId?: number | null) {
   const normalizedSlug = normalizeCategorySlug(categoryInput);
 
@@ -315,10 +338,12 @@ export async function getUnifiedCmsData(categoryInput: string, townId?: number |
   }
 
   const cards: UnifiedCardItem[] = allListings
-    .filter(
-      (row: { listing: DirectoryListing; town: Town | null }) =>
-        normalizeCategorySlug(row.listing.category) === normalizedSlug,
-    )
+    .filter((row: { listing: DirectoryListing; town: Town | null }) => {
+      const catSlug = normalizeCategorySlug(row.listing.category);
+      if (catSlug !== normalizedSlug) return false;
+      if (normalizedSlug === "service" && isVehicleListing(row.listing)) return false;
+      return true;
+    })
     .filter((row: { listing: DirectoryListing; town: Town | null }) => {
       if (!mainSection.isTownSpecific) return true;
       if (!townId) return true;
