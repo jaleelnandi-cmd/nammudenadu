@@ -1123,7 +1123,6 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
       setSubError(err instanceof Error ? err.message : "Could not save sub-section");
     } finally {
       setSubSaving(false);
-    }
   }
 
   return (
