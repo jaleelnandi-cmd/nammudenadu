@@ -135,17 +135,29 @@ export async function POST(req: Request) {
       `)
       .catch(() => null);
 
+    const vehicleSlugs = new Set(["auto", "car", "goods", "traveller", "bus", "vehicle", "taxi", "lorry", "three-wheeler", "two-wheeler"]);
+    const isVehicleCategory = vehicleSlugs.has(data.category.toLowerCase());
+    const dbCategory = isVehicleCategory ? "service" : data.category;
+    const resolvedServiceType =
+      data.serviceType ?? (isVehicleCategory ? data.category : dbCategory === "service" ? "general" : null);
+    const subTag = isVehicleCategory ? `[SUB:${data.category}]` : "";
+    const existingNotes = data.notes ?? "";
+    const resolvedNotes =
+      subTag && !existingNotes.includes(subTag)
+        ? [subTag, existingNotes].filter(Boolean).join(" ").trim()
+        : existingNotes || null;
+
     const [created] = await db
       .insert(directoryListings)
       .values({
         townId: isGlobal ? null : town!.id,
         isGlobal,
-        category: data.category,
-        serviceType: data.serviceType ?? (data.category === "service" ? "general" : null),
+        category: dbCategory,
+        serviceType: resolvedServiceType,
         name: data.name,
         address: data.address || "Nandi Bazar",
         phone: data.phone,
-        notes: data.notes ?? null,
+        notes: resolvedNotes,
         // Pending admin approval by default so admin can approve or remove
         isActive: false,
       })
