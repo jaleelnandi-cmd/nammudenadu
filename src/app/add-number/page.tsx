@@ -1,15 +1,13 @@
 ﻿"use client";
 
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
-import { AppShell, Button, Input } from "@/components/ui";
-import { CATEGORIES } from "@/lib/categories";
+import { AppShell, Input } from "@/components/ui";
+import { CATEGORY_META } from "@/lib/categories";
 import {
   DIRECTORY_SECTIONS,
   getSubCategoriesForCategory,
-  mapCustomMainSections,
   type SubCategoryMeta,
 } from "@/lib/directory";
 
@@ -39,10 +37,20 @@ type DbSectionRow = {
   isActive?: boolean | null;
 };
 
+type SectionOverride = {
+  name?: string;
+  malayalam?: string;
+  emoji?: string;
+};
+
+const CUSTOM_SECTIONS_KEY = "nv_custom_sections_v1";
+const HIDDEN_SECTIONS_KEY = "nv_hidden_sections_v1";
+const SECTION_OVERRIDES_KEY = "nv_section_overrides_v1";
+
 function readLocalCustomSections(): CustomSectionItem[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = window.localStorage.getItem("nv_custom_sections_v1");
+    const raw = window.localStorage.getItem(CUSTOM_SECTIONS_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed : [];
   } catch {
@@ -53,18 +61,18 @@ function readLocalCustomSections(): CustomSectionItem[] {
 function readLocalHiddenSlugs(): string[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = window.localStorage.getItem("nv_hidden_section_slugs_v1");
+    const raw = window.localStorage.getItem(HIDDEN_SECTIONS_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.map(String) : [];
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }
 }
 
-function readLocalOverrides(): Record<string, { name?: string; malayalam?: string; emoji?: string }> {
+function readLocalOverrides(): Record<string, SectionOverride> {
   if (typeof window === "undefined") return {};
   try {
-    const raw = window.localStorage.getItem("nv_section_overrides_v1");
+    const raw = window.localStorage.getItem(SECTION_OVERRIDES_KEY);
     const parsed = raw ? JSON.parse(raw) : {};
     return parsed && typeof parsed === "object" ? parsed : {};
   } catch {
@@ -72,40 +80,32 @@ function readLocalOverrides(): Record<string, { name?: string; malayalam?: strin
   }
 }
 
-function AddNumberFormInner() {
+function AddNumberInner() {
   const searchParams = useSearchParams();
+  const initialType = searchParams.get("type") === "vehicle" ? "vehicle" : "directory";
+  const initialSection = searchParams.get("section") || "shops";
+  const initialSub = searchParams.get("sub") || "";
+  const initialCategory = searchParams.get("category") || "auto";
+  const initialTown = searchParams.get("town") || "";
 
-  const initialSection = searchParams.get("section") ?? "shops";
-  const initialSub = searchParams.get("sub") ?? "";
-  const initialCategory = searchParams.get("category") ?? "auto";
-  const initialTown = searchParams.get("town") ?? "";
-  const initialType = searchParams.get("type") ?? "";
-
-  const [entryMode, setEntryMode] = useState<"directory" | "vehicle">(
-    initialType === "vehicle" || Boolean(searchParams.get("category"))
-      ? "vehicle"
-      : "directory",
-  );
+  const [entryMode, setEntryMode] = useState<"directory" | "vehicle">(initialType);
+  const [sectionSlug, setSectionSlug] = useState<string>(initialSection);
+  const [subCategory, setSubCategory] = useState<string>(initialSub);
 
   const [towns, setTowns] = useState<TownItem[]>([]);
   const [townId, setTownId] = useState<string>("");
-  const [dbSections, setDbSections] = useState<DbSectionRow[]>([]);
+  const [isGlobal, setIsGlobal] = useState<boolean>(false);
+
   const [customSections, setCustomSections] = useState<CustomSectionItem[]>([]);
   const [hiddenSlugs, setHiddenSlugs] = useState<string[]>([]);
-  const [overrides, setOverrides] = useState<
-    Record<string, { name?: string; malayalam?: string; emoji?: string }>
-  >({});
+  const [overrides, setOverrides] = useState<Record<string, SectionOverride>>({});
+  const [dbSections, setDbSections] = useState<DbSectionRow[]>([]);
 
-  // Directory fields
-  const [sectionSlug, setSectionSlug] = useState<string>(initialSection);
-  const [subCategory, setSubCategory] = useState<string>(initialSub);
   const [name, setName] = useState<string>("");
   const [phone, setPhone] = useState<string>("");
   const [address, setAddress] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
-  const [isGlobal, setIsGlobal] = useState<boolean>(false);
 
-  // Vehicle fields
   const [vehicleCategory, setVehicleCategory] = useState<string>(initialCategory);
   const [vehicleNumber, setVehicleNumber] = useState<string>("KL 56 ");
   const [vehicleNotes, setVehicleNotes] = useState<string>("Day & night service");
@@ -115,11 +115,9 @@ function AddNumberFormInner() {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    queueMicrotask(() => {
-      setCustomSections(readLocalCustomSections());
-      setHiddenSlugs(readLocalHiddenSlugs());
-      setOverrides(readLocalOverrides());
-    });
+    setCustomSections(readLocalCustomSections());
+    setHiddenSlugs(readLocalHiddenSlugs());
+    setOverrides(readLocalOverrides());
 
     fetch("/api/admin/sections", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
@@ -154,92 +152,102 @@ function AddNumberFormInner() {
             return;
           }
         }
-        if (list.length > 0 && !townId) {
-          setTownId(String(list[0].id));
+        if (list.length > 0) {
+          setTownId((prev) => prev || String(list[0].id));
         }
       })
       .catch(() => null);
     return () => {
       active = false;
     };
-  }, [initialTown, townId]);
+  }, [initialTown]);
 
   const mergedSections = useMemo(() => {
-    const base = DIRECTORY_SECTIONS.map((s) => ({
-      slug: s.slug,
-      title: s.title,
-      malayalam: s.malayalam,
-      emoji: s.emoji,
-      categories: s.categories,
-    }));
+    const map = new Map<
+      string,
+      {
+        slug: string;
+        title: string;
+        malayalam: string;
+        emoji: string;
+        categories: string[];
+      }
+    >();
+
+    for (const s of DIRECTORY_SECTIONS) {
+      if (hiddenSlugs.includes(s.slug)) continue;
+      const ov = overrides[s.slug];
+      map.set(s.slug, {
+        slug: s.slug,
+        title: ov?.name || s.title,
+        malayalam: ov?.malayalam ?? s.malayalam,
+        emoji: ov?.emoji || s.emoji,
+        categories: s.categories,
+      });
+    }
+
+    for (const row of dbSections) {
+      if (row.parentSlug) continue;
+      if (hiddenSlugs.includes(row.slug)) continue;
+      const ov = overrides[row.slug];
+      const existing = map.get(row.slug);
+      map.set(row.slug, {
+        slug: row.slug,
+        title: ov?.name || row.title || existing?.title || row.slug,
+        malayalam: ov?.malayalam ?? row.titleMl ?? existing?.malayalam ?? row.title ?? row.slug,
+        emoji: ov?.emoji || row.emoji || existing?.emoji || "📌",
+        categories: existing?.categories?.length ? existing.categories : [row.slug],
+      });
+    }
 
     for (const c of customSections) {
       if (c.parentSlug) continue;
-      if (base.some((b) => b.slug === c.slug)) continue;
-      base.push({
+      if (hiddenSlugs.includes(c.slug)) continue;
+      if (map.has(c.slug)) continue;
+      const ov = overrides[c.slug];
+      map.set(c.slug, {
         slug: c.slug,
-        title: c.name,
-        malayalam: c.malayalam || c.name,
-        emoji: c.emoji || "📌",
-        categories: [c.slug as never],
+        title: ov?.name || c.name,
+        malayalam: ov?.malayalam ?? c.malayalam ?? c.name,
+        emoji: ov?.emoji || c.emoji || "📌",
+        categories: [c.slug],
       });
     }
 
-    const mappedDb = mapCustomMainSections(
-      dbSections.map((d, idx) => ({
-        id: d.id ?? idx + 1,
-        slug: d.slug,
-        title: d.title,
-        titleMl: d.titleMl || d.title,
-        parentSlug: d.parentSlug ?? null,
-        emoji: d.emoji || "📌",
-        isTownSpecific: Boolean(d.isTownSpecific),
-        sortOrder: 50,
-        isActive: d.isActive !== false,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      })),
-    );
-
-    for (const m of mappedDb) {
-      const existingIdx = base.findIndex((b) => b.slug === m.slug);
-      if (existingIdx >= 0) {
-        base[existingIdx] = {
-          ...base[existingIdx],
-          title: m.title || base[existingIdx].title,
-          malayalam: m.malayalam || m.title || base[existingIdx].malayalam,
-          emoji: m.emoji || base[existingIdx].emoji,
-        };
-      } else {
-        base.push({
-          slug: m.slug,
-          title: m.title,
-          malayalam: m.malayalam || m.title,
-          emoji: m.emoji || "📌",
-          categories: m.categories,
-        });
-      }
-    }
-
-    return base
-      .filter((s) => !hiddenSlugs.includes(s.slug))
-      .map((s) => {
-        const ov = overrides[s.slug];
-        return {
-          ...s,
-          title: ov?.name || s.title,
-          malayalam: ov?.malayalam ?? s.malayalam,
-          emoji: ov?.emoji || s.emoji,
-        };
-      });
+    return Array.from(map.values());
   }, [customSections, dbSections, hiddenSlugs, overrides]);
 
-  const activeSection =
-    mergedSections.find((s) => s.slug === sectionSlug) ?? mergedSections[0];
-  const resolvedCategory = activeSection?.categories?.[0] ?? activeSection?.slug ?? "shop";
+  const activeSection = useMemo(() => {
+    return (
+      mergedSections.find((s) => s.slug === sectionSlug) ??
+      mergedSections[0] ?? {
+        slug: sectionSlug || "shops",
+        title: sectionSlug || "Shops",
+        malayalam: sectionSlug || "കടകൾ",
+        emoji: "📌",
+        categories: [sectionSlug || "shop"],
+      }
+    );
+  }, [mergedSections, sectionSlug]);
+
+  const resolvedCategory = useMemo(() => {
+    const secSlug = activeSection?.slug || sectionSlug || "shops";
+    if (secSlug === "shops") return "shop";
+    if (secSlug === "services") return "service";
+    if (secSlug === "hotels") return "hotel";
+    if (secSlug === "hospitals") return "hospital";
+    return activeSection?.categories?.[0] || secSlug;
+  }, [activeSection, sectionSlug]);
 
   const [cmsSubSections, setCmsSubSections] = useState<
-    Array<{ slug: string; parentSlug: string; title: string; titleMl: string; emoji: string; badgeClass?: string }>
+    Array<{
+      slug: string;
+      parentSlug: string;
+      title: string;
+      titleMl: string;
+      emoji: string;
+      badgeClass?: string;
+    }>
   >([]);
 
   useEffect(() => {
@@ -247,7 +255,7 @@ function AddNumberFormInner() {
     const targetSec = encodeURIComponent(activeSection?.slug || sectionSlug || "service");
     const townParam = townId ? `&townId=${encodeURIComponent(String(townId))}` : "";
     fetch(`/api/cms-sections?section=${targetSec}${townParam}`, { cache: "no-store" })
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!active) return;
         if (data?.ok && Array.isArray(data.subSections)) {
@@ -328,9 +336,7 @@ function AddNumberFormInner() {
   }, [availableSubs, subCategory, initialSub]);
 
   useEffect(() => {
-    queueMicrotask(() => {
-      setSubCategory((prev) => (prev === effectiveSubCategory ? prev : effectiveSubCategory));
-    });
+    setSubCategory((prev) => (prev === effectiveSubCategory ? prev : effectiveSubCategory));
   }, [effectiveSubCategory]);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -353,20 +359,21 @@ function AddNumberFormInner() {
             name: name.trim(),
             mobile: phone.trim(),
             vehicleCategory,
-            vehicleNumber: vehicleNumber.trim() || "KL-00-XX-0000",
+            vehicleNumber: vehicleNumber.trim() || "KL 56 ",
             vehicleNotes: vehicleNotes.trim() || "Available",
-            townId: townId ? Number(townId) : null,
-            isActive: true,
+            townId: townId && !Number.isNaN(Number(townId)) ? Number(townId) : null,
+            isActive: false,
           }),
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
           throw new Error(data?.error || data?.message || "വാഹന നമ്പർ ചേർക്കാൻ കഴിഞ്ഞില്ല.");
         }
-        setSuccessMsg("വാഹന നമ്പർ വിജയകരമായി ചേർത്തു!");
+        setSuccessMsg("വാഹന നമ്പർ വിജയകരമായി ചേർത്തു! (Admin approval pending)");
       } else {
+        const chosenSub = subCategory || effectiveSubCategory || null;
         const finalNotes = [
-          subCategory ? `[SUB:${subCategory}]` : "",
+          chosenSub ? `[SUB:${chosenSub}]` : "",
           notes.trim(),
         ]
           .filter(Boolean)
@@ -380,11 +387,15 @@ function AddNumberFormInner() {
             name: name.trim(),
             phone: phone.trim(),
             category: resolvedCategory,
-            subCategory: subCategory || null,
-            serviceType: subCategory || null,
+            subCategory: chosenSub,
+            serviceType: chosenSub,
             address: address.trim() || "Nandi Bazar",
             notes: finalNotes || undefined,
-            townId: isGlobal ? null : (townId && !Number.isNaN(Number(townId)) ? Number(townId) : null),
+            townId: isGlobal
+              ? null
+              : townId && !Number.isNaN(Number(townId))
+                ? Number(townId)
+                : null,
             isGlobal,
           }),
         });
@@ -416,15 +427,16 @@ function AddNumberFormInner() {
     <AppShell
       title="നമ്പർ ചേർക്കുക (Add Number)"
       subtitle="കടകൾ, സർവ്വീസുകൾ അല്ലെങ്കിൽ വാഹന നമ്പറുകൾ ചേർക്കുക"
+      back={backHref}
     >
       <div className="mx-auto max-w-xl space-y-4">
         <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
           <button
             type="button"
             onClick={() => setEntryMode("directory")}
-            className={`rounded-xl px-3 py-2.5 text-xs font-extrabold transition ${
+            className={`rounded-xl px-3 py-2 text-xs font-extrabold transition ${
               entryMode === "directory"
-                ? "bg-emerald-700 text-white shadow"
+                ? "bg-emerald-700 text-white shadow-xs"
                 : "text-slate-700 hover:bg-slate-100"
             }`}
           >
@@ -433,9 +445,9 @@ function AddNumberFormInner() {
           <button
             type="button"
             onClick={() => setEntryMode("vehicle")}
-            className={`rounded-xl px-3 py-2.5 text-xs font-extrabold transition ${
+            className={`rounded-xl px-3 py-2 text-xs font-extrabold transition ${
               entryMode === "vehicle"
-                ? "bg-emerald-700 text-white shadow"
+                ? "bg-emerald-700 text-white shadow-xs"
                 : "text-slate-700 hover:bg-slate-100"
             }`}
           >
@@ -504,14 +516,14 @@ function AddNumberFormInner() {
             <>
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">
-                  വാഹന വിഭാഗം (Vehicle Category)
+                  വാഹന വിഭാഗം (Vehicle Type)
                 </label>
                 <select
                   value={vehicleCategory}
                   onChange={(e) => setVehicleCategory(e.target.value)}
                   className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900"
                 >
-                  {CATEGORIES.map((cat) => (
+                  {CATEGORY_META.map((cat) => (
                     <option key={cat.slug} value={cat.slug}>
                       {cat.emoji} {cat.name} ({cat.malayalam})
                     </option>
@@ -526,7 +538,18 @@ function AddNumberFormInner() {
                 <Input
                   value={vehicleNumber}
                   onChange={(e) => setVehicleNumber(e.target.value)}
-                  placeholder="ഉദാ: KL 56 A 1234"
+                  placeholder="KL 56 A 1234"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-bold text-slate-700">
+                  സർവ്വീസ് വിവരങ്ങൾ (Service Details)
+                </label>
+                <Input
+                  value={vehicleNotes}
+                  onChange={(e) => setVehicleNotes(e.target.value)}
+                  placeholder="Day & night service, route details..."
                 />
               </div>
             </>
@@ -534,13 +557,13 @@ function AddNumberFormInner() {
 
           <div>
             <label className="mb-1 block text-xs font-bold text-slate-700">
-              പേര് / സ്ഥാപനത്തിന്റെ പേര് *
+              {entryMode === "vehicle" ? "ഡ്രൈവർ / ഉടമയുടെ പേര് *" : "പേര് / സ്ഥാപനത്തിന്റെ പേര് *"}
             </label>
             <Input
-              required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="പേര് നൽകുക"
+              placeholder={entryMode === "vehicle" ? "പേര് നൽകുക" : "കടയുടെയോ സ്ഥാപനത്തിന്റെയോ പേര്"}
+              required
             />
           </div>
 
@@ -549,34 +572,33 @@ function AddNumberFormInner() {
               ഫോൺ നമ്പർ *
             </label>
             <Input
-              required
-              type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="10 അക്ക മൊബൈൽ നമ്പർ"
+              placeholder="98460 00000"
+              required
             />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-bold text-slate-700">
+              പ്രദേശം / ടൗൺ (Town)
+            </label>
+            <select
+              value={townId}
+              onChange={(e) => setTownId(e.target.value)}
+              disabled={isGlobal}
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 disabled:bg-slate-100"
+            >
+              {towns.map((t) => (
+                <option key={t.id} value={String(t.id)}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
           </div>
 
           {entryMode === "directory" ? (
             <>
-              <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
-                  പ്രദേശം / ടൗൺ (Town)
-                </label>
-                <select
-                  value={townId}
-                  onChange={(e) => setTownId(e.target.value)}
-                  disabled={isGlobal}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 disabled:bg-slate-100"
-                >
-                  {towns.map((t) => (
-                    <option key={t.id} value={String(t.id)}>
-                      {t.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
               <label className="flex items-center gap-2 text-xs font-bold text-slate-700">
                 <input
                   type="checkbox"
@@ -609,30 +631,15 @@ function AddNumberFormInner() {
                 />
               </div>
             </>
-          ) : (
-            <div>
-              <label className="mb-1 block text-xs font-bold text-slate-700">
-                സർവ്വീസ് വിവരങ്ങൾ (Notes)
-              </label>
-              <Input
-                value={vehicleNotes}
-                onChange={(e) => setVehicleNotes(e.target.value)}
-                placeholder="Day & night service"
-              />
-            </div>
-          )}
+          ) : null}
 
-          <div className="flex items-center justify-between gap-3 pt-2">
-            <Link
-              href={backHref}
-              className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-extrabold text-slate-700 hover:bg-slate-50"
-            >
-              റദ്ദാക്കുക
-            </Link>
-            <Button type="submit" disabled={submitting}>
-              {submitting ? "സേവ് ചെയ്യുന്നു..." : "നമ്പർ സമർപ്പിക്കുക"}
-            </Button>
-          </div>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full rounded-2xl bg-emerald-700 px-4 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-800 disabled:opacity-60"
+          >
+            {submitting ? "സേവ് ചെയ്യുന്നു..." : "നമ്പർ ചേർക്കുക (Submit)"}
+          </button>
         </form>
       </div>
     </AppShell>
@@ -643,15 +650,12 @@ export default function AddNumberPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-6 text-center text-sm font-semibold text-slate-600">
+        <div className="p-6 text-center text-sm font-bold text-slate-600">
           ലോഡ് ചെയ്യുന്നു...
         </div>
       }
     >
-      <AddNumberFormInner />
+      <AddNumberInner />
     </Suspense>
   );
 }
-
-
-

@@ -625,18 +625,7 @@ export function DirectoryList({
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-500 bg-white px-3.5 py-2.5">
-              <span >
-                ഈ വിഭാഗത്തിൽ പുതിയ നമ്പർ ചേർക്കണോ?
-              </span>
-              <a
-                href={`/add-number?section=${encodeURIComponent(section.slug)}&sub=${encodeURIComponent(selectedSub)}${selectedTownName ? `&town=${encodeURIComponent(selectedTownName)}` : ""}`}
-                className="rounded-xl border border-rose-400 bg-rose-50 px-3 py-1.5 text-xs font-extrabold text-rose-700 shadow-xs transition hover:bg-rose-100"
-              >
-                <span>＋</span>
-                <span>Add Number</span>
-              </a>
-            </div>
+            
           </div>
         );
       })() : null}
@@ -823,6 +812,7 @@ export function DirectoryList({
   );
 }
 export default DirectoryList;
+
 
 
 
