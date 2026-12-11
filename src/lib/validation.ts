@@ -1,4 +1,4 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 
 import { CATEGORY_SLUGS } from "@/lib/categories";
 import {
@@ -160,8 +160,24 @@ export const updateListingSchema = z
     sortOrder: z.number().int().min(0).max(999999).nullable().optional(),
   })
   .superRefine((data, ctx) => {
+    const vehicleSlugs = new Set([
+      "auto",
+      "car",
+      "goods",
+      "goods-vehicle",
+      "traveller",
+      "bus",
+      "vehicle",
+      "taxi",
+      "lorry",
+      "three-wheeler",
+      "two-wheeler",
+    ]);
     if (data.category === "service" && data.serviceType !== undefined) {
-      if (!data.serviceType || !SERVICE_TYPE_SLUGS.includes(data.serviceType)) {
+      const val = String(data.serviceType || "").trim().toLowerCase();
+      const isValidService = val && SERVICE_TYPE_SLUGS.includes(val as (typeof SERVICE_TYPE_SLUGS)[number]);
+      const isValidVehicle = val && vehicleSlugs.has(val);
+      if (!val || (!isValidService && !isValidVehicle)) {
         ctx.addIssue({
           code: "custom",
           path: ["serviceType"],
