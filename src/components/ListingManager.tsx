@@ -379,6 +379,10 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
   }
 
   function getSectionSubOptions(catSlug: string): SubCategoryMeta[] {
+    const clean = (catSlug || "").trim().toLowerCase();
+    if (clean === "vehicle" || clean === "nattu-vandi" || clean === "vehicles") {
+      return VEHICLE_SUB_OPTIONS;
+    }
     return getFilteredSubsForSection(catSlug);
   }
 
