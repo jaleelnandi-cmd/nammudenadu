@@ -51,7 +51,7 @@ export function DriverDirectoryList({
                     📌 {d.vehicleNotes}
                   </p>
                 ) : null}
-                <p className="mt-1 text-sm text-slate-700">
+                <p className="mt-1 text-sm font-extrabold tracking-wide text-slate-900 tabular-nums">
                   <MobileText mobile={d.mobile} />
                 </p>
               </div>
@@ -80,3 +80,4 @@ export function DriverDirectoryList({
     </ul>
   );
 }
+
