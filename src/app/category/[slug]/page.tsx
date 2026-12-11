@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { and, desc, eq, or, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
+
 
 import { DriverDirectoryList } from "@/components/DriverDirectoryList";
 import { TownBar } from "@/components/TownSelector";
@@ -44,7 +45,12 @@ export default async function CategoryPage({
       ),
     ];
     if (selectedTown) {
-      listingConditions.push(eq(directoryListings.townId, selectedTown.id));
+      listingConditions.push(
+        or(
+          eq(directoryListings.townId, selectedTown.id),
+          isNull(directoryListings.townId),
+        )!,
+      );
     }
 
     const listingRows = await db
