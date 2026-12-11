@@ -384,6 +384,8 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
       return VEHICLE_SUB_OPTIONS;
     }
     return getFilteredSubsForSection(catSlug);
+    }
+    return getFilteredSubsForSection(catSlug);
   }
 
     const [sectionOrder, setSectionOrder] = useState<string[]>(() => {
@@ -2257,6 +2259,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     </div>
   );
 }
+
 
 
 
