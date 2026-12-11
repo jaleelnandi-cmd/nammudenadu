@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { directoryListings, towns } from "@/db/schema";
 import { ApiError, fail, handleApiError, ok, parseJson } from "@/lib/api";
-import { isGlobalDirectoryCategory } from "@/lib/directory";
+import { isGlobalDirectoryCategory, SERVICE_TYPE_SLUGS } from "@/lib/directory";
 import { toDirectoryListingDTO } from "@/lib/dto";
 import { requireAdmin } from "@/lib/guards";
 import { updateListingSchema } from "@/lib/validation";
@@ -16,7 +16,7 @@ function parseId(raw: string) {
   return id;
 }
 
-/** PATCH /api/admin/listings/:id – edit listing details or toggle active. */
+/** PATCH /api/admin/listings/:id - edit listing details, move category/town, or toggle active. */
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -24,7 +24,17 @@ export async function PATCH(
   try {
     await requireAdmin();
     const id = parseId((await params).id);
-    const data = await parseJson(req, updateListingSchema);
+    const rawBody = (await req.clone().json().catch(() => ({}))) as Record<string, unknown>;
+
+    const sanitizedBody: Record<string, unknown> = { ...rawBody };
+    if (
+      typeof sanitizedBody.serviceType === "string" &&
+      !SERVICE_TYPE_SLUGS.includes(sanitizedBody.serviceType as (typeof SERVICE_TYPE_SLUGS)[number])
+    ) {
+      sanitizedBody.serviceType = null;
+    }
+
+    const data = updateListingSchema.parse(sanitizedBody);
 
     const [existing] = await db
       .select()
@@ -36,14 +46,20 @@ export async function PATCH(
 
     const nextCategory = data.category ?? existing.category;
     const nextIsGlobal = isGlobalDirectoryCategory(nextCategory);
-    const nextTownId = nextIsGlobal
+
+    let nextTownId = nextIsGlobal
       ? null
       : data.townId !== undefined
         ? data.townId
         : existing.townId;
 
     if (!nextIsGlobal && !nextTownId) {
-      throw new ApiError(400, "Shops must be assigned to a specific town/village.");
+      const [firstTown] = await db.select({ id: towns.id }).from(towns).limit(1);
+      nextTownId = firstTown?.id ?? null;
+    }
+
+    if (!nextIsGlobal && !nextTownId) {
+      throw new ApiError(400, "Please select a town/village for this listing.");
     }
 
     if (nextTownId !== null) {
@@ -56,7 +72,11 @@ export async function PATCH(
     }
 
     const nextServiceType =
-      data.serviceType !== undefined ? data.serviceType : existing.serviceType;
+      data.serviceType !== undefined
+        ? data.serviceType
+        : nextCategory === "service"
+          ? existing.serviceType
+          : null;
 
     const patch: Partial<typeof directoryListings.$inferInsert> = {
       updatedAt: new Date(),

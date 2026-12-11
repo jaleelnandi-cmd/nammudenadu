@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -372,17 +372,27 @@ function AddNumberInner() {
     setSubmitting(true);
     try {
       if (entryMode === "vehicle") {
-        const res = await fetch("/api/drivers", {
+        const vNotes = [
+          vehicleCategory ? `[SUB:${vehicleCategory}]` : "",
+          vehicleNotes.trim() || "Available",
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .trim();
+
+        const res = await fetch("/api/directory", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             name: name.trim(),
-            mobile: phone.trim(),
-            vehicleCategory,
-            vehicleNumber: vehicleNumber.trim() || "KL 56 ",
-            vehicleNotes: vehicleNotes.trim() || "Available",
+            phone: phone.trim(),
+            category: vehicleCategory || "vehicle",
+            subCategory: vehicleCategory || null,
+            serviceType: vehicleCategory || null,
+            address: vehicleNumber.trim() || "KL 56 ",
+            notes: vNotes || undefined,
             townId: townId && !Number.isNaN(Number(townId)) ? Number(townId) : null,
-            isActive: false,
+            isGlobal: false,
           }),
         });
         const data = await res.json().catch(() => ({}));
