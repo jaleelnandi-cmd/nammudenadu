@@ -1,11 +1,11 @@
-﻿import { notFound } from "next/navigation";
-import { and, desc, eq, isNull, or } from "drizzle-orm";
+import { notFound } from "next/navigation";
+import { and, desc, eq, or } from "drizzle-orm";
 
 import { DriverDirectoryList } from "@/components/DriverDirectoryList";
 import { TownBar } from "@/components/TownSelector";
 import { AppShell, EmptyState } from "@/components/ui";
 import { db } from "@/db";
-import { drivers, towns } from "@/db/schema";
+import { directoryListings, drivers, towns } from "@/db/schema";
 import { ensureSeeded } from "@/db/seed";
 import { getCategory } from "@/lib/categories";
 import type { DriverContact } from "@/lib/types";
@@ -30,15 +30,54 @@ export default async function CategoryPage({
   const { towns: townList, selectedTown, hasExplicitSelection } =
     await resolveServerTown(queryTown);
 
-  const conditions = [
+  // 1) Primary unified source: directoryListings (same single route & format as Shops / Services)
+  const listingConditions = [
+    eq(directoryListings.isActive, true),
+    or(
+      eq(directoryListings.category, category.slug),
+      eq(directoryListings.subCategory, category.slug),
+      eq(directoryListings.serviceType, category.slug),
+    ),
+  ];
+  if (selectedTown) {
+    listingConditions.push(eq(directoryListings.townId, selectedTown.id));
+  }
+
+  const listingRows = await db
+    .select({
+      listing: directoryListings,
+      town: {
+        name: towns.name,
+        nameMl: towns.nameMl,
+      },
+    })
+    .from(directoryListings)
+    .leftJoin(towns, eq(directoryListings.townId, towns.id))
+    .where(and(...listingConditions))
+    .orderBy(desc(directoryListings.id));
+
+  const fromListings: DriverContact[] = listingRows.map(({ listing, town }) => ({
+    id: listing.id,
+    name: listing.name,
+    mobile: listing.phone,
+    vehicleNumber: listing.address || category.name,
+    vehicleNotes: listing.notes ?? null,
+    vehicleCategory: category.slug,
+    townId: listing.townId ?? null,
+    townName: town?.name ?? null,
+    townNameMl: town?.nameMl ?? null,
+  }));
+
+  // 2) Existing drivers table rows (normalized to the exact same format)
+  const driverConditions = [
     eq(drivers.vehicleCategory, category.slug),
     eq(drivers.isActive, true),
   ];
   if (selectedTown) {
-    conditions.push(eq(drivers.townId, selectedTown.id));
+    driverConditions.push(eq(drivers.townId, selectedTown.id));
   }
 
-  const rows = await db
+  const driverRows = await db
     .select({
       driver: {
         id: drivers.id,
@@ -56,11 +95,11 @@ export default async function CategoryPage({
     })
     .from(drivers)
     .leftJoin(towns, eq(drivers.townId, towns.id))
-    .where(and(...conditions))
+    .where(and(...driverConditions))
     .orderBy(desc(drivers.id));
 
-  const list: DriverContact[] = rows.map(({ driver, town }) => ({
-    id: driver.id,
+  const fromDrivers: DriverContact[] = driverRows.map(({ driver, town }) => ({
+    id: driver.id + 100000,
     name: driver.name,
     mobile: driver.mobile,
     vehicleNumber: driver.vehicleNumber,
@@ -70,6 +109,15 @@ export default async function CategoryPage({
     townName: town?.name ?? null,
     townNameMl: town?.nameMl ?? null,
   }));
+
+  const seenPhones = new Set<string>();
+  const list: DriverContact[] = [...fromListings, ...fromDrivers].filter((entry) => {
+    const key = String(entry.mobile || "").replace(/\D+/g, "");
+    if (!key) return true;
+    if (seenPhones.has(key)) return false;
+    seenPhones.add(key);
+    return true;
+  });
 
   const townQuery = selectedTown
     ? `?town=${encodeURIComponent(selectedTown.slug)}`
@@ -86,7 +134,7 @@ export default async function CategoryPage({
       title={category.name}
       subtitle={
         selectedTown
-          ? `${category.subtitle} · ${selectedTown.name}`
+          ? `${category.subtitle} � ${selectedTown.name}`
           : category.subtitle
       }
       back={`/nattu-vandi${townQuery}`}
@@ -114,26 +162,25 @@ export default async function CategoryPage({
 
       <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5">
         <span className="text-xs font-bold text-emerald-950">
-          പുതിയ വാഹനം / നമ്പർ ചേർക്കണോ?
+          ????? ????? / ????? ?????????
         </span>
         <a
           href={addHref}
-          className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-emerald-700 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-800"
+          className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-700"
         >
-          <span>＋</span>
-          <span>Add Number</span>
+          + ????????
         </a>
       </div>
 
       {list.length === 0 ? (
         <EmptyState
           emoji={category.emoji}
-          title={`No ${category.name.toLowerCase()} numbers yet`}
-          text={
+          title={
             selectedTown
-              ? `No active numbers added for ${selectedTown.name}.`
-              : "No active numbers added in this category yet."
+              ? `No ${category.name.toLowerCase()} listed in ${selectedTown.name}`
+              : `No ${category.name.toLowerCase()} listed yet`
           }
+          text="Use the button above to add a number to this category."
         />
       ) : (
         <DriverDirectoryList category={category} initialDrivers={list} />
