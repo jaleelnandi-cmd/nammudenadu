@@ -223,10 +223,10 @@ export default async function HomePage({
         <div className="grid grid-cols-2 gap-2">
           <CardLaunchLink
             href={`/nattu-vandi${townParam}`} title="നാട്ടുവണ്ടി" tone="blue"
-            className="group flex flex-col justify-between rounded-2xl border border-emerald-300 bg-emerald-50/95 p-2.5 text-slate-900 shadow-sm backdrop-blur-[2px] transition duration-150 hover:border-emerald-700 hover:bg-emerald-200 focus-visible:border-emerald-800 focus-visible:bg-emerald-200 active:border-2 active:border-emerald-900 active:bg-emerald-300 active:scale-[0.97] dark:border-emerald-700/80 dark:bg-emerald-950/90 dark:text-slate-100 dark:hover:border-emerald-400 dark:hover:bg-emerald-900 dark:active:border-2 dark:active:border-emerald-300 dark:active:bg-emerald-800"
+            className="group flex h-full flex-col justify-center rounded-2xl border border-emerald-300 bg-emerald-50/95 px-3 py-2.5 text-slate-900 shadow-sm backdrop-blur-[2px] transition duration-150 hover:border-emerald-700 hover:bg-emerald-200 focus-visible:border-emerald-800 focus-visible:bg-emerald-200 active:border-2 active:border-emerald-900 active:bg-emerald-300 active:scale-[0.97] dark:border-emerald-700/80 dark:bg-emerald-950/90 dark:text-slate-100 dark:hover:border-emerald-400 dark:hover:bg-emerald-900 dark:active:border-2 dark:active:border-emerald-300 dark:active:bg-emerald-800"
           >
-            <div className="flex items-center justify-between gap-1.5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1 shadow-xs dark:bg-emerald-900/90">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs dark:bg-emerald-900/90">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/auto.png"
@@ -234,45 +234,43 @@ export default async function HomePage({
                   className="max-h-full max-w-full object-contain"
                 />
               </span>
-
-            </div>
-            <div className="mt-2">
-              <span className="block text-sm font-extrabold leading-snug text-slate-900 group-active:text-emerald-950 dark:text-white dark:group-active:text-emerald-100">
-                {VEHICLE_HUB_NAME}
-              </span>
-              <span className="block text-[11px] font-semibold text-slate-700 group-active:text-emerald-900 dark:text-emerald-200/80">
-                {VEHICLE_HUB_NAME_EN} · Vehicles
-              </span>
+              <div className="min-w-0">
+                <span className="block truncate text-sm font-extrabold leading-tight text-slate-900 group-active:text-emerald-950 dark:text-white dark:group-active:text-emerald-100">
+                  {VEHICLE_HUB_NAME}
+                </span>
+                <span className="mt-0.5 block truncate text-[10px] font-semibold leading-tight text-slate-700 group-active:text-emerald-900 dark:text-emerald-200/80">
+                  {VEHICLE_HUB_NAME_EN} · Vehicles
+                </span>
+              </div>
             </div>
           </CardLaunchLink>
 
           {resolvedShopSec ? (
             <Link
               href={`${resolvedShopSec.href}${townParam}`}
-              className="group flex flex-col justify-between rounded-2xl border border-teal-300 bg-teal-50/95 p-2.5 text-slate-900 shadow-sm backdrop-blur-[2px] transition duration-150 hover:border-teal-700 hover:bg-teal-200 focus-visible:border-teal-800 focus-visible:bg-teal-200 active:border-2 active:border-teal-900 active:bg-teal-300 active:scale-[0.97] dark:border-teal-700/80 dark:bg-teal-950/90 dark:text-slate-100 dark:hover:border-teal-400 dark:hover:bg-teal-900 dark:active:border-2 dark:active:border-teal-300 dark:active:bg-teal-800"
+              className="group flex h-full flex-col justify-center rounded-2xl border border-teal-300 bg-teal-50/95 px-3 py-2.5 text-slate-900 shadow-sm backdrop-blur-[2px] transition duration-150 hover:border-teal-700 hover:bg-teal-200 focus-visible:border-teal-800 focus-visible:bg-teal-200 active:border-2 active:border-teal-900 active:bg-teal-300 active:scale-[0.97] dark:border-teal-700/80 dark:bg-teal-950/90 dark:text-slate-100 dark:hover:border-teal-400 dark:hover:bg-teal-900 dark:active:border-2 dark:active:border-teal-300 dark:active:bg-teal-800"
             >
-              <div className="flex items-center justify-between gap-1.5">
+              <div className="flex items-center gap-2.5">
                 <span
                   aria-hidden="true"
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${resolvedShopSec.gradient} text-xl text-slate-900 shadow-sm`}
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${resolvedShopSec.gradient} text-lg text-slate-900 shadow-sm`}
                 >
                   {resolvedShopSec.emoji}
                 </span>
-
-              </div>
-              <div className="mt-2">
-                <span className="block text-sm font-extrabold leading-snug text-slate-900 group-active:text-teal-950 dark:text-white dark:group-active:text-teal-100">
-                  {resolvedShopSec.malayalam}
-                </span>
-                <span className="block text-[11px] font-semibold text-slate-700 group-active:text-teal-900 dark:text-teal-200/80">
-                  {resolvedShopSec.title}
-                </span>
+                <div className="min-w-0">
+                  <span className="block break-words text-[13px] font-extrabold leading-snug text-slate-900 group-active:text-teal-950 dark:text-white dark:group-active:text-teal-100">
+                    {resolvedShopSec.malayalam}
+                  </span>
+                  <span className="mt-0.5 block truncate text-[10px] font-semibold leading-tight text-slate-700 group-active:text-teal-900 dark:text-teal-200/80">
+                    {resolvedShopSec.title}
+                  </span>
+                </div>
               </div>
             </Link>
           ) : null}
         </div>
 
-        <div className="mb-2 mt-4 flex items-center justify-between">
+        <div className="mb-1.5 mt-3.5 flex items-center justify-between">
           <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700 dark:text-slate-300">
             🌐 Common Across All Towns
           </h2>
@@ -281,12 +279,8 @@ export default async function HomePage({
           </span>
         </div>
 
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid auto-rows-fr grid-cols-3 gap-1.5">
           {resolvedGlobalSections.map((sec, idx) => {
-            const total = sec.categories.reduce(
-              (acc, c) => acc + (countByCat.get(normSlug(c)) ?? 0),
-              0,
-            );
             const href = selectedTown ? `${sec.href}${townParam}` : sec.href;
 
             const rowThemes = [
@@ -302,23 +296,23 @@ export default async function HomePage({
               <Link
                 key={sec.slug}
                 href={href}
-                className={`group flex flex-col items-center justify-between rounded-2xl border px-2 py-2.5 text-center text-slate-900 shadow-sm backdrop-blur-[2px] transition duration-150 active:scale-[0.97] dark:text-slate-100 ${rowTheme}`}
+                className={`group flex h-full min-h-[96px] flex-col items-center justify-center rounded-2xl border px-2 py-2.5 text-center text-slate-900 shadow-sm backdrop-blur-[2px] transition duration-150 active:scale-[0.97] dark:text-slate-100 ${rowTheme}`}
               >
                 <span
                   aria-hidden="true"
-                  className={`inline-flex h-10 min-w-10 max-w-full flex-nowrap items-center justify-center gap-0.5 whitespace-nowrap rounded-xl bg-gradient-to-br ${sec.gradient} px-2 text-lg leading-none text-slate-900 shadow-sm`}
+                  className={`inline-flex h-8 min-w-8 max-w-full flex-nowrap items-center justify-center gap-0.5 whitespace-nowrap rounded-lg bg-gradient-to-br ${sec.gradient} px-1.5 text-sm leading-none text-slate-900 shadow-sm`}
                 >
                   {sec.emoji}
                 </span>
                 <div className="mt-1.5 min-w-0 w-full">
-                  <span className="block break-words text-xs font-extrabold leading-tight text-slate-900 group-active:font-black dark:text-white">
+                  <span className="block break-words text-[10.5px] font-extrabold leading-[1.15] text-slate-900 group-active:font-black dark:text-white">
                     {["school","schools"].includes(sec.slug) ? "വിദ്യാഭ്യാസം" : sec.shortMl}
                   </span>
-                  <span className="block break-words text-[10px] font-semibold leading-tight text-slate-700 group-active:text-slate-950 dark:text-slate-300 dark:group-active:text-white">
+                  <span className="mt-0.5 block break-words text-[8.5px] font-semibold leading-[1.1] text-slate-700 group-active:text-slate-950 dark:text-slate-300 dark:group-active:text-white">
                     {sec.shortTitle}
                   </span>
                 </div>
-                </Link>
+              </Link>
             );
           })}
         </div>
@@ -330,6 +324,7 @@ export default async function HomePage({
     </div>
   );
 }
+
 
 
 
