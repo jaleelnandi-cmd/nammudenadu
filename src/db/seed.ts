@@ -46,6 +46,9 @@ async function ensureSchema() {
     ALTER TYPE public.directory_category ADD VALUE IF NOT EXISTS 'service';
   `);
   await db.execute(sql`
+    ALTER TYPE public.directory_category ADD VALUE IF NOT EXISTS 'vehicles';
+  `);
+  await db.execute(sql`
     DO $$ BEGIN
       CREATE TYPE public.booking_status AS ENUM ('open', 'locked', 'completed', 'cancelled');
     EXCEPTION WHEN duplicate_object THEN NULL; END $$;
