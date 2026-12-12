@@ -329,16 +329,6 @@ export default async function HomePage({
             );
           })}
         </div>
-                    {sec.shortTitle}
-                  </span>
-                </div>
-                <span className="mt-1 rounded-full bg-white/85 px-1.5 py-0.5 text-[10px] font-bold text-slate-800 group-hover:bg-slate-900 group-hover:text-white group-active:bg-slate-950 group-active:text-white">
-                  {total}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
       </main>
 
       <div className="relative z-10">
@@ -347,5 +337,10 @@ export default async function HomePage({
     </div>
   );
 }
+
+
+
+
+
 
 
