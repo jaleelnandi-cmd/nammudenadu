@@ -318,10 +318,7 @@ export default async function HomePage({
                     {sec.shortTitle}
                   </span>
                 </div>
-                <span className="mt-1 rounded-full bg-white/85 px-1.5 py-0.5 text-[10px] font-bold text-slate-800 group-hover:bg-slate-900 group-hover:text-white group-active:bg-slate-950 group-active:text-white dark:bg-slate-800/90 dark:text-slate-200 dark:group-hover:bg-white dark:group-hover:text-slate-950">
-                  {total}
-                </span>
-              </Link>
+                </Link>
             );
           })}
         </div>
@@ -333,6 +330,7 @@ export default async function HomePage({
     </div>
   );
 }
+
 
 
 
