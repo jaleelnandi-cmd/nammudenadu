@@ -13,6 +13,20 @@ import {
 import type { DirectoryListingDTO } from "@/lib/types";
 import { displayPhone } from "@/lib/utils";
 
+function extractVehicleWorkingTime(notes?: string | null): string {
+  if (!notes) return "";
+  const cleaned = notes
+    .replace(/\[SUB:[^\]]*\]/gi, "")
+    .replace(/\[VEH:[^\]]*\]/gi, "")
+    .trim();
+  if (!cleaned) return "";
+  const lower = cleaned.toLowerCase();
+  if (lower.includes("day") && lower.includes("night")) return "🕒 Day & Night";
+  if (lower.includes("night")) return "🌙 Night Only";
+  if (lower.includes("day")) return "☀️ Day Only";
+  return `🕒 ${cleaned}`;
+}
+
 type ListingWithMedia = DirectoryListingDTO & {
   sortOrder?: number | null;
   displayOrder?: number | null;
