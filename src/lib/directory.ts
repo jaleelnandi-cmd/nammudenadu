@@ -331,6 +331,80 @@ export function getServiceType(
 }
 
 /** Merge built-in sub-sections with custom sub-sections created by Admin */
+
+const EXTRA_BUILT_IN_SUB_CATEGORIES: Record<string, Array<{ slug: string; name: string; malayalam: string; emoji: string; badgeClass?: string }>> = {
+  government: [
+    { slug: "panchayat_office", name: "Panchayat / Municipality", malayalam: "പഞ്ചായത്ത് / മുൻസിപ്പാലിറ്റി", emoji: "🏛️" },
+    { slug: "village_office", name: "Village Office", malayalam: "വില്ലേജ് ഓഫീസ്", emoji: "📄" },
+    { slug: "krishi_bhavan", name: "Krishi Bhavan", malayalam: "കൃഷിഭവൻ", emoji: "🌾" },
+    { slug: "post_office", name: "Post Office", malayalam: "പോസ്റ്റ് ഓഫീസ്", emoji: "✉️" },
+    { slug: "police_fire", name: "Police / Fire / Revenue", malayalam: "പോലീസ് / ഫയർ / റവന്യൂ", emoji: "🛡️" },
+    { slug: "other_govt", name: "Other Government Office", malayalam: "മറ്റ് സർക്കാർ ഓഫീസുകൾ", emoji: "🏢" },
+  ],
+  school: [
+    { slug: "lps_ups", name: "LP / UP School", malayalam: "എൽ.പി / യു.പി സ്കൂൾ", emoji: "🎒" },
+    { slug: "high_school", name: "High School / HSS", malayalam: "ഹൈസ്കൂൾ / ഹയർ സെക്കൻഡറി", emoji: "🏫" },
+    { slug: "college", name: "College / Poly / ITI", malayalam: "കോളേജ് / പോളി / ഐ.ടി.ഐ", emoji: "🎓" },
+    { slug: "tuition_coaching", name: "Tuition / Coaching Centre", malayalam: "ട്യൂഷൻ / കോച്ചിംഗ് സെന്റർ", emoji: "📚" },
+    { slug: "anganwadi_preschool", name: "Anganwadi / Pre-School", malayalam: "അങ്കണവാടി / പ്രീ-സ്കൂൾ", emoji: "🧸" },
+  ],
+  hospital: [
+    { slug: "govt_hospital_phc", name: "Govt Hospital / PHC / CHC", malayalam: "സർക്കാർ ആശുപത്രി / പി.എച്ച്.സി", emoji: "🏥" },
+    { slug: "private_hospital", name: "Private Hospital", malayalam: "സ്വകാര്യ ആശുപത്രി", emoji: "🏨" },
+    { slug: "clinic_doctor", name: "Clinic / Doctor", malayalam: "ക്ലിനിക്ക് / ഡോക്ടർ", emoji: "🩺" },
+    { slug: "ayurveda_homeo", name: "Ayurveda / Homeo", malayalam: "ആയുർവേദം / ഹോമിയോ", emoji: "🌿" },
+    { slug: "lab_scan_ambulance", name: "Lab / Scan / Ambulance", malayalam: "ലാബ് / സ്കാൻ / ആംബുലൻസ്", emoji: "🚑" },
+  ],
+  hotel: [
+    { slug: "restaurant_meals", name: "Restaurant / Meals", malayalam: "റസ്റ്റോറന്റ് / ഭക്ഷണശാല", emoji: "🍽️" },
+    { slug: "tea_shop_snacks", name: "Tea Shop / Snacks", malayalam: "ചായക്കട / ലഘുഭക്ഷണം", emoji: "☕" },
+    { slug: "biriyani_fastfood", name: "Biriyani / Fast Food", malayalam: "ബിരിയാണി / ഫാസ്റ്റ് ഫുഡ്", emoji: "🍛" },
+    { slug: "bakery_juice", name: "Juice / Cool Bar / Cafe", malayalam: "ജ്യൂസ് / കൂൾബാർ / കഫേ", emoji: "🥤" },
+    { slug: "catering_lodge", name: "Catering / Lodge", malayalam: "കാറ്ററിംഗ് / ലോഡ്ജ്", emoji: "🛎️" },
+  ],
+  emergency: [
+    { slug: "police", name: "Police", malayalam: "പോലീസ്", emoji: "🚓" },
+    { slug: "fire_force", name: "Fire & Rescue", malayalam: "ഫയർ ഫോഴ്സ്", emoji: "🚒" },
+    { slug: "ambulance", name: "Ambulance", malayalam: "ആംബുലൻസ്", emoji: "🚑" },
+    { slug: "blood_help", name: "Blood / Medical Help", malayalam: "രക്തദാനം / മെഡിക്കൽ സഹായം", emoji: "🩸" },
+    { slug: "kseb_water_disaster", name: "KSEB / Water / Disaster", malayalam: "കെ.എസ്.ഇ.ബി / വാട്ടർ / ദുരന്തനിവാരണം", emoji: "⚡" },
+  ],
+  representatives: [
+    { slug: "panchayat_member", name: "Panchayat / Ward Member", malayalam: "പഞ്ചായത്ത് / വാർഡ് മെമ്പർ", emoji: "🙋" },
+    { slug: "mla_mp", name: "MLA / MP / Block / District", malayalam: "എം.എൽ.എ / എം.പി / ജില്ലാ-ബ്ലോക്ക്", emoji: "🏛️" },
+    { slug: "public_leader", name: "Public / Committee Leader", malayalam: "പൊതുപ്രവർത്തകർ / സമിതി", emoji: "🤝" },
+  ],
+  home_products: [
+    { slug: "furniture", name: "Furniture", malayalam: "ഫർണിച്ചർ", emoji: "🛋️" },
+    { slug: "home_appliances", name: "Home Appliances", malayalam: "വീട്ടുപകരണങ്ങൾ", emoji: "🔌" },
+    { slug: "water_filter_solar", name: "Water Filter / Solar / Inverter", malayalam: "വാട്ടർ ഫിൽറ്റർ / സോളാർ / ഇൻവെർട്ടർ", emoji: "💧" },
+    { slug: "sanitary_tiles", name: "Tiles / Sanitary / Paint", malayalam: "ടൈൽസ് / സാനിറ്ററി / പെയിന്റ്", emoji: "🧱" },
+  ],
+  institutions_finance: [
+    { slug: "bank", name: "Bank", malayalam: "ബാങ്ക്", emoji: "🏦" },
+    { slug: "cooperative_society", name: "Co-operative Society", malayalam: "സഹകരണ സംഘം", emoji: "🏛️" },
+    { slug: "ksfe_chitty_finance", name: "KSFE / Finance / Loan", malayalam: "കെ.എസ്.എഫ്.ഇ / ഫിനാൻസ് / ലോൺ", emoji: "💰" },
+    { slug: "insurance_csc", name: "Insurance / CSC / Akshaya", malayalam: "ഇൻഷുറൻസ് / സി.എസ്.സി / അക്ഷയ", emoji: "🧾" },
+  ],
+  places_of_worship: [
+    { slug: "mosque", name: "Mosque / Masjid", malayalam: "മസ്ജിദ് / പള്ളി", emoji: "🕌" },
+    { slug: "temple", name: "Temple", malayalam: "ക്ഷേത്രം", emoji: "🛕" },
+    { slug: "church", name: "Church", malayalam: "പള്ളി / ചർച്ച്", emoji: "⛪" },
+    { slug: "other_worship", name: "Other Worship Place", malayalam: "മറ്റ് ആരാധനാലയങ്ങൾ", emoji: "🕯️" },
+  ],
+  entertainment: [
+    { slug: "turf_sports", name: "Turf / Sports Club", malayalam: "ടർഫ് / സ്പോർട്സ് ക്ലബ്ബ്", emoji: "⚽" },
+    { slug: "auditorium_hall", name: "Auditorium / Convention Hall", malayalam: "ഓഡിറ്റോറിയം / കൺവെൻഷൻ ഹാൾ", emoji: "🏛️" },
+    { slug: "park_library_arts", name: "Library / Arts & Cultural", malayalam: "ലൈബ്രറി / കലാ-സാംസ്കാരികം", emoji: "📖" },
+    { slug: "event_media", name: "Events / Photography / Media", malayalam: "ഇവന്റ്സ് / ഫോട്ടോഗ്രാഫി", emoji: "📸" },
+  ],
+  palliative_care: [
+    { slug: "palliative_unit", name: "Palliative Care Unit", malayalam: "പാലിയേറ്റീവ് കെയർ യൂണിറ്റ്", emoji: "💚" },
+    { slug: "home_nursing", name: "Home Nurse / Caretaker", malayalam: "ഹോം നഴ്സ് / കെയർടേക്കർ", emoji: "🩺" },
+    { slug: "medical_equipment_loan", name: "Wheelchair / Bed / Equipment", malayalam: "വീൽചെയർ / മെഡിക്കൽ ഉപകരണങ്ങൾ", emoji: "♿" },
+  ],
+};
+
 export function getSubCategoriesForCategory(
   categorySlug: string,
   customSections: DirectorySection[] = [],
@@ -342,7 +416,15 @@ export function getSubCategoriesForCategory(
         ? "service"
         : categorySlug === "hospitals"
           ? "hospital"
-          : categorySlug;
+          : categorySlug === "schools"
+            ? "school"
+            : categorySlug === "hotels"
+              ? "hotel"
+              : categorySlug === "places-of-worship"
+                ? "places_of_worship"
+                : categorySlug === "palliative-care"
+                  ? "palliative_care"
+                  : categorySlug;
 
   const builtIn: SubCategoryMeta[] =
     normalizedCat === "shop"
@@ -356,7 +438,14 @@ export function getSubCategoriesForCategory(
             emoji: s.emoji,
             badgeClass: s.badgeClass,
           }))
-        : [];
+        : (EXTRA_BUILT_IN_SUB_CATEGORIES[normalizedCat] || []).map((item) => ({
+            slug: item.slug,
+            parentCategory: normalizedCat,
+            name: item.name,
+            malayalam: item.malayalam,
+            emoji: item.emoji,
+            badgeClass: item.badgeClass || "bg-slate-100 text-slate-800 ring-slate-200",
+          }));
 
   const customForCat: SubCategoryMeta[] = customSections
     .filter(
