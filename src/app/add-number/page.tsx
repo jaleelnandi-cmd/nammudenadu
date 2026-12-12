@@ -243,9 +243,9 @@ function AddNumberInner() {
     Array<{
       slug: string;
       parentSlug: string;
-      title: string;
-      titleMl: string;
-      emoji: string;
+      title?: string;
+      titleMl?: string;
+      emoji?: string;
       badgeClass?: string;
     }>
   >([]);
@@ -303,23 +303,23 @@ function AddNumberInner() {
       });
     }
 
+    if (cmsSubSections.length > 0 && resolvedCategory !== "shop" && resolvedCategory !== "service") {
+      map.clear();
+    }
     for (const s of cmsSubSections) {
       if (!s?.slug || hiddenSlugs.includes(s.slug)) continue;
       if (resolvedCategory === "shop" && s.slug === "school") continue;
-      if (map.has(s.slug)) continue;
       const ov = overrides[s.slug];
       const dbRow = dbBySlug.get(s.slug);
       const customRow = customBySlug.get(s.slug);
-      const engName = ov?.name || s.title || dbRow?.title || customRow?.name || s.slug;
-      const mlName = ov?.malayalam ?? s.titleMl ?? dbRow?.titleMl ?? customRow?.malayalam ?? engName;
-      const em = ov?.emoji || s.emoji || dbRow?.emoji || customRow?.emoji || "📌";
+      const existing = map.get(s.slug);
       map.set(s.slug, {
         slug: s.slug,
-        name: engName,
-        malayalam: mlName,
-        emoji: em,
         parentCategory: resolvedCategory,
-        badgeClass: s.badgeClass || "bg-slate-100 text-slate-700",
+        name: ov?.name ?? dbRow?.title ?? customRow?.name ?? s.title ?? existing?.name ?? s.slug,
+        malayalam: ov?.malayalam ?? dbRow?.titleMl ?? customRow?.malayalam ?? s.titleMl ?? existing?.malayalam ?? s.title ?? s.slug,
+        emoji: ov?.emoji || dbRow?.emoji || customRow?.emoji || s.emoji || existing?.emoji || "📌",
+        badgeClass: s.badgeClass || existing?.badgeClass || "bg-emerald-100 text-emerald-800 ring-emerald-200",
       });
     }
 
