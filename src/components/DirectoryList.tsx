@@ -747,7 +747,18 @@ export function DirectoryList({
                         </button>
                       ) : null}
 
-                      <a
+                      {String(activeCategory || category || item?.category || "").toLowerCase() === "vehicles" ? (
+  extractVehicleWorkingTime(item?.notes) ? (
+    <span className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-950">
+      {extractVehicleWorkingTime(item?.notes)}
+    </span>
+  ) : (
+    <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600">
+      🕒 Working hours not specified
+    </span>
+  )
+) : (
+  <a
                         href={mapsHref}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -756,6 +767,7 @@ export function DirectoryList({
                         <span>🗺️</span>
                         <span>Google Map Route</span>
                       </a>
+)}
                     </div>
                   </div>
                 </div>
