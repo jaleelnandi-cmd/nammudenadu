@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+﻿import { asc, eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import {
@@ -208,6 +208,46 @@ const DEFAULT_SUB_SECTIONS: UnifiedSubSection[] = [
     emoji: "🛠️",
     badgeClass: "bg-violet-100 text-violet-800 ring-violet-200",
   },
+  {
+    slug: "auto",
+    parentSlug: "vehicles",
+    title: "Auto Rickshaw",
+    titleMl: "ഓട്ടോ",
+    emoji: "🛺",
+    badgeClass: "bg-amber-100 text-amber-800 ring-amber-200",
+  },
+  {
+    slug: "car",
+    parentSlug: "vehicles",
+    title: "Car / Taxi",
+    titleMl: "കാർ",
+    emoji: "🚗",
+    badgeClass: "bg-sky-100 text-sky-800 ring-sky-200",
+  },
+  {
+    slug: "goods-vehicle",
+    parentSlug: "vehicles",
+    title: "Goods Vehicle",
+    titleMl: "ഗുഡ്സ് വെഹിക്കിൾ",
+    emoji: "🚚",
+    badgeClass: "bg-orange-100 text-orange-800 ring-orange-200",
+  },
+  {
+    slug: "bus",
+    parentSlug: "vehicles",
+    title: "Bus",
+    titleMl: "ബസ്",
+    emoji: "🚌",
+    badgeClass: "bg-emerald-100 text-emerald-800 ring-emerald-200",
+  },
+  {
+    slug: "traveller",
+    parentSlug: "vehicles",
+    title: "Traveller & Van",
+    titleMl: "ട്രാവലർ / വാൻ",
+    emoji: "🚐",
+    badgeClass: "bg-indigo-100 text-indigo-800 ring-indigo-200",
+  },
 ];
 
 function normalizeCategorySlug(raw: string): string {
@@ -415,3 +455,4 @@ export async function getUnifiedCmsData(categoryInput: string, townId?: number |
     cards,
   };
 }
+

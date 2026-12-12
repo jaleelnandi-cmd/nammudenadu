@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   return generateDirectoryMetadata({
-    params: Promise.resolve({ section: "nattu-vandi" }),
+    params: Promise.resolve({ section: "vehicles" }),
   });
 }
 
@@ -18,7 +18,7 @@ export default async function NattuVandiPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   return DirectorySectionPage({
-    params: Promise.resolve({ section: "nattu-vandi" }),
+    params: Promise.resolve({ section: "vehicles" }),
     searchParams,
   });
 }
