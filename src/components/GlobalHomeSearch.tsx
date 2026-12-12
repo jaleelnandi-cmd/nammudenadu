@@ -70,13 +70,31 @@ export function GlobalHomeSearch() {
   const [voiceLang, setVoiceLang] = useState<VoiceLang>("ml-IN");
   const [isListening, setIsListening] = useState(false);
   const [voiceSupported, setVoiceSupported] = useState(true);
-  const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
+  const [isOnline, setIsOnline] = useState(true);
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
 
   useEffect(() => {
     setVoiceSupported(Boolean(getSpeechRecognitionConstructor()));
+    if (typeof navigator !== "undefined") {
+      setIsOnline(navigator.onLine);
+    }
+
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => {
+      setIsOnline(false);
+      setIsListening(false);
+      try {
+        recognitionRef.current?.stop();
+      } catch {}
+    };
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+
     return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
       try {
         recognitionRef.current?.stop();
       } catch {}
@@ -122,13 +140,10 @@ export function GlobalHomeSearch() {
     };
   }, []);
 
+  const canUseVoice = voiceSupported && isOnline;
+
   const handleSelectLang = (lang: VoiceLang) => {
     setVoiceLang(lang);
-    setVoiceNotice(
-      lang === "ml-IN"
-        ? "മലയാളം വോയിസ് സെർച്ച് സെലക്ട് ചെയ്തു (Default)"
-        : "Switched to English voice search"
-    );
     if (isListening) {
       try {
         recognitionRef.current?.stop();
@@ -138,7 +153,7 @@ export function GlobalHomeSearch() {
   };
 
   const handleToggleVoiceSearch = () => {
-    setVoiceNotice(null);
+    if (!canUseVoice) return;
 
     if (isListening) {
       try {
@@ -151,11 +166,6 @@ export function GlobalHomeSearch() {
     const SpeechRecognitionCtor = getSpeechRecognitionConstructor();
     if (!SpeechRecognitionCtor) {
       setVoiceSupported(false);
-      setVoiceNotice(
-        voiceLang === "ml-IN"
-          ? "ഈ ബ്രൗസറിൽ വോയിസ് സെർച്ച് ലഭ്യമല്ല. Chrome അല്ലെങ്കിൽ Edge ഉപയോഗിക്കുക."
-          : "Voice search is not supported in this browser. Please use Chrome or Edge."
-      );
       return;
     }
 
@@ -167,11 +177,6 @@ export function GlobalHomeSearch() {
 
       recognition.onstart = () => {
         setIsListening(true);
-        setVoiceNotice(
-          voiceLang === "ml-IN"
-            ? "മലയാളത്തിൽ പറയൂ... (ഇംഗ്ലീഷിലേക്ക് മാറ്റാൻ EN തൊടുക)"
-            : "Speak in English... (Tap ML for Malayalam)"
-        );
       };
 
       recognition.onresult = (event: SpeechRecognitionEventLike) => {
@@ -190,28 +195,8 @@ export function GlobalHomeSearch() {
         }
       };
 
-      recognition.onerror = (event: SpeechRecognitionErrorEventLike) => {
+      recognition.onerror = () => {
         setIsListening(false);
-        const err = event?.error || "";
-        if (err === "not-allowed" || err === "service-not-allowed") {
-          setVoiceNotice(
-            voiceLang === "ml-IN"
-              ? "മൈക്രോഫോൺ അനുമതി (Microphone permission) അനുവദിക്കുക."
-              : "Please allow microphone permission to use voice search."
-          );
-        } else if (err === "no-speech") {
-          setVoiceNotice(
-            voiceLang === "ml-IN"
-              ? "ശബ്ദം കേട്ടില്ല. വീണ്ടും ശ്രമിക്കുക."
-              : "No speech detected. Please try again."
-          );
-        } else {
-          setVoiceNotice(
-            voiceLang === "ml-IN"
-              ? "വോയിസ് സെർച്ച് നിർത്തി. വീണ്ടും ശ്രമിക്കുക."
-              : "Voice search stopped. Please try again."
-          );
-        }
       };
 
       recognition.onend = () => {
@@ -223,11 +208,6 @@ export function GlobalHomeSearch() {
       recognition.start();
     } catch {
       setIsListening(false);
-      setVoiceNotice(
-        voiceLang === "ml-IN"
-          ? "വോയിസ് സെർച്ച് ആരംഭിക്കാൻ കഴിഞ്ഞില്ല."
-          : "Unable to start voice search."
-      );
     }
   };
 
@@ -253,6 +233,12 @@ export function GlobalHomeSearch() {
 
   const cleanTel = (num: string) => (num || "").replace(/[^0-9+]/g, "");
 
+  const unavailableReason = !isOnline
+    ? "Voice search unavailable offline"
+    : !voiceSupported
+      ? "Voice search not supported in this browser"
+      : null;
+
   return (
     <section className="mx-auto w-full max-w-3xl px-3 pt-3 pb-1">
       <div className="relative rounded-2xl border border-emerald-200 bg-white/95 p-2.5 shadow-sm backdrop-blur">
@@ -261,10 +247,7 @@ export function GlobalHomeSearch() {
           <input
             type="text"
             value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              if (voiceNotice) setVoiceNotice(null);
-            }}
+            onChange={(e) => setQuery(e.target.value)}
             placeholder="Search shop name or phone number (3+ letters/digits)..."
             aria-label="Search shop name or phone number"
             className="min-w-0 flex-1 bg-transparent py-1.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none"
@@ -273,10 +256,7 @@ export function GlobalHomeSearch() {
           {query ? (
             <button
               type="button"
-              onClick={() => {
-                setQuery("");
-                setVoiceNotice(null);
-              }}
+              onClick={() => setQuery("")}
               aria-label="Clear search"
               className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-bold text-slate-600 hover:bg-slate-200"
             >
@@ -287,28 +267,32 @@ export function GlobalHomeSearch() {
           <div
             role="group"
             aria-label="Voice search language (Default Malayalam, switchable to English)"
-            className="flex shrink-0 items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[10px] font-extrabold"
+            className={`flex shrink-0 items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[10px] font-extrabold ${
+              !canUseVoice ? "opacity-50" : ""
+            }`}
           >
             <button
               type="button"
+              disabled={!canUseVoice}
               onClick={() => handleSelectLang("ml-IN")}
               className={`rounded-md px-1.5 py-1 transition ${
                 voiceLang === "ml-IN"
                   ? "bg-emerald-600 text-white shadow-2xs"
                   : "text-slate-600 hover:text-slate-900"
-              }`}
+              } ${!canUseVoice ? "cursor-not-allowed" : ""}`}
               title="Default: Malayalam Voice Search"
             >
               ML
             </button>
             <button
               type="button"
+              disabled={!canUseVoice}
               onClick={() => handleSelectLang("en-IN")}
               className={`rounded-md px-1.5 py-1 transition ${
                 voiceLang === "en-IN"
                   ? "bg-emerald-600 text-white shadow-2xs"
                   : "text-slate-600 hover:text-slate-900"
-              }`}
+              } ${!canUseVoice ? "cursor-not-allowed" : ""}`}
               title="Switch to English Voice Search"
             >
               EN
@@ -317,35 +301,44 @@ export function GlobalHomeSearch() {
 
           <button
             type="button"
+            disabled={!canUseVoice}
             onClick={handleToggleVoiceSearch}
-            disabled={!voiceSupported}
+            aria-disabled={!canUseVoice}
             aria-label={
-              isListening
+              unavailableReason ||
+              (isListening
                 ? "Stop voice search"
-                : `Voice search in ${voiceLang === "ml-IN" ? "Malayalam" : "English"}`
+                : `Voice search in ${voiceLang === "ml-IN" ? "Malayalam" : "English"}`)
             }
             title={
-              voiceSupported
-                ? `Speak in ${voiceLang === "ml-IN" ? "Malayalam (Default)" : "English"}`
-                : "Voice search not supported in this browser"
+              unavailableReason ||
+              `Speak in ${voiceLang === "ml-IN" ? "Malayalam (Default)" : "English"}`
             }
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border text-sm transition ${
-              isListening
-                ? "animate-pulse border-rose-500 bg-rose-500 text-white shadow-sm"
-                : voiceSupported
-                  ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-                  : "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400"
+            className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border text-sm transition ${
+              !canUseVoice
+                ? "cursor-not-allowed border-rose-200 bg-rose-50/80 text-slate-400"
+                : isListening
+                  ? "animate-pulse border-rose-500 bg-rose-500 text-white shadow-sm"
+                  : "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
             }`}
           >
-            {isListening ? "⏹" : "🎙️"}
+            {!canUseVoice ? (
+              <span className="inline-flex items-center justify-center leading-none">
+                🎙️
+                <span
+                  aria-hidden="true"
+                  className="-ml-1.5 -mt-2.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-rose-600 text-[9px] font-black text-white shadow-2xs"
+                >
+                  ✕
+                </span>
+              </span>
+            ) : isListening ? (
+              "⏹"
+            ) : (
+              "🎙️"
+            )}
           </button>
         </div>
-
-        {voiceNotice ? (
-          <p className="px-2 pt-1.5 text-[11px] font-semibold text-emerald-800">
-            {voiceNotice}
-          </p>
-        ) : null}
 
         {query.trim().length > 0 && query.trim().length < 3 ? (
           <p className="px-2 pt-1.5 text-xs text-slate-500">
