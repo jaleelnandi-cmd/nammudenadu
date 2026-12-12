@@ -223,7 +223,8 @@ export default async function HomePage({
         <div className="grid grid-cols-2 gap-2">
           <CardLaunchLink
             href={`/nattu-vandi${townParam}`} title="നാട്ടുവണ്ടി" tone="blue"
-            className="group flex flex-col justify-between rounded-2xl border border-emerald-500 bg-white/90 p-2.5 text-slate-900 shadow-sm backdrop-blur-[2px] transition hover:border-emerald-700 hover:bg-emerald-50 active:border-2 active:border-emerald-800 active:bg-emerald-100 active:scale-[0.98]"          >
+            className="group flex flex-col justify-between rounded-2xl border border-emerald-300 bg-emerald-50/95 p-2.5 text-slate-900 shadow-sm backdrop-blur-[2px] transition duration-150 hover:border-emerald-700 hover:bg-emerald-200 focus-visible:border-emerald-800 focus-visible:bg-emerald-200 active:border-2 active:border-emerald-900 active:bg-emerald-300 active:scale-[0.97]"
+          >
             <div className="flex items-center justify-between gap-1.5">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1 shadow-xs">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -233,15 +234,15 @@ export default async function HomePage({
                   className="max-h-full max-w-full object-contain"
                 />
               </span>
-              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+              <span className="rounded-full bg-emerald-200/90 px-2 py-0.5 text-[10px] font-bold text-emerald-950 group-hover:bg-emerald-700 group-hover:text-white group-active:bg-emerald-800 group-active:text-white">
                 {totalDriversCount} {totalDriversCount === 1 ? "driver" : "drivers"}
               </span>
             </div>
             <div className="mt-2">
-              <span className="block text-sm font-extrabold leading-snug text-slate-900">
+              <span className="block text-sm font-extrabold leading-snug text-slate-900 group-active:text-emerald-950">
                 {VEHICLE_HUB_NAME}
               </span>
-              <span className="block text-[11px] font-semibold text-slate-600">
+              <span className="block text-[11px] font-semibold text-slate-700 group-active:text-emerald-900">
                 {VEHICLE_HUB_NAME_EN} · Vehicles
               </span>
             </div>
@@ -250,7 +251,7 @@ export default async function HomePage({
           {resolvedShopSec ? (
             <Link
               href={`${resolvedShopSec.href}${townParam}`}
-              className="group flex flex-col justify-between rounded-2xl border border-emerald-500 bg-white/90 p-2.5 text-slate-900 shadow-sm backdrop-blur-[2px] transition hover:border-emerald-700 hover:bg-emerald-50 active:border-2 active:border-emerald-800 active:bg-emerald-100 active:scale-[0.98]"
+              className="group flex flex-col justify-between rounded-2xl border border-teal-300 bg-teal-50/95 p-2.5 text-slate-900 shadow-sm backdrop-blur-[2px] transition duration-150 hover:border-teal-700 hover:bg-teal-200 focus-visible:border-teal-800 focus-visible:bg-teal-200 active:border-2 active:border-teal-900 active:bg-teal-300 active:scale-[0.97]"
             >
               <div className="flex items-center justify-between gap-1.5">
                 <span
@@ -259,15 +260,15 @@ export default async function HomePage({
                 >
                   {resolvedShopSec.emoji}
                 </span>
-                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                <span className="rounded-full bg-teal-200/90 px-2 py-0.5 text-[10px] font-bold text-teal-950 group-hover:bg-teal-700 group-hover:text-white group-active:bg-teal-800 group-active:text-white">
                   {shopTotal} {shopTotal === 1 ? "shop" : "shops"}
                 </span>
               </div>
               <div className="mt-2">
-                <span className="block text-sm font-extrabold leading-snug text-slate-900">
+                <span className="block text-sm font-extrabold leading-snug text-slate-900 group-active:text-teal-950">
                   {resolvedShopSec.malayalam}
                 </span>
-                <span className="block text-[11px] font-semibold text-slate-600">
+                <span className="block text-[11px] font-semibold text-slate-700 group-active:text-teal-900">
                   {resolvedShopSec.title}
                 </span>
               </div>
@@ -285,18 +286,27 @@ export default async function HomePage({
         </div>
 
         <div className="grid grid-cols-3 gap-1.5">
-          {resolvedGlobalSections.map((sec) => {
+          {resolvedGlobalSections.map((sec, idx) => {
             const total = sec.categories.reduce(
               (acc, c) => acc + (countByCat.get(normSlug(c)) ?? 0),
               0,
             );
             const href = selectedTown ? `${sec.href}${townParam}` : sec.href;
 
+            const rowThemes = [
+              "border-sky-300 bg-sky-50/95 hover:border-sky-700 hover:bg-sky-200 focus-visible:border-sky-800 focus-visible:bg-sky-200 active:border-2 active:border-sky-900 active:bg-sky-300",
+              "border-amber-300 bg-amber-50/95 hover:border-amber-700 hover:bg-amber-200 focus-visible:border-amber-800 focus-visible:bg-amber-200 active:border-2 active:border-amber-900 active:bg-amber-300",
+              "border-violet-300 bg-violet-50/95 hover:border-violet-700 hover:bg-violet-200 focus-visible:border-violet-800 focus-visible:bg-violet-200 active:border-2 active:border-violet-900 active:bg-violet-300",
+              "border-rose-300 bg-rose-50/95 hover:border-rose-700 hover:bg-rose-200 focus-visible:border-rose-800 focus-visible:bg-rose-200 active:border-2 active:border-rose-900 active:bg-rose-300",
+              "border-emerald-300 bg-emerald-50/95 hover:border-emerald-700 hover:bg-emerald-200 focus-visible:border-emerald-800 focus-visible:bg-emerald-200 active:border-2 active:border-emerald-900 active:bg-emerald-300",
+            ];
+            const rowTheme = rowThemes[Math.floor(idx / 3) % rowThemes.length];
+
             return (
               <Link
                 key={sec.slug}
                 href={href}
-                className="group flex flex-col items-center justify-between rounded-2xl border border-slate-400 bg-white/90 px-2 py-2.5 text-center shadow-sm backdrop-blur-[2px] transition hover:border-emerald-700 hover:bg-emerald-50 hover:bg-white active:border-2 active:border-emerald-800 active:bg-emerald-100 active:scale-[0.98]"
+                className={`group flex flex-col items-center justify-between rounded-2xl border px-2 py-2.5 text-center text-slate-900 shadow-sm backdrop-blur-[2px] transition duration-150 active:scale-[0.97] ${rowTheme}`}
               >
                 <span
                   aria-hidden="true"
@@ -305,14 +315,14 @@ export default async function HomePage({
                   {sec.emoji}
                 </span>
                 <div className="mt-1.5 min-w-0 w-full">
-                  <span className="block break-words text-xs font-extrabold leading-tight text-slate-900">
+                  <span className="block break-words text-xs font-extrabold leading-tight text-slate-900 group-active:font-black">
                     {["school","schools"].includes(sec.slug) ? "വിദ്യാഭ്യാസം" : sec.shortMl}
                   </span>
-                  <span className="block break-words text-[10px] font-semibold leading-tight text-slate-600">
+                  <span className="block break-words text-[10px] font-semibold leading-tight text-slate-700 group-active:text-slate-950">
                     {sec.shortTitle}
                   </span>
                 </div>
-                <span className="mt-1 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+                <span className="mt-1 rounded-full bg-white/85 px-1.5 py-0.5 text-[10px] font-bold text-slate-800 group-hover:bg-slate-900 group-hover:text-white group-active:bg-slate-950 group-active:text-white">
                   {total}
                 </span>
               </Link>
@@ -327,4 +337,5 @@ export default async function HomePage({
     </div>
   );
 }
+
 
