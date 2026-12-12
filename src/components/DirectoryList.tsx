@@ -747,7 +747,7 @@ export function DirectoryList({
                         </button>
                       ) : null}
 
-                      {String(activeCategory || category || item?.category || "").toLowerCase() === "vehicles" ? (
+                      {String(item?.category || "").toLowerCase() === "vehicles" ? (
   extractVehicleWorkingTime(item?.notes) ? (
     <span className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-950">
       {extractVehicleWorkingTime(item?.notes)}
