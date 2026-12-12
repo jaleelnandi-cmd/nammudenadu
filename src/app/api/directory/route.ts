@@ -153,6 +153,7 @@ export async function POST(req: Request) {
         townId: isGlobal ? null : town!.id,
         isGlobal,
         category: dbCategory,
+        subCategory: resolvedServiceType,
         serviceType: resolvedServiceType,
         name: data.name,
         address: data.address || "Nandi Bazar",
@@ -200,3 +201,4 @@ export async function POST(req: Request) {
     return handleApiError(err);
   }
 }
+

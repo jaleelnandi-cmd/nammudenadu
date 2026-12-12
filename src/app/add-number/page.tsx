@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -82,7 +82,7 @@ function readLocalOverrides(): Record<string, SectionOverride> {
 
 function AddNumberInner() {
   const searchParams = useSearchParams();
-  const initialType = searchParams.get("type") === "vehicle" ? "vehicle" : "directory";
+  const initialType = (searchParams.get("type") === "vehicle" || searchParams.get("section") === "vehicles" || searchParams.get("section") === "nattu-vandi") ? "vehicle" : "directory";
   const initialSection = searchParams.get("section") || "shops";
   const initialSub = searchParams.get("sub") || "";
   const initialCategory = searchParams.get("category") || "auto";
@@ -689,5 +689,6 @@ export default function AddNumberPage() {
     </Suspense>
   );
 }
+
 
 
