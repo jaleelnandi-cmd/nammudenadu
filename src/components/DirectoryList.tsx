@@ -596,9 +596,7 @@ export function DirectoryList({
                     <span className="break-words text-[10px] font-bold leading-tight text-slate-800 dark:text-slate-200">
                       All listings
                     </span>
-                    <span className="mt-0.5 rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-extrabold text-slate-900 group-hover:bg-slate-900 group-hover:text-white dark:bg-slate-800/90 dark:text-slate-100 dark:group-hover:bg-white dark:group-hover:text-slate-950">
-                      {subSectionItems.totalCount}
-                    </span>
+
                   </button>
 
                   {subSectionItems.list.map((sub, idx) => {
@@ -625,9 +623,7 @@ export function DirectoryList({
                         <span className="break-words text-[10px] font-bold leading-tight text-slate-800 dark:text-slate-200">
                           {pair.en}
                         </span>
-                        <span className="mt-0.5 rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-extrabold text-slate-900 group-hover:bg-slate-900 group-hover:text-white dark:bg-slate-800/90 dark:text-slate-100 dark:group-hover:bg-white dark:group-hover:text-slate-950">
-                          {sub.count}
-                        </span>
+
                       </button>
                     );
                   })}
@@ -864,6 +860,7 @@ export function DirectoryList({
   );
 }
 export default DirectoryList;
+
 
 
 
