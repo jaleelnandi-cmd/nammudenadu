@@ -569,57 +569,71 @@ export function DirectoryList({
           </div>
 
           <div className="grid auto-rows-fr grid-cols-2 gap-2.5 sm:grid-cols-3">
-            <button
-              type="button"
-              onClick={() => setSelectedSub("all")}
-              className="flex h-full min-h-[104px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-sky-500 bg-sky-50 px-2.5 py-3 text-center text-slate-950 shadow-sm transition hover:border-sky-700 hover:bg-sky-100 dark:border-sky-600 dark:bg-sky-950/90 dark:text-white dark:hover:bg-sky-900"
-            >
-              <span className="text-base leading-none">📋</span>
-              <span
-                className="text-xs font-extrabold leading-tight text-slate-950 dark:text-white"
-                style={{ fontFamily: "'Manjari', sans-serif" }}
-              >
-                എല്ലാം (All)
-              </span>
-              <span className="text-[10px] font-bold leading-tight text-slate-800 dark:text-slate-200">
-                All listings
-              </span>
-              <span className="mt-0.5 rounded-full bg-sky-200/90 px-2 py-0.5 text-[10px] font-extrabold text-sky-950 dark:bg-sky-800 dark:text-sky-100">
-                {subSectionItems.totalCount}
-              </span>
-            </button>
+            {(() => {
+              const subRowThemes = [
+                "border-sky-300 bg-sky-50/95 hover:border-sky-700 hover:bg-sky-200 focus-visible:border-sky-800 focus-visible:bg-sky-200 active:border-2 active:border-sky-900 active:bg-sky-300 dark:border-sky-700/80 dark:bg-sky-950/90 dark:hover:border-sky-400 dark:hover:bg-sky-900 dark:active:border-2 dark:active:border-sky-300 dark:active:bg-sky-800",
+                "border-amber-300 bg-amber-50/95 hover:border-amber-700 hover:bg-amber-200 focus-visible:border-amber-800 focus-visible:bg-amber-200 active:border-2 active:border-amber-900 active:bg-amber-300 dark:border-amber-700/80 dark:bg-amber-950/90 dark:hover:border-amber-400 dark:hover:bg-amber-900 dark:active:border-2 dark:active:border-amber-300 dark:active:bg-amber-800",
+                "border-violet-300 bg-violet-50/95 hover:border-violet-700 hover:bg-violet-200 focus-visible:border-violet-800 focus-visible:bg-violet-200 active:border-2 active:border-violet-900 active:bg-violet-300 dark:border-violet-700/80 dark:bg-violet-950/90 dark:hover:border-violet-400 dark:hover:bg-violet-900 dark:active:border-2 dark:active:border-violet-300 dark:active:bg-violet-800",
+                "border-rose-300 bg-rose-50/95 hover:border-rose-700 hover:bg-rose-200 focus-visible:border-rose-800 focus-visible:bg-rose-200 active:border-2 active:border-rose-900 active:bg-rose-300 dark:border-rose-700/80 dark:bg-rose-950/90 dark:hover:border-rose-400 dark:hover:bg-rose-900 dark:active:border-2 dark:active:border-rose-300 dark:active:bg-rose-800",
+                "border-emerald-300 bg-emerald-50/95 hover:border-emerald-700 hover:bg-emerald-200 focus-visible:border-emerald-800 focus-visible:bg-emerald-200 active:border-2 active:border-emerald-900 active:bg-emerald-300 dark:border-emerald-700/80 dark:bg-emerald-950/90 dark:hover:border-emerald-400 dark:hover:bg-emerald-900 dark:active:border-2 dark:active:border-emerald-300 dark:active:bg-emerald-800",
+              ];
+              const allTheme = subRowThemes[0];
 
-            {subSectionItems.list.map((sub) => (
-              <button
-                key={sub.slug}
-                type="button"
-                onClick={() => {
-                  setSelectedSub(sub.slug);
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
-                className="flex h-full min-h-[104px] flex-col items-center justify-center gap-1 rounded-2xl border border-slate-400 bg-white px-2.5 py-3 text-center text-slate-950 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-700 hover:bg-emerald-50 dark:border-slate-600 dark:bg-slate-900 dark:text-white dark:hover:border-emerald-400 dark:hover:bg-slate-800"
-              >
-                {(() => {
-                  const pair = resolveStandardBilingualSub(sub);
-                  return (
-                    <>
-                      <span
-                        className="break-words text-xs font-extrabold leading-snug text-slate-950 dark:text-white"
-                        style={{ fontFamily: "'Manjari', sans-serif" }}
+              return (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSub("all")}
+                    className={`group flex h-full min-h-[104px] flex-col items-center justify-center gap-1 rounded-2xl border px-2.5 py-3 text-center text-slate-950 shadow-sm transition duration-150 active:scale-[0.97] dark:text-white ${allTheme}`}
+                  >
+                    <span className="text-base leading-none">📋</span>
+                    <span
+                      className="break-words text-xs font-extrabold leading-snug text-slate-950 group-active:font-black dark:text-white"
+                      style={{ fontFamily: "'Manjari', sans-serif" }}
+                    >
+                      എല്ലാം (All)
+                    </span>
+                    <span className="break-words text-[10px] font-bold leading-tight text-slate-800 dark:text-slate-200">
+                      All listings
+                    </span>
+                    <span className="mt-0.5 rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-extrabold text-slate-900 group-hover:bg-slate-900 group-hover:text-white dark:bg-slate-800/90 dark:text-slate-100 dark:group-hover:bg-white dark:group-hover:text-slate-950">
+                      {subSectionItems.totalCount}
+                    </span>
+                  </button>
+
+                  {subSectionItems.list.map((sub, idx) => {
+                    const slotIdx = idx + 1;
+                    const rowTheme = subRowThemes[Math.floor(slotIdx / 3) % subRowThemes.length];
+                    const pair = resolveStandardBilingualSub(sub);
+
+                    return (
+                      <button
+                        key={sub.slug}
+                        type="button"
+                        onClick={() => {
+                          setSelectedSub(sub.slug);
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                        className={`group flex h-full min-h-[104px] flex-col items-center justify-center gap-1 rounded-2xl border px-2.5 py-3 text-center text-slate-950 shadow-sm transition duration-150 active:scale-[0.97] dark:text-white ${rowTheme}`}
                       >
-                        {pair.ml}
-                      </span>
-                      <span className="break-words text-[10px] font-bold leading-tight text-slate-800 dark:text-slate-200">
-                        {pair.en}
-                      </span>
-                    </>
-                  );
-                })()}
-                <span className="mt-0.5 rounded-full bg-slate-200/90 px-2 py-0.5 text-[10px] font-extrabold text-slate-900 dark:bg-slate-800 dark:text-slate-100">
-                  {sub.count}
-                </span>
-              </button>
-            ))}
+                        <span
+                          className="break-words text-xs font-extrabold leading-snug text-slate-950 group-active:font-black dark:text-white"
+                          style={{ fontFamily: "'Manjari', sans-serif" }}
+                        >
+                          {pair.ml}
+                        </span>
+                        <span className="break-words text-[10px] font-bold leading-tight text-slate-800 dark:text-slate-200">
+                          {pair.en}
+                        </span>
+                        <span className="mt-0.5 rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-extrabold text-slate-900 group-hover:bg-slate-900 group-hover:text-white dark:bg-slate-800/90 dark:text-slate-100 dark:group-hover:bg-white dark:group-hover:text-slate-950">
+                          {sub.count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </>
+              );
+            })()}
           </div>        </div>
       ) : null}
 
@@ -850,6 +864,7 @@ export function DirectoryList({
   );
 }
 export default DirectoryList;
+
 
 
 
