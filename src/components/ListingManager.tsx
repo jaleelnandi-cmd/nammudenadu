@@ -105,7 +105,7 @@ function toDbSectionArray(items: CustomSectionItem[]): DirectorySection[] {
 }
 
 const VEHICLE_MAIN_CATEGORY = {
-  slug: "vehicle" as unknown as DirectoryCategory,
+  slug: "vehicles" as unknown as DirectoryCategory,
   name: "Vehicles",
   malayalam: "വാഹനങ്ങൾ / നാട്ടുവണ്ടി",
   emoji: "🚗",
@@ -114,11 +114,11 @@ const VEHICLE_MAIN_CATEGORY = {
 };
 
 const VEHICLE_SUB_OPTIONS: SubCategoryMeta[] = [
-  { slug: "auto", name: "Auto", malayalam: "ഓട്ടോ", emoji: "🛺", parentCategory: "vehicle", badgeClass: "bg-amber-100 text-amber-900" },
-  { slug: "car", name: "Car", malayalam: "കാർ", emoji: "🚗", parentCategory: "vehicle", badgeClass: "bg-sky-100 text-sky-900" },
-  { slug: "goods", name: "Goods Vehicle", malayalam: "ഗുഡ്സ് വാഹനം", emoji: "🚚", parentCategory: "vehicle", badgeClass: "bg-emerald-100 text-emerald-900" },
-  { slug: "traveller", name: "Traveller", malayalam: "ട്രാവലർ", emoji: "🚐", parentCategory: "vehicle", badgeClass: "bg-indigo-100 text-indigo-900" },
-  { slug: "bus", name: "Bus", malayalam: "ബസ്", emoji: "🚌", parentCategory: "vehicle", badgeClass: "bg-rose-100 text-rose-900" },
+  { slug: "auto", name: "Auto", malayalam: "ഓട്ടോ", emoji: "🛺", parentCategory: "vehicles", badgeClass: "bg-amber-100 text-amber-900" },
+  { slug: "car", name: "Car", malayalam: "കാർ", emoji: "🚗", parentCategory: "vehicles", badgeClass: "bg-sky-100 text-sky-900" },
+  { slug: "goods", name: "Goods Vehicle", malayalam: "ഗുഡ്സ് വാഹനം", emoji: "🚚", parentCategory: "vehicles", badgeClass: "bg-emerald-100 text-emerald-900" },
+  { slug: "traveller", name: "Traveller", malayalam: "ട്രാവലർ", emoji: "🚐", parentCategory: "vehicles", badgeClass: "bg-indigo-100 text-indigo-900" },
+  { slug: "bus", name: "Bus", malayalam: "ബസ്", emoji: "🚌", parentCategory: "vehicles", badgeClass: "bg-rose-100 text-rose-900" },
 ];
 
 export function ListingManager({
