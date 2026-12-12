@@ -13,6 +13,17 @@ import {
 import type { DirectoryListingDTO } from "@/lib/types";
 import { displayPhone } from "@/lib/utils";
 
+function getSubSectionVehicleImage(slug?: string, enLabel?: string, mlLabel?: string): string | null {
+  const s = `${slug ?? ""} ${enLabel ?? ""} ${mlLabel ?? ""}`.toLowerCase();
+  if (s.includes("auto") || s.includes("ഓട്ടോ")) return "/auto.png";
+  if (s.includes("car") || s.includes("കാർ") || s.includes("taxi")) return "/car.png";
+  if (s.includes("goods") || s.includes("ഗുഡ്സ്") || s.includes("lorry")) return "/goods-vehicle.png";
+  if (s.includes("traveller") || s.includes("ട്രാവലർ") || s.includes("വാന") || s.includes("van")) return "/traveller.png";
+  if (s.includes("bus") || s.includes("ബസ്")) return "/bus.png";
+  return null;
+}
+
+
 function extractVehicleWorkingTime(notes?: string | null): string {
   if (!notes) return "";
   const cleaned = notes
@@ -587,16 +598,22 @@ export function DirectoryList({
               >
                   {(() => {
                     const pair = resolveStandardBilingualSub(sub);
+                    const subImg = getSubSectionVehicleImage(sub.slug, pair.en, pair.ml);
                     return (
                       <>
+                        {subImg ? (
+                          <img
+                            src={subImg}
+                            alt={pair.en || pair.ml || sub.slug}
+                            className="h-14 w-20 rounded-xl border border-slate-200 bg-white object-contain p-1 shadow-xs"
+                          />
+                        ) : null}
                         <span
                           style={{ fontFamily: "'Manjari', sans-serif" }}
-                          
                         >
                           {pair.ml}
                         </span>
-                        <span
-                        >
+                        <span>
                           {pair.en}
                         </span>
                       </>
@@ -838,6 +855,7 @@ export function DirectoryList({
   );
 }
 export default DirectoryList;
+
 
 
 
