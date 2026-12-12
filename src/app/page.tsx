@@ -234,9 +234,7 @@ export default async function HomePage({
                   className="max-h-full max-w-full object-contain"
                 />
               </span>
-              <span className="rounded-full bg-emerald-200/90 px-2 py-0.5 text-[10px] font-bold text-emerald-950 group-hover:bg-emerald-700 group-hover:text-white group-active:bg-emerald-800 group-active:text-white dark:bg-emerald-900 dark:text-emerald-100 dark:group-hover:bg-emerald-400 dark:group-hover:text-slate-950">
-                {totalDriversCount} {totalDriversCount === 1 ? "driver" : "drivers"}
-              </span>
+
             </div>
             <div className="mt-2">
               <span className="block text-sm font-extrabold leading-snug text-slate-900 group-active:text-emerald-950 dark:text-white dark:group-active:text-emerald-100">
@@ -260,9 +258,7 @@ export default async function HomePage({
                 >
                   {resolvedShopSec.emoji}
                 </span>
-                <span className="rounded-full bg-teal-200/90 px-2 py-0.5 text-[10px] font-bold text-teal-950 group-hover:bg-teal-700 group-hover:text-white group-active:bg-teal-800 group-active:text-white dark:bg-teal-900 dark:text-teal-100 dark:group-hover:bg-teal-400 dark:group-hover:text-slate-950">
-                  {shopTotal} {shopTotal === 1 ? "shop" : "shops"}
-                </span>
+
               </div>
               <div className="mt-2">
                 <span className="block text-sm font-extrabold leading-snug text-slate-900 group-active:text-teal-950 dark:text-white dark:group-active:text-teal-100">
@@ -337,6 +333,7 @@ export default async function HomePage({
     </div>
   );
 }
+
 
 
 
