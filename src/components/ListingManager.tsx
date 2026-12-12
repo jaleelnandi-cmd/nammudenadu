@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, {  useCallback, useEffect, useMemo, useState, type FormEvent  } from "react";
 import { Modal } from "@/components/Modal";
@@ -259,7 +259,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
         badgeClass: "bg-emerald-100 text-emerald-800 ring-emerald-200",
       }));
 
-    const hasVehicleAlready = base.some((b) => String(b.slug) === "vehicle" || String(b.slug) === "nattu-vandi");
+    const hasVehicleAlready = base.some((b) => String(b.slug) === "vehicle" || String(b.slug) === "vehicles" || String(b.slug) === "nattu-vandi");
     const vehicleCats = hasVehicleAlready ? [] : [VEHICLE_MAIN_CATEGORY];
 
     return [...base, ...vehicleCats, ...extraMain];
@@ -2305,6 +2305,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     </div>
     );
 }
+
 
 
 
