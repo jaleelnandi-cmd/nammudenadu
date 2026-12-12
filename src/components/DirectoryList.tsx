@@ -568,20 +568,23 @@ export function DirectoryList({
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="grid auto-rows-fr grid-cols-2 gap-2.5 sm:grid-cols-3">
             <button
               type="button"
               onClick={() => setSelectedSub("all")}
-              className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-sky-400 bg-sky-50 p-3.5 text-center text-slate-900 shadow-sm transition hover:border-sky-600 hover:bg-sky-100"
+              className="flex h-full min-h-[104px] flex-col items-center justify-center gap-1 rounded-2xl border-2 border-sky-500 bg-sky-50 px-2.5 py-3 text-center text-slate-950 shadow-sm transition hover:border-sky-700 hover:bg-sky-100 dark:border-sky-600 dark:bg-sky-950/90 dark:text-white dark:hover:bg-sky-900"
             >
-              <span >📋</span>
-              <span >
+              <span className="text-base leading-none">📋</span>
+              <span
+                className="text-xs font-extrabold leading-tight text-slate-950 dark:text-white"
+                style={{ fontFamily: "'Manjari', sans-serif" }}
+              >
                 എല്ലാം (All)
               </span>
-              <span >
+              <span className="text-[10px] font-bold leading-tight text-slate-800 dark:text-slate-200">
                 All listings
               </span>
-              <span >
+              <span className="mt-0.5 rounded-full bg-sky-200/90 px-2 py-0.5 text-[10px] font-extrabold text-sky-950 dark:bg-sky-800 dark:text-sky-100">
                 {subSectionItems.totalCount}
               </span>
             </button>
@@ -594,38 +597,30 @@ export function DirectoryList({
                   setSelectedSub(sub.slug);
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-slate-400 bg-white p-3.5 text-center text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-700 hover:bg-emerald-50"
+                className="flex h-full min-h-[104px] flex-col items-center justify-center gap-1 rounded-2xl border border-slate-400 bg-white px-2.5 py-3 text-center text-slate-950 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-700 hover:bg-emerald-50 dark:border-slate-600 dark:bg-slate-900 dark:text-white dark:hover:border-emerald-400 dark:hover:bg-slate-800"
               >
-                  {(() => {
-                    const pair = resolveStandardBilingualSub(sub);
-                    const subImg = getSubSectionVehicleImage(sub.slug, pair.en, pair.ml);
-                    return (
-                      <>
-                        {subImg ? (
-                          <img
-                            src={subImg}
-                            alt={pair.en || pair.ml || sub.slug}
-                            className="h-14 w-20 rounded-xl border border-slate-200 bg-white object-contain p-1 shadow-xs"
-                          />
-                        ) : null}
-                        <span
-                          style={{ fontFamily: "'Manjari', sans-serif" }}
-                        >
-                          {pair.ml}
-                        </span>
-                        <span>
-                          {pair.en}
-                        </span>
-                      </>
-                    );
-                  })()}
-                <span >
+                {(() => {
+                  const pair = resolveStandardBilingualSub(sub);
+                  return (
+                    <>
+                      <span
+                        className="break-words text-xs font-extrabold leading-snug text-slate-950 dark:text-white"
+                        style={{ fontFamily: "'Manjari', sans-serif" }}
+                      >
+                        {pair.ml}
+                      </span>
+                      <span className="break-words text-[10px] font-bold leading-tight text-slate-800 dark:text-slate-200">
+                        {pair.en}
+                      </span>
+                    </>
+                  );
+                })()}
+                <span className="mt-0.5 rounded-full bg-slate-200/90 px-2 py-0.5 text-[10px] font-extrabold text-slate-900 dark:bg-slate-800 dark:text-slate-100">
                   {sub.count}
                 </span>
               </button>
             ))}
-          </div>
-        </div>
+          </div>        </div>
       ) : null}
 
       {showSubSections && selectedSub !== "all" ? (() => {
@@ -855,6 +850,7 @@ export function DirectoryList({
   );
 }
 export default DirectoryList;
+
 
 
 
