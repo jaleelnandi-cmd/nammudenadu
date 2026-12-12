@@ -1,4 +1,4 @@
-import type { VehicleCategory } from "@/db/schema";
+﻿import type { VehicleCategory } from "@/db/schema";
 
 export type CategoryMeta = {
   slug: VehicleCategory;
@@ -26,7 +26,7 @@ export const CATEGORIES: CategoryMeta[] = [
     subtitle: "Auto Taxi",
     malayalam: "ഓട്ടോ",
     emoji: "🛺",
-    image: "/images/vehicles/auto.png",
+    image: "/auto.png",
     gradient: "from-amber-400 to-orange-500",
     loadHint: "e.g. 2 passengers, luggage",
   },
@@ -36,7 +36,7 @@ export const CATEGORIES: CategoryMeta[] = [
     subtitle: "Car / Taxi",
     malayalam: "കാർ / ടാക്സി",
     emoji: "🚗",
-    image: "/images/vehicles/car.png",
+    image: "/car.png",
     gradient: "from-sky-400 to-blue-600",
     loadHint: "e.g. 4 passengers, airport drop",
   },
@@ -46,7 +46,7 @@ export const CATEGORIES: CategoryMeta[] = [
     subtitle: "Goods / Cargo",
     malayalam: "ഗുഡ്സ് വാഹനം",
     emoji: "🚚",
-    image: "/images/vehicles/goods.png",
+    image: "/goods-vehicle.png",
     gradient: "from-emerald-400 to-green-600",
     loadHint: "e.g. 20 bags of cement, household shifting",
   },
@@ -56,7 +56,7 @@ export const CATEGORIES: CategoryMeta[] = [
     subtitle: "Tempo Traveller",
     malayalam: "ട്രാവലർ",
     emoji: "🚐",
-    image: "/images/vehicles/traveller.png",
+    image: "/traveller.png",
     gradient: "from-violet-400 to-purple-600",
     loadHint: "e.g. 12 passengers, 2-day trip",
   },
@@ -66,7 +66,7 @@ export const CATEGORIES: CategoryMeta[] = [
     subtitle: "Tourist Bus",
     malayalam: "ടൂറിസ്റ്റ് ബസ്",
     emoji: "🚌",
-    image: "/images/vehicles/bus.png",
+    image: "/bus.png",
     gradient: "from-rose-400 to-red-600",
     loadHint: "e.g. 40 passengers, pilgrimage trip",
   },
@@ -84,3 +84,5 @@ export function getCategory(slug: string): CategoryMeta | undefined {
 export function isVehicleCategory(value: string): value is VehicleCategory {
   return CATEGORY_SLUGS.includes(value as VehicleCategory);
 }
+
+
