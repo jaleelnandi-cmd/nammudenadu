@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+﻿import { sql } from "drizzle-orm";
 import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
 
 import { db } from "@/db";
@@ -135,9 +135,9 @@ export async function POST(req: Request) {
       `)
       .catch(() => null);
 
-    const vehicleSlugs = new Set(["auto", "car", "goods", "traveller", "bus", "vehicle", "taxi", "lorry", "three-wheeler", "two-wheeler"]);
+    const vehicleSlugs = new Set(["auto", "car", "goods", "goods-vehicle", "traveller", "bus", "vehicle", "vehicles", "taxi", "lorry", "three-wheeler", "two-wheeler"]);
     const isVehicleCategory = vehicleSlugs.has(data.category.toLowerCase());
-    const dbCategory = isVehicleCategory ? "service" : data.category;
+    const dbCategory = isVehicleCategory ? "vehicles" : data.category;
     const resolvedServiceType =
       data.serviceType ?? (isVehicleCategory ? data.category : dbCategory === "service" ? "general" : null);
     const subTag = isVehicleCategory ? `[SUB:${data.category}]` : "";
