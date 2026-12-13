@@ -162,8 +162,7 @@ export function ListingManager({
   // Add / Edit Listing modal
   const [editing, setEditing] = useState<DirectoryListingDTO | "new" | null>(null);
   
-  const [transferModal, setTransferModal] = useState<{ mode: "move" | "copy"; item: DirectoryListingDTO; targetCategory: string; targetSubCategory: string; targetTownId: string } | null>(null);
-  const [moveDrafts, setMoveDrafts] = useState<Record<number, { category: string; subCategory: string }>>({});
+  const [transferModal, setTransferModal] = useState<{ mode: "copy"; item: DirectoryListingDTO; targetCategory: string; targetSubCategory: string; targetTownId: string } | null>(null);
 const [form, setForm] = useState<FormState>(emptyForm(""));
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -607,34 +606,6 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     }
   }
 
-  async function quickMove(
-    item: DirectoryListingDTO,
-    nextCategory: string,
-    nextTownIdRaw: string,
-    nextSubCategory?: string | null,
-  ) {
-    setBusyId(item.id);
-    setError(null);
-    try {
-      const isGlobal = isGlobalCat(nextCategory);
-      const nextTownId = isGlobal ? null : nextTownIdRaw ? Number(nextTownIdRaw) : item.townId;
-      await apiFetch(`/api/admin/listings/${item.id}`, {
-        method: "PATCH",
-        json: {
-          category: nextCategory,
-          ...(nextSubCategory !== undefined ? { serviceType: nextSubCategory } : {}),
-          isGlobal,
-          townId: nextTownId,
-        },
-      });
-      setNotice(`Moved "${item.name}".`);
-      await load();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not move item");
-    } finally {
-      setBusyId(null);
-    }
-  }
   async function quickCopy(
     item: DirectoryListingDTO,
     targetCategory: string,
@@ -1531,94 +1502,6 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
 
                   {/* Quick Move + Copy + Edit + Delete */}
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <button
-                      type="button"
-                      disabled={busyId === item.id}
-                onClick={() => {
-                  const query = encodeURIComponent(`${form.name || ""} ${form.address || "Nandi Kerala"}`.trim());
-                  window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, "_blank", "noopener,noreferrer");
-                }}
-                      className="rounded-lg border border-emerald-400 bg-white px-2.5 py-1 text-xs font-extrabold text-emerald-950 hover:bg-emerald-100"
-                    >
-                      Move / Copy
-                    </button>
-                    {(() => {
-                      const draft = moveDrafts[item.id] ?? {
-                        category: item.category,
-                        subCategory: item.serviceType || "",
-                      };
-                      const subsForDraft = getSectionSubOptions(draft.category);
-                      return (
-                        <>
-                          <select
-                            aria-label="Move section"
-                            disabled={busyId === item.id}
-                            value={draft.category}
-                            onChange={(e) => {
-                              const nextCat = e.target.value;
-                              const nextSubs = getSectionSubOptions(nextCat);
-                              setMoveDrafts((prev) => ({
-                                ...prev,
-                                [item.id]: {
-                                  category: nextCat,
-                                  subCategory: nextSubs[0]?.slug || "",
-                                },
-                              }));
-                            }}
-                            className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800"
-                          >
-                            {allCategories.map((c) => (
-                              <option key={c.slug} value={c.slug}>
-                                Move → {c.name}
-                              </option>
-                            ))}
-                          </select>
-
-                          {subsForDraft.length > 0 ? (
-                            <select
-                              aria-label="Move sub-section"
-                              disabled={busyId === item.id}
-                              value={draft.subCategory}
-                              onChange={(e) => {
-                                const nextSub = e.target.value;
-                                setMoveDrafts((prev) => ({
-                                  ...prev,
-                                  [item.id]: {
-                                    category: draft.category,
-                                    subCategory: nextSub,
-                                  },
-                                }));
-                              }}
-                              className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800"
-                            >
-                              <option value="">Sub-Section</option>
-                              {subsForDraft.map((sub) => (
-                                <option key={sub.slug} value={sub.slug}>
-                                  Sub → {sub.name}
-                                </option>
-                              ))}
-                            </select>
-                          ) : null}
-
-                          <button
-                            type="button"
-                            disabled={busyId === item.id}
-                            onClick={() =>
-                              void quickMove(
-                                item,
-                                draft.category,
-                                item.townId ? String(item.townId) : towns[0] ? String(towns[0].id) : "",
-                                draft.subCategory || null,
-                              )
-                            }
-                            className="rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-bold text-white hover:bg-slate-800 disabled:opacity-50"
-                          >
-                            Move
-                          </button>
-                        </>
-                        );
-                      })()}
-
                     <select
                       aria-label="Copy to section"
                       disabled={busyId === item.id}
@@ -1644,22 +1527,6 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                         </option>
                       ))}
                     </select>
-
-                    {!isGlobalCat(item.category) && towns.length > 0 ? (
-                      <select
-                        aria-label="Move town"
-                        disabled={busyId === item.id}
-                        value={item.townId ? String(item.townId) : ""}
-                        onChange={(e) => void quickMove(item, item.category, e.target.value)}
-                        className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800"
-                      >
-                        {towns.map((t) => (
-                          <option key={t.id} value={String(t.id)}>
-                            Town: {t.name}
-                          </option>
-                        ))}
-                      </select>
-                    ) : null}
 
                     {!item.isActive ? (
                       <Button
@@ -2184,8 +2051,8 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
         open={transferModal !== null}
         title={
           transferModal
-            ? `${transferModal.mode === "move" ? "Move" : "Copy"} "${transferModal.item.name}"`
-            : "Move / Copy Listing"
+            ? `Copy "${transferModal.item.name}"`
+            : "Copy Listing"
         }
         onClose={() => setTransferModal(null)}
       >
@@ -2196,11 +2063,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
               const current = transferModal;
               setTransferModal(null);
               const subArg = current.targetSubCategory ? current.targetSubCategory : null;
-              if (current.mode === "move") {
-                void quickMove(current.item, current.targetCategory, current.targetTownId, subArg);
-              } else {
                 void quickCopy(current.item, current.targetCategory, subArg, current.targetTownId);
-              }
             }}
             className="space-y-3"
           >
@@ -2216,17 +2079,6 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                   }`}
                 >
                   📋 Copy (ഡ്യൂപ്ലിക്കേറ്റ്)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTransferModal((prev) => (prev ? { ...prev, mode: "move" } : prev))}
-                  className={`rounded-xl border px-3 py-2 text-xs font-extrabold ${
-                    transferModal.mode === "move"
-                      ? "border-sky-700 bg-sky-700 text-slate-900"
-                      : "border-slate-300 bg-white text-slate-800"
-                  }`}
-                >
-                  ↪️ Move (അങ്ങോട്ടേക്ക് മാറ്റുക)
                 </button>
               </div>
             </Field>
@@ -2296,7 +2148,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                 Cancel
               </Button>
               <Button type="submit" className="flex-1" loading={busyId === transferModal.item.id}>
-                {transferModal.mode === "move" ? "Confirm Move" : "Confirm Copy"}
+                Confirm Copy
               </Button>
             </div>
           </form>
@@ -2305,6 +2157,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     </div>
     );
 }
+
 
 
 
