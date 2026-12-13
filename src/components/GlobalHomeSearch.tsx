@@ -50,7 +50,7 @@ type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
 
 type VoiceLang = "ml-IN" | "en-IN";
 
-const CACHE_KEY = "nammudenadu_home_search_cache_v1";
+const CACHE_KEY = "nammudenadu_home_search_cache_v3";
 
 function getSpeechRecognitionConstructor(): SpeechRecognitionConstructor | null {
   if (typeof window === "undefined") return null;
@@ -213,20 +213,44 @@ export function GlobalHomeSearch() {
 
   const results = useMemo(() => {
     const raw = query.trim();
-    if (raw.length < 3) return [];
+    if (raw.length < 2) return [];
     const qLower = raw.toLowerCase();
     const qDigits = raw.replace(/\D/g, "");
+
+    const terms = new Set<string>([qLower]);
+    if (qLower.includes("ഓട്ടോ") || qLower.includes("auto")) {
+      ["auto", "ഓട്ടോ", "ഓട്ടോറിക്ഷ", "auto rickshaw", "rickshaw", "vehicle", "vehicles", "nattu-vandi"].forEach((t) =>
+        terms.add(t),
+      );
+    }
 
     return items
       .filter((item) => {
         if (item.isActive === false) return false;
-        const nameMatch =
-          (item.name || "").toLowerCase().includes(qLower) ||
-          (item.malayalam || "").toLowerCase().includes(qLower) ||
-          (item.address || "").toLowerCase().includes(qLower);
+        const rec = item as unknown as Record<string, unknown>;
+        const searchableText = [
+          item.name,
+          item.malayalam,
+          item.address,
+          item.category,
+          item.subCategory,
+          rec.serviceType,
+          rec.sub_category,
+          rec.notes,
+          rec.vehicleCategory,
+          rec.vehicleNumber,
+          rec.vehicleNotes,
+          rec.townName,
+          rec.townNameMl,
+        ]
+          .filter((v): v is string => typeof v === "string" && v.trim().length > 0)
+          .join(" ")
+          .toLowerCase();
+
+        const textMatch = Array.from(terms).some((term) => searchableText.includes(term));
         const phoneDigits = `${item.phone || ""} ${item.secondaryPhone || ""}`.replace(/\D/g, "");
         const phoneMatch = qDigits.length >= 3 && phoneDigits.includes(qDigits);
-        return nameMatch || phoneMatch;
+        return textMatch || phoneMatch;
       })
       .slice(0, 15);
   }, [items, query]);
@@ -395,4 +419,5 @@ export function GlobalHomeSearch() {
     </section>
   );
 }
+
 
