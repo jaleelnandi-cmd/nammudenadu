@@ -223,7 +223,7 @@ export default async function HomePage({
         <div className="grid grid-cols-2 gap-2">
           <CardLaunchLink
             href={`/nattu-vandi${townParam}`} title="നാട്ടുവണ്ടി" tone="blue"
-            className="group flex h-full flex-col justify-center rounded-2xl border border-emerald-300 bg-emerald-50/95 px-3 py-2.5 text-slate-900 shadow-sm backdrop-blur-[2px] transition duration-150 hover:border-emerald-700 hover:bg-emerald-200 focus-visible:border-emerald-800 focus-visible:bg-emerald-200 active:border-2 active:border-emerald-900 active:bg-emerald-300 active:scale-[0.97] dark:border-emerald-700/80 dark:bg-emerald-950/90 dark:text-slate-100 dark:hover:border-emerald-400 dark:hover:bg-emerald-900 dark:active:border-2 dark:active:border-emerald-300 dark:active:bg-emerald-800"
+            className="group flex h-full flex-col justify-center rounded-2xl border border-emerald-300 bg-emerald-50/95 px-3 py-2.5 text-slate-900 shadow-sm backdrop-blur-[2px] transition duration-150 hover:border-emerald-700 hover:bg-emerald-200 focus-visible:border-emerald-800 focus-visible:bg-emerald-200 active:border-2 active:border-emerald-900 active:bg-emerald-300 active:scale-[0.97] dark:border-emerald-700/80 dark:bg-emerald-950/90 dark:text-slate-100 dark:hover:border-emerald-400 dark:hover:bg-emerald-900 dark:active:border-2 dark:active:border-emerald-300 dark:active:bg-emerald-800 main-card-dark-1"
           >
             <div className="flex items-center gap-2.5">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs dark:bg-emerald-900/90">
@@ -248,7 +248,7 @@ export default async function HomePage({
           {resolvedShopSec ? (
             <Link
               href={`${resolvedShopSec.href}${townParam}`}
-              className="group flex h-full flex-col justify-center rounded-2xl border border-teal-300 bg-teal-50/95 px-3 py-2.5 text-slate-900 shadow-sm backdrop-blur-[2px] transition duration-150 hover:border-teal-700 hover:bg-teal-200 focus-visible:border-teal-800 focus-visible:bg-teal-200 active:border-2 active:border-teal-900 active:bg-teal-300 active:scale-[0.97] dark:border-teal-700/80 dark:bg-teal-950/90 dark:text-slate-100 dark:hover:border-teal-400 dark:hover:bg-teal-900 dark:active:border-2 dark:active:border-teal-300 dark:active:bg-teal-800"
+              className="group flex h-full flex-col justify-center rounded-2xl border border-teal-300 bg-teal-50/95 px-3 py-2.5 text-slate-900 shadow-sm backdrop-blur-[2px] transition duration-150 hover:border-teal-700 hover:bg-teal-200 focus-visible:border-teal-800 focus-visible:bg-teal-200 active:border-2 active:border-teal-900 active:bg-teal-300 active:scale-[0.97] dark:border-teal-700/80 dark:bg-teal-950/90 dark:text-slate-100 dark:hover:border-teal-400 dark:hover:bg-teal-900 dark:active:border-2 dark:active:border-teal-300 dark:active:bg-teal-800 main-card-dark-2"
             >
               <div className="flex items-center gap-2.5">
                 <span
@@ -324,6 +324,7 @@ export default async function HomePage({
     </div>
   );
 }
+
 
 
 
