@@ -584,7 +584,7 @@ export function DirectoryList({
                   <button
                     type="button"
                     onClick={() => setSelectedSub("all")}
-                    className={`group flex h-full min-h-[104px] flex-col items-center justify-center gap-1 rounded-2xl border px-2.5 py-3 text-center text-slate-950 shadow-sm transition duration-150 active:scale-[0.97] dark:text-white ${allTheme}`}
+                    className={`group flex h-full min-h-[104px] flex-col items-center justify-center gap-1 rounded-2xl border px-2.5 py-3 text-center text-slate-950 shadow-sm dark:text-white ${allTheme}`}
                   >
                     <span className="text-base leading-none">📋</span>
                     <span
@@ -612,7 +612,7 @@ export function DirectoryList({
                           setSelectedSub(sub.slug);
                           window.scrollTo({ top: 0, behavior: "smooth" });
                         }}
-                        className={`group flex h-full min-h-[104px] flex-col items-center justify-center gap-1 rounded-2xl border px-2.5 py-3 text-center text-slate-950 shadow-sm transition duration-150 active:scale-[0.97] dark:text-white ${rowTheme}`}
+                        className={`group flex h-full min-h-[104px] flex-col items-center justify-center gap-1 rounded-2xl border px-2.5 py-3 text-center text-slate-950 shadow-sm dark:text-white ${rowTheme}`}
                       >
                         <span
                           className="break-words text-xs font-extrabold leading-snug text-slate-950 group-active:font-black dark:text-white"
@@ -655,7 +655,7 @@ export function DirectoryList({
               <button
                 type="button"
                 onClick={() => setSelectedSub("all")}
-                className="bg-white/15 px-3 py-2 text-xs font-extrabold text-slate-900 backdrop-blur-sm hover:bg-white/25"
+                className="bg-white/15 px-3 py-2 text-xs font-extrabold text-slate-900 hover:bg-white/25"
               >
                 ← എല്ലാ വിഭാഗങ്ങളും
               </button>
@@ -860,6 +860,7 @@ export function DirectoryList({
   );
 }
 export default DirectoryList;
+
 
 
 

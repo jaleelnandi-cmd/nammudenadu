@@ -193,7 +193,7 @@ export default async function HomePage({
           alt={`${APP_NAME} · ${APP_NAME_EN}`}
           className="block h-auto w-full object-cover"
         />
-        <span className="absolute left-3 top-2.5 rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-blue-950 shadow-sm ring-1 ring-blue-200/80 backdrop-blur-sm">
+        <span className="absolute left-3 top-2.5 rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-blue-950 shadow-sm ring-1 ring-blue-200/80">
           Namaskaram 🙏
         </span>
       </header>
@@ -223,7 +223,7 @@ export default async function HomePage({
         <div className="grid grid-cols-2 gap-2">
           <CardLaunchLink
             href={`/nattu-vandi${townParam}`} title="നാട്ടുവണ്ടി" tone="blue"
-            className="group flex h-full flex-col justify-center rounded-2xl border border-emerald-300 bg-emerald-50/95 px-3 py-2.5 text-slate-900 shadow-sm backdrop-blur-[2px] transition duration-150 hover:border-emerald-700 hover:bg-emerald-200 focus-visible:border-emerald-800 focus-visible:bg-emerald-200 active:border-2 active:border-emerald-900 active:bg-emerald-300 active:scale-[0.97] dark:border-emerald-700/80 dark:bg-emerald-950/90 dark:text-slate-100 dark:hover:border-emerald-400 dark:hover:bg-emerald-900 dark:active:border-2 dark:active:border-emerald-300 dark:active:bg-emerald-800"
+            className="group flex h-full flex-col justify-center rounded-2xl border border-emerald-300 bg-emerald-50/95 px-3 py-2.5 text-slate-900 shadow-sm hover:border-emerald-700 hover:bg-emerald-200 focus-visible:border-emerald-800 focus-visible:bg-emerald-200 active:border-2 active:border-emerald-900 active:bg-emerald-300 dark:border-emerald-700/80 dark:bg-emerald-950/90 dark:text-slate-100 dark:hover:border-emerald-400 dark:hover:bg-emerald-900 dark:active:border-2 dark:active:border-emerald-300 dark:active:bg-emerald-800"
           >
             <div className="flex items-center gap-2.5">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs dark:bg-emerald-900/90">
@@ -248,7 +248,7 @@ export default async function HomePage({
           {resolvedShopSec ? (
             <Link
               href={`${resolvedShopSec.href}${townParam}`}
-              className="group flex h-full flex-col justify-center rounded-2xl border border-teal-300 bg-teal-50/95 px-3 py-2.5 text-slate-900 shadow-sm backdrop-blur-[2px] transition duration-150 hover:border-teal-700 hover:bg-teal-200 focus-visible:border-teal-800 focus-visible:bg-teal-200 active:border-2 active:border-teal-900 active:bg-teal-300 active:scale-[0.97] dark:border-teal-700/80 dark:bg-teal-950/90 dark:text-slate-100 dark:hover:border-teal-400 dark:hover:bg-teal-900 dark:active:border-2 dark:active:border-teal-300 dark:active:bg-teal-800"
+              className="group flex h-full flex-col justify-center rounded-2xl border border-teal-300 bg-teal-50/95 px-3 py-2.5 text-slate-900 shadow-sm hover:border-teal-700 hover:bg-teal-200 focus-visible:border-teal-800 focus-visible:bg-teal-200 active:border-2 active:border-teal-900 active:bg-teal-300 dark:border-teal-700/80 dark:bg-teal-950/90 dark:text-slate-100 dark:hover:border-teal-400 dark:hover:bg-teal-900 dark:active:border-2 dark:active:border-teal-300 dark:active:bg-teal-800"
             >
               <div className="flex items-center gap-2.5">
                 <span
@@ -296,7 +296,7 @@ export default async function HomePage({
               <Link
                 key={sec.slug}
                 href={href}
-                className={`group flex h-full min-h-[96px] flex-col items-center justify-center rounded-2xl border px-2 py-2.5 text-center text-slate-900 shadow-sm backdrop-blur-[2px] transition duration-150 active:scale-[0.97] dark:text-slate-100 ${rowTheme}`}
+                className={`group flex h-full min-h-[96px] flex-col items-center justify-center rounded-2xl border px-2 py-2.5 text-center text-slate-900 shadow-sm dark:text-slate-100 ${rowTheme}`}
               >
                 <span
                   aria-hidden="true"
@@ -324,6 +324,7 @@ export default async function HomePage({
     </div>
   );
 }
+
 
 
 
