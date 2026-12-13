@@ -1143,26 +1143,6 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
         </div>
 
         <div className="flex flex-wrap gap-1.5">
-          <Button type="button" variant="outline" size="sm" onClick={openAddSectionModal}>
-            + Section
-          </Button>
-          <Button type="button" variant="outline" size="sm" onClick={openEditSectionModal}>
-            Edit Section
-          </Button>
-          <Button type="button" variant="outline" size="sm" onClick={openAddSubSectionModal}>
-            + Sub-Section
-          </Button>
-          <Button type="button" variant="outline" size="sm" onClick={openEditSubSectionModal}>
-            Edit Sub
-          </Button>
-          <Button
-            type="button"
-            variant={homePreviewOpen ? "primary" : "outline"}
-            size="sm"
-            onClick={() => setHomePreviewOpen((v) => !v)}
-          >
-            🏠 Home Page Preview {homePreviewOpen ? "▲" : "▼"}
-          </Button>
           <Button
             type="button"
             variant="outline"
@@ -2238,6 +2218,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     </div>
     );
 }
+
 
 
 
