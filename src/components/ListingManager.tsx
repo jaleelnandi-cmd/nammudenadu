@@ -381,10 +381,24 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
 
   function getSectionSubOptions(catSlug: string): SubCategoryMeta[] {
     const clean = (catSlug || "").trim().toLowerCase();
-    if (clean === "vehicle" || clean === "nattu-vandi" || clean === "vehicles") {
-      return VEHICLE_SUB_OPTIONS;
-    }
-    return getFilteredSubsForSection(catSlug);
+    if (!clean) return [];
+    const customSubs = (customSections || [])
+      .filter((sec) => {
+        const p = String(sec.parentSlug || "").trim().toLowerCase();
+        return p === clean || (clean === "hospital" && p === "hospitals") || (clean === "hospitals" && p === "hospital");
+      })
+      .map((sec) => {
+        const ov = sectionOverrides[sec.slug];
+        return {
+          slug: sec.slug,
+          name: ov?.name || sec.title || sec.slug,
+          malayalam: ov?.malayalam || sec.titleMl || "",
+          emoji: ov?.emoji || sec.emoji || "📁",
+          parentCategory: clean,
+          badgeClass: "bg-slate-100 text-slate-900",
+        };
+      });
+    return customSubs;
   }
 
     const [sectionOrder, setSectionOrder] = useState<string[]>(() => {
@@ -2224,6 +2238,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     </div>
     );
 }
+
 
 
 
