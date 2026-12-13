@@ -291,12 +291,13 @@ export default async function HomePage({
               "border-emerald-300 bg-emerald-50/95 hover:border-emerald-700 hover:bg-emerald-200 focus-visible:border-emerald-800 focus-visible:bg-emerald-200 active:border-2 active:border-emerald-900 active:bg-emerald-300 dark:border-emerald-700/80 dark:bg-emerald-950/90 dark:hover:border-emerald-400 dark:hover:bg-emerald-900 dark:active:border-2 dark:active:border-emerald-300 dark:active:bg-emerald-800 main-card-dark-1",
             ];
             const rowTheme = rowThemes[Math.floor(idx / 3) % rowThemes.length];
+            const cardDarkClass = ["main-card-dark-1","main-card-dark-2","main-card-dark-3","main-card-dark-4","main-card-dark-5","main-card-dark-6"][idx % 6];
 
             return (
               <Link
                 key={sec.slug}
                 href={href}
-                className={`group flex h-full min-h-[96px] flex-col items-center justify-center rounded-2xl border px-2 py-2.5 text-center text-slate-900 shadow-sm backdrop-blur-[2px] transition duration-150 active:scale-[0.97] dark:text-slate-100 ${rowTheme}`}
+                className={`group flex h-full min-h-[96px] flex-col items-center justify-center rounded-2xl border px-2 py-2.5 text-center text-slate-900 shadow-sm backdrop-blur-[2px] transition duration-150 active:scale-[0.97] dark:text-slate-100 ${rowTheme} ${cardDarkClass}`}
               >
                 <span
                   aria-hidden="true"
@@ -324,6 +325,10 @@ export default async function HomePage({
     </div>
   );
 }
+
+
+
+
 
 
 
