@@ -1,11 +1,11 @@
 ﻿import type { MetadataRoute } from "next";
-import { APP_DESCRIPTION, APP_THEME_COLOR } from "@/lib/config";
+import { APP_TAGLINE, APP_THEME_COLOR } from "@/lib/config";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Local Numbers",
     short_name: "Local Numbers",
-    description: ${APP_DESCRIPTION} — Local Numbers,
+    description: `${APP_TAGLINE} — Local Numbers`,
     start_url: "/",
     display: "standalone",
     background_color: "#f1f5f9",
