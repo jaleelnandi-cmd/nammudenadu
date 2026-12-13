@@ -284,11 +284,11 @@ export default async function HomePage({
             const href = selectedTown ? `${sec.href}${townParam}` : sec.href;
 
             const rowThemes = [
-              "border-sky-300 bg-sky-50/95 hover:border-sky-700 hover:bg-sky-200 focus-visible:border-sky-800 focus-visible:bg-sky-200 active:border-2 active:border-sky-900 active:bg-sky-300 dark:border-sky-700/80 dark:bg-sky-950/90 dark:hover:border-sky-400 dark:hover:bg-sky-900 dark:active:border-2 dark:active:border-sky-300 dark:active:bg-sky-800",
-              "border-amber-300 bg-amber-50/95 hover:border-amber-700 hover:bg-amber-200 focus-visible:border-amber-800 focus-visible:bg-amber-200 active:border-2 active:border-amber-900 active:bg-amber-300 dark:border-amber-700/80 dark:bg-amber-950/90 dark:hover:border-amber-400 dark:hover:bg-amber-900 dark:active:border-2 dark:active:border-amber-300 dark:active:bg-amber-800",
-              "border-violet-300 bg-violet-50/95 hover:border-violet-700 hover:bg-violet-200 focus-visible:border-violet-800 focus-visible:bg-violet-200 active:border-2 active:border-violet-900 active:bg-violet-300 dark:border-violet-700/80 dark:bg-violet-950/90 dark:hover:border-violet-400 dark:hover:bg-violet-900 dark:active:border-2 dark:active:border-violet-300 dark:active:bg-violet-800",
-              "border-rose-300 bg-rose-50/95 hover:border-rose-700 hover:bg-rose-200 focus-visible:border-rose-800 focus-visible:bg-rose-200 active:border-2 active:border-rose-900 active:bg-rose-300 dark:border-rose-700/80 dark:bg-rose-950/90 dark:hover:border-rose-400 dark:hover:bg-rose-900 dark:active:border-2 dark:active:border-rose-300 dark:active:bg-rose-800",
-              "border-emerald-300 bg-emerald-50/95 hover:border-emerald-700 hover:bg-emerald-200 focus-visible:border-emerald-800 focus-visible:bg-emerald-200 active:border-2 active:border-emerald-900 active:bg-emerald-300 dark:border-emerald-700/80 dark:bg-emerald-950/90 dark:hover:border-emerald-400 dark:hover:bg-emerald-900 dark:active:border-2 dark:active:border-emerald-300 dark:active:bg-emerald-800",
+              "border-sky-300 bg-sky-50/95 hover:border-sky-700 hover:bg-sky-200 focus-visible:border-sky-800 focus-visible:bg-sky-200 active:border-2 active:border-sky-900 active:bg-sky-300 dark:border-sky-700/80 dark:bg-sky-950/90 dark:hover:border-sky-400 dark:hover:bg-sky-900 dark:active:border-2 dark:active:border-sky-300 dark:active:bg-sky-800 main-card-dark-1",
+              "border-amber-300 bg-amber-50/95 hover:border-amber-700 hover:bg-amber-200 focus-visible:border-amber-800 focus-visible:bg-amber-200 active:border-2 active:border-amber-900 active:bg-amber-300 dark:border-amber-700/80 dark:bg-amber-950/90 dark:hover:border-amber-400 dark:hover:bg-amber-900 dark:active:border-2 dark:active:border-amber-300 dark:active:bg-amber-800 main-card-dark-1",
+              "border-violet-300 bg-violet-50/95 hover:border-violet-700 hover:bg-violet-200 focus-visible:border-violet-800 focus-visible:bg-violet-200 active:border-2 active:border-violet-900 active:bg-violet-300 dark:border-violet-700/80 dark:bg-violet-950/90 dark:hover:border-violet-400 dark:hover:bg-violet-900 dark:active:border-2 dark:active:border-violet-300 dark:active:bg-violet-800 main-card-dark-1",
+              "border-rose-300 bg-rose-50/95 hover:border-rose-700 hover:bg-rose-200 focus-visible:border-rose-800 focus-visible:bg-rose-200 active:border-2 active:border-rose-900 active:bg-rose-300 dark:border-rose-700/80 dark:bg-rose-950/90 dark:hover:border-rose-400 dark:hover:bg-rose-900 dark:active:border-2 dark:active:border-rose-300 dark:active:bg-rose-800 main-card-dark-1",
+              "border-emerald-300 bg-emerald-50/95 hover:border-emerald-700 hover:bg-emerald-200 focus-visible:border-emerald-800 focus-visible:bg-emerald-200 active:border-2 active:border-emerald-900 active:bg-emerald-300 dark:border-emerald-700/80 dark:bg-emerald-950/90 dark:hover:border-emerald-400 dark:hover:bg-emerald-900 dark:active:border-2 dark:active:border-emerald-300 dark:active:bg-emerald-800 main-card-dark-1",
             ];
             const rowTheme = rowThemes[Math.floor(idx / 3) % rowThemes.length];
 
@@ -324,6 +324,7 @@ export default async function HomePage({
     </div>
   );
 }
+
 
 
 
