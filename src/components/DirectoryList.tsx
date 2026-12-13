@@ -529,7 +529,7 @@ export function DirectoryList({
               ? `/add-number?section=${encodeURIComponent(section.slug)}&sub=${encodeURIComponent(selectedSub)}${selectedTownName ? `&town=${encodeURIComponent(selectedTownName)}` : ""}`
               : `/add-number?section=${encodeURIComponent(section.slug)}${selectedTownName ? `&town=${encodeURIComponent(selectedTownName)}` : ""}`
           }
-          className="rounded-xl border border-rose-400 bg-rose-50 px-3 py-1.5 text-xs font-extrabold text-rose-700 shadow-xs transition hover:bg-rose-100"
+          className="rounded-xl border border-rose-400 bg-rose-50 px-3 py-1.5 text-xs font-extrabold text-rose-700 shadow-xs transition hover:bg-rose-100 sub-card-dark-1"
         >
           <span>＋</span>
           <span>Add Number</span>
@@ -568,7 +568,7 @@ export function DirectoryList({
             </span>
           </div>
 
-          <div className="grid auto-rows-fr grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <div className="grid auto-rows-fr grid-cols-2 gap-2.5 sm:grid-cols-3 sub-card-dark-2">
             {(() => {
               const subRowThemes = [
                 "border-sky-300 bg-sky-50/95 hover:border-sky-700 hover:bg-sky-200 focus-visible:border-sky-800 focus-visible:bg-sky-200 active:border-2 active:border-sky-900 active:bg-sky-300 dark:border-sky-700/80 dark:bg-sky-950/90 dark:hover:border-sky-400 dark:hover:bg-sky-900 dark:active:border-2 dark:active:border-sky-300 dark:active:bg-sky-800",
@@ -637,7 +637,7 @@ export function DirectoryList({
         const activeSubMeta = subSectionItems.list.find((s) => s.slug === selectedSub);
         return (
           <div >
-            <div className="flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 p-4 text-slate-900 shadow-md">
+            <div className="flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 p-4 text-slate-900 shadow-md sub-card-dark-3">
               <div >
                 <div >
                   <span aria-hidden="true">{activeSubMeta?.emoji ?? "🏷️"}</span>
@@ -806,7 +806,7 @@ export function DirectoryList({
                       href={waHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-extrabold text-slate-900 shadow-sm hover:bg-emerald-700"
+                    className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-extrabold text-slate-900 shadow-sm hover:bg-emerald-700 sub-card-dark-4"
                     >
                       <span>💬</span>
                       <span>WhatsApp</span>
@@ -860,6 +860,7 @@ export function DirectoryList({
   );
 }
 export default DirectoryList;
+
 
 
 
