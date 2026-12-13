@@ -50,7 +50,7 @@ type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
 
 type VoiceLang = "ml-IN" | "en-IN";
 
-const CACHE_KEY = "nammudenadu_home_search_cache_v3";
+const CACHE_KEY = "nammudenadu_home_search_cache_v4";
 
 function getSpeechRecognitionConstructor(): SpeechRecognitionConstructor | null {
   if (typeof window === "undefined") return null;
@@ -217,10 +217,24 @@ export function GlobalHomeSearch() {
     const qLower = raw.toLowerCase();
     const qDigits = raw.replace(/\D/g, "");
 
-    const terms = new Set<string>([qLower]);
-    if (qLower.includes("ഓട്ടോ") || qLower.includes("auto")) {
+    const normalizeMl = (str: string) =>
+      str
+        .toLowerCase()
+        .replace(/[\u200c\u200d\s]+/g, " ")
+        .replace(/[ദധതഥ]/g, "ദ")
+        .replace(/[ബഭപഫ]/g, "ബ")
+        .replace(/[കഖഗഘ]/g, "ക")
+        .replace(/[ജഝചഛ]/g, "ജ")
+        .trim();
+
+    const qNorm = normalizeMl(qLower);
+    const qCompact = qNorm.replace(/\s+/g, "");
+    const words = qNorm.split(/\s+/).filter((w) => w.length >= 2);
+
+    const terms = new Set<string>([qLower, qNorm]);
+    if (qLower.includes("ഓട്ടോ") || qLower.includes("auto") || qNorm.includes("ഓട്ടോ")) {
       ["auto", "ഓട്ടോ", "ഓട്ടോറിക്ഷ", "auto rickshaw", "rickshaw", "vehicle", "vehicles", "nattu-vandi"].forEach((t) =>
-        terms.add(t),
+        terms.add(normalizeMl(t)),
       );
     }
 
@@ -228,7 +242,7 @@ export function GlobalHomeSearch() {
       .filter((item) => {
         if (item.isActive === false) return false;
         const rec = item as unknown as Record<string, unknown>;
-        const searchableText = [
+        const rawText = [
           item.name,
           item.malayalam,
           item.address,
@@ -247,10 +261,25 @@ export function GlobalHomeSearch() {
           .join(" ")
           .toLowerCase();
 
-        const textMatch = Array.from(terms).some((term) => searchableText.includes(term));
+        const normText = normalizeMl(rawText);
+        const compactText = normText.replace(/\s+/g, "");
+
+        const directMatch = Array.from(terms).some(
+          (term) =>
+            term.length >= 2 &&
+            (rawText.includes(term) ||
+              normText.includes(term) ||
+              (qCompact.length >= 2 && compactText.includes(term.replace(/\s+/g, "")))),
+        );
+
+        const wordMatch =
+          words.length > 0 &&
+          words.every((w) => normText.includes(w) || compactText.includes(w));
+
         const phoneDigits = `${item.phone || ""} ${item.secondaryPhone || ""}`.replace(/\D/g, "");
         const phoneMatch = qDigits.length >= 3 && phoneDigits.includes(qDigits);
-        return textMatch || phoneMatch;
+
+        return directMatch || wordMatch || phoneMatch;
       })
       .slice(0, 15);
   }, [items, query]);
@@ -419,5 +448,6 @@ export function GlobalHomeSearch() {
     </section>
   );
 }
+
 
 
