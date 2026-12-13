@@ -167,6 +167,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [copySubDrafts, setCopySubDrafts] = useState<Record<number, { category: string; subCategory: string }>>({});
 
   // Main Section Add / Edit modal
   const [secModalOpen, setSecModalOpen] = useState(false);
@@ -1502,31 +1503,97 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
 
                   {/* Quick Move + Copy + Edit + Delete */}
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <select
-                      aria-label="Copy to section"
-                      disabled={busyId === item.id}
-                      value=""
-                      onChange={(e) => {
-                        const targetCat = e.target.value;
-                        if (!targetCat) return;
-                        const subs = getSectionSubOptions(targetCat);
-                        void quickCopy(
-                          item,
-                          targetCat,
-                          subs[0]?.slug ?? item.serviceType ?? null,
-                          item.townId ? String(item.townId) : towns[0] ? String(towns[0].id) : "",
+                    {(() => {
+                      const cDraft = copySubDrafts[item.id] ?? {
+                        category: "",
+                        subCategory: "",
+                      };
+                      const cSubs = cDraft.category ? getSectionSubOptions(cDraft.category) : [];
+                      const townArg = item.townId ? String(item.townId) : towns[0] ? String(towns[0].id) : "";
+                      return (
+                        <>
+                          <select
+                            aria-label="Copy to section"
+                            disabled={busyId === item.id}
+                            value={cDraft.category}
+                            onChange={(e) => {
+                              const targetCat = e.target.value;
+                              if (!targetCat) {
+                                setCopySubDrafts((prev) => ({
+                                  ...prev,
+                                  [item.id]: { category: "", subCategory: "" },
+                                }));
+                                return;
+                              }
+                              const subs = getSectionSubOptions(targetCat);
+                              if (subs.length === 0) {
+                                void quickCopy(item, targetCat, item.serviceType ?? null, townArg);
+                                setCopySubDrafts((prev) => ({
+                                  ...prev,
+                                  [item.id]: { category: "", subCategory: "" },
+                                }));
+                              } else {
+                                setCopySubDrafts((prev) => ({
+                                  ...prev,
+                                  [item.id]: { category: targetCat, subCategory: subs[0]?.slug ?? "" },
+                                }));
+                              }
+                            }}
+                            className="rounded-lg border border-sky-300 bg-sky-50 px-2 py-1 text-xs font-semibold text-sky-900"
+                          >
+                            <option value="">Copy to Section...</option>
+                            {allCategories.map((c) => (
+                              <option key={c.slug} value={c.slug}>
+                                Copy → {c.name}
+                              </option>
+                            ))}
+                          </select>
+
+                          {cDraft.category && cSubs.length > 0 ? (
+                            <>
+                              <select
+                                aria-label="Copy to sub-section"
+                                disabled={busyId === item.id}
+                                value={cDraft.subCategory}
+                                onChange={(e) =>
+                                  setCopySubDrafts((prev) => ({
+                                    ...prev,
+                                    [item.id]: { category: cDraft.category, subCategory: e.target.value },
+                                  }))
+                                }
+                                className="rounded-lg border border-sky-300 bg-white px-2 py-1 text-xs font-semibold text-sky-950"
+                              >
+                                <option value="">General / Default</option>
+                                {cSubs.map((sub) => (
+                                  <option key={sub.slug} value={sub.slug}>
+                                    Sub → {sub.name}
+                                  </option>
+                                ))}
+                              </select>
+                              <button
+                                type="button"
+                                disabled={busyId === item.id}
+                                onClick={() => {
+                                  void quickCopy(
+                                    item,
+                                    cDraft.category,
+                                    cDraft.subCategory || null,
+                                    townArg,
+                                  );
+                                  setCopySubDrafts((prev) => ({
+                                    ...prev,
+                                    [item.id]: { category: "", subCategory: "" },
+                                  }));
+                                }}
+                                className="rounded-lg bg-sky-700 px-2.5 py-1 text-xs font-bold text-white hover:bg-sky-800 disabled:opacity-50"
+                              >
+                                Copy
+                              </button>
+                            </>
+                          ) : null}
+                        </>
                       );
-                        }
-                      }
-                      className="rounded-lg border border-sky-300 bg-sky-50 px-2 py-1 text-xs font-semibold text-sky-900"
-                    >
-                      <option value="">Copy to Section...</option>
-                      {allCategories.map((c) => (
-                        <option key={c.slug} value={c.slug}>
-                          Copy → {c.name}
-                        </option>
-                      ))}
-                    </select>
+                    })()}
 
                     {!item.isActive ? (
                       <Button
@@ -2157,6 +2224,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     </div>
     );
 }
+
 
 
 
