@@ -1,5 +1,4 @@
 ﻿@import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --font-sans: var(--font-sans), var(--font-malayalam), system-ui, -apple-system, sans-serif;
@@ -38,47 +37,4 @@ b {
 .font-ml-black {
   font-family: "Manjari", sans-serif !important;
   color: #020617 !important;
-}
-
-/* --- Dark Mode Card Gradients, Light Gold Text & Hover Brighten --- */
-html.dark .main-card-dark-1, .dark .main-card-dark-1 { background: linear-gradient(110deg, #0088a9 0%, #00c4d6 65%, #062b33 100%) !important; color: #f5d77f !important; }
-html.dark .main-card-dark-2, .dark .main-card-dark-2 { background: linear-gradient(110deg, #061830 0%, #092547 65%, #030a14 100%) !important; color: #f5d77f !important; }
-html.dark .main-card-dark-3, .dark .main-card-dark-3 { background: linear-gradient(110deg, #2b09c2 0%, #0800e6 65%, #070336 100%) !important; color: #f5d77f !important; }
-html.dark .main-card-dark-4, .dark .main-card-dark-4 { background: linear-gradient(110deg, #052126 0%, #073338 65%, #031214 100%) !important; color: #f5d77f !important; }
-html.dark .main-card-dark-5, .dark .main-card-dark-5 { background: linear-gradient(110deg, #023aa8 0%, #0059d6 65%, #041942 100%) !important; color: #f5d77f !important; }
-html.dark .main-card-dark-6, .dark .main-card-dark-6 { background: linear-gradient(110deg, #150938 0%, #0d0529 65%, #060212 100%) !important; color: #f5d77f !important; }
-
-html.dark .sub-card-dark-1, .dark .sub-card-dark-1 { background: linear-gradient(110deg, #5c0d36 0%, #9c024e 65%, #1f0311 100%) !important; color: #f5d77f !important; }
-html.dark .sub-card-dark-2, .dark .sub-card-dark-2 { background: linear-gradient(110deg, #331308 0%, #1c0904 65%, #0a0301 100%) !important; color: #f5d77f !important; }
-html.dark .sub-card-dark-3, .dark .sub-card-dark-3 { background: linear-gradient(110deg, #875500 0%, #5c3b14 65%, #382714 100%) !important; color: #f5d77f !important; }
-html.dark .sub-card-dark-4, .dark .sub-card-dark-4 { background: linear-gradient(110deg, #691913 0%, #9e0404 65%, #240202 100%) !important; color: #f5d77f !important; }
-html.dark .sub-card-dark-5, .dark .sub-card-dark-5 { background: linear-gradient(110deg, #634621 0%, #a35100 65%, #170b01 100%) !important; color: #f5d77f !important; }
-
-html.dark [class*="main-card-dark-"],
-html.dark [class*="sub-card-dark-"],
-.dark [class*="main-card-dark-"],
-.dark [class*="sub-card-dark-"] {
-  transition: filter 180ms ease, transform 150ms ease;
-}
-
-html.dark [class*="main-card-dark-"]:hover,
-html.dark [class*="sub-card-dark-"]:hover,
-.dark [class*="main-card-dark-"]:hover,
-.dark [class*="sub-card-dark-"]:hover {
-  filter: brightness(1.25);
-}
-
-html.dark [class*="main-card-dark-"],
-html.dark [class*="main-card-dark-"] span,
-html.dark [class*="main-card-dark-"] p,
-html.dark [class*="sub-card-dark-"],
-html.dark [class*="sub-card-dark-"] span,
-html.dark [class*="sub-card-dark-"] p,
-.dark [class*="main-card-dark-"],
-.dark [class*="main-card-dark-"] span,
-.dark [class*="main-card-dark-"] p,
-.dark [class*="sub-card-dark-"],
-.dark [class*="sub-card-dark-"] span,
-.dark [class*="sub-card-dark-"] p {
-  color: #f5d77f !important;
 }
