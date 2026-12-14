@@ -202,12 +202,9 @@ export default async function HomePage({
       </header>
 
       <main className="relative z-10 flex-1 px-3.5 pb-6 pt-2.5">
-        <div className="mb-2.5 rounded-2xl bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 border-2 border-amber-500 px-3.5 py-2 text-center shadow-[0_6px_0_#b45309,0_12px_18px_rgba(15,23,42,0.22)] transition-transform duration-200 hover:-translate-y-0.5">
-          <p
-            className="text-[13px] sm:text-sm font-black text-red-950 leading-relaxed tracking-normal"
-            style={{ textShadow: "0 1px 0 rgba(255,255,255,0.75)" }}
-          >
-            അത്യാവശ്യ ഫോൺ നമ്പർ വാഹന സേവന വിവരങ്ങൾ
+        <div className="mb-2.5 rounded-2xl bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 border-2 border-amber-500 px-3 py-2.5 text-center shadow-[0_6px_0_#b45309,0_12px_18px_rgba(15,23,42,0.22)] transition-transform duration-200 hover:-translate-y-0.5">
+          <p className="nammude-urgent-text whitespace-nowrap text-[21px] sm:text-2xl font-black leading-none tracking-normal">
+            അത്യാവശ്യ ഫോൺ നമ്പറുകൾ
           </p>
         </div>
 
