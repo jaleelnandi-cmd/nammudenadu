@@ -193,14 +193,28 @@ export default async function HomePage({
           alt={`${APP_NAME} · ${APP_NAME_EN}`}
           className="block h-auto w-full object-cover"
         />
-        <span className="absolute left-3 top-2.5 rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-bold tracking-wide text-blue-950 shadow-sm ring-1 ring-blue-200/80">
-          Namaskaram 🙏
+        <span className="absolute left-2.5 top-2.5 rounded-lg bg-white/95 px-2.5 py-1 text-[11px] font-extrabold tracking-tight text-blue-900 shadow-[0_3px_0_rgba(15,23,42,0.18)] ring-1 ring-blue-200">
+          നാട്ടിലെ നമ്പർ
+        </span>
+        <span className="absolute right-2.5 top-2.5 rounded-lg bg-white/95 px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-indigo-900 shadow-[0_3px_0_rgba(15,23,42,0.18)] ring-1 ring-indigo-200">
+          LOCAL DIRECTORY
         </span>
       </header>
 
-      <main className="relative z-10 flex-1 px-3.5 pb-6 pt-3">
+      <main className="relative z-10 flex-1 px-3.5 pb-6 pt-2.5">
+        <div className="mb-2.5 rounded-2xl bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 border-2 border-amber-500 px-3.5 py-2 text-center shadow-[0_6px_0_#b45309,0_12px_18px_rgba(15,23,42,0.22)] transition-transform duration-200 hover:-translate-y-0.5">
+          <p
+            className="text-[13px] sm:text-sm font-black text-red-950 leading-relaxed tracking-normal"
+            style={{ textShadow: "0 1px 0 rgba(255,255,255,0.75)" }}
+          >
+            അത്യാവശ്യ ഫോൺ നമ്പർ വാഹന സേവന വിവരങ്ങൾ
+          </p>
+        </div>
+
         <ScrollingNoticeBanner page="main" />
-        <GlobalHomeSearch />
+        <div className="mt-1.5 scale-[0.96] origin-top">
+          <GlobalHomeSearch />
+        </div>
         <div className="space-y-2">
           <TownBar
             towns={townList}
