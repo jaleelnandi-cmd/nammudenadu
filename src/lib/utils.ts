@@ -26,11 +26,14 @@ export function formatMobile(phone: string) {
 }
 
 export function displayPhone(phone: string) {
-  const digits = phone.replace(/\D/g, "");
-  if (digits.length === 10 && /^[6-9]/.test(digits)) {
-    return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+  const digits = String(phone || "").replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) {
+    return digits.slice(2);
   }
-  return formatMobile(phone);
+  if (digits.length === 11 && digits.startsWith("0")) {
+    return digits.slice(1);
+  }
+  return digits || String(phone || "").trim();
 }
 
 const dateTimeFormatter = new Intl.DateTimeFormat("en-IN", {

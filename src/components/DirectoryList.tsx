@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { ScrollingNoticeBanner } from "@/components/ScrollingNoticeBanner";
 
 import { useEffect, useMemo, useState } from "react";
@@ -12,6 +12,9 @@ import {
 } from "@/lib/directory";
 import type { DirectoryListingDTO } from "@/lib/types";
 import { displayPhone } from "@/lib/utils";
+
+const LISTING_SORT_MODE_KEY = "nammude_nadu_listing_sort_mode_v1";
+type ListingSortMode = "manual" | "alpha_en" | "alpha_ml";
 
 function getSubSectionVehicleImage(slug?: string, enLabel?: string, mlLabel?: string): string | null {
   const s = `${slug ?? ""} ${enLabel ?? ""} ${mlLabel ?? ""}`.toLowerCase();
@@ -435,10 +438,29 @@ export function DirectoryList({
             (item) => resolveItemSubCategory(item) === selectedSub,
           );
 
+    let sortMode: ListingSortMode = "manual";
+    try {
+      const savedMode = window.localStorage.getItem(LISTING_SORT_MODE_KEY);
+      if (savedMode === "alpha_en" || savedMode === "alpha_ml" || savedMode === "manual") {
+        sortMode = savedMode;
+      }
+    } catch {}
+
     const ordered = [...bySub].sort((a, b) => {
       const ao = a.sortOrder ?? a.displayOrder ?? a.position ?? Number.MAX_SAFE_INTEGER;
       const bo = b.sortOrder ?? b.displayOrder ?? b.position ?? Number.MAX_SAFE_INTEGER;
       if (ao !== bo) return ao - bo;
+
+      if (sortMode === "alpha_en") {
+        const cmp = (a.name || "").localeCompare(b.name || "", "en", { sensitivity: "base" });
+        if (cmp !== 0) return cmp;
+      } else if (sortMode === "alpha_ml") {
+        const aMl = a.nameMl || a.name || "";
+        const bMl = b.nameMl || b.name || "";
+        const cmp = aMl.localeCompare(bMl, "ml", { sensitivity: "base" });
+        if (cmp !== 0) return cmp;
+      }
+
       return a.id - b.id;
     });
 

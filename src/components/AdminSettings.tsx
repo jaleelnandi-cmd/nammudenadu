@@ -1,5 +1,6 @@
-﻿"use client";
+"use client";
 import { AdminScrollingNotices } from "@/components/AdminScrollingNotices";
+import { AdminOrderingSettings } from "@/components/AdminOrderingSettings";
 import { getCardEffectMode, setCardEffectMode, type CardEffectMode } from "@/components/CardTransition";
 
 import { useState, type FormEvent } from "react";
@@ -112,6 +113,7 @@ export function AdminSettings({
   return (
     <div className="space-y-4">
       <AdminScrollingNotices />
+      <AdminOrderingSettings />
       <div>
         <h2 className="text-lg font-extrabold text-slate-900">
           Admin Settings &amp; Security
