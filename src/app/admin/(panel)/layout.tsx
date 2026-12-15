@@ -589,6 +589,31 @@ function HomePagePreviewPanel() {
 
       <SimpleModal open={secModalOpen} onClose={() => setSecModalOpen(false)} title={secMode === "create" ? "Add Section" : "Edit Section"}>
         <form onSubmit={saveSection} className="space-y-3">
+          {secMode === "edit" ? (
+            <div>
+              <label className="mb-1 block text-xs font-bold text-slate-700">Choose Section</label>
+              <select
+                value={secTargetSlug}
+                onChange={(e) => {
+                  const slug = e.target.value;
+                  setSecTargetSlug(slug);
+                  const found = allSections.find((s) => s.slug === slug);
+                  if (found) {
+                    setSecName(found.name);
+                    setSecNameMl(found.malayalam || "");
+                    setSecEmoji(found.emoji || "??");
+                  }
+                }}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+              >
+                {allSections.map((sec) => (
+                  <option key={sec.slug} value={sec.slug}>
+                    {sec.emoji} {sec.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
           <div>
             <label className="mb-1 block text-xs font-bold text-slate-700">Section Name (English)</label>
             <Input value={secName} onChange={(e) => setSecName(e.target.value)} required />
