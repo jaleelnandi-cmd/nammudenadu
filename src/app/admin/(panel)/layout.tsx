@@ -129,12 +129,7 @@ function HomePagePreviewPanel() {
       emoji: c.emoji,
     }));
     const customMains = customSections.filter((s) => !s.parentSlug);
-    const naattuvandiSec: SectionCardItem = {
-      slug: "naattuvandi",
-      name: "Naattuvandi",
-      malayalam: "???????????",
-      emoji: "??",
-    };
+    const naattuvandiSec: SectionCardItem = { slug: "vehicles", name: "Vehicle", malayalam: "വാഹനം", emoji: "🛺" };
     const merged = [...baseList];
     if (!merged.some((m) => m.slug === "naattuvandi" || m.slug === "vehicles" || m.slug === "vehicle")) {
       merged.push(naattuvandiSec);
@@ -613,7 +608,7 @@ function HomePagePreviewPanel() {
                       malayalam: (c as { malayalam?: string; shortMl?: string }).malayalam || (c as { shortMl?: string }).shortMl,
                       emoji: c.emoji,
                     })),
-                    { slug: "naattuvandi", name: "Naattuvandi", malayalam: "നാട്ടുവണ്ടി", emoji: "🛺" },
+                    { slug: "vehicles", name: "Vehicle", malayalam: "വാഹനം", emoji: "🛺" },
                     ...customSections.filter((s) => !s.parentSlug),
                   ].filter((item, idx, arr) => arr.findIndex((x) => x.slug === item.slug) === idx);
                   const found = optionsList.find((s) => s.slug === slug);
@@ -634,7 +629,7 @@ function HomePagePreviewPanel() {
                       malayalam: (c as { malayalam?: string; shortMl?: string }).malayalam || (c as { shortMl?: string }).shortMl,
                       emoji: c.emoji,
                     })),
-                    { slug: "naattuvandi", name: "Naattuvandi", malayalam: "നാട്ടുവണ്ടി", emoji: "🛺" },
+                    { slug: "vehicles", name: "Vehicle", malayalam: "വാഹനം", emoji: "🛺" },
                     ...customSections.filter((s) => !s.parentSlug),
                   ];
                   const deduped = baseWithNaattu.filter((item, idx, arr) => arr.findIndex((x) => x.slug === item.slug) === idx);

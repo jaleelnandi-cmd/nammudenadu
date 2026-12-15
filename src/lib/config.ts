@@ -6,7 +6,7 @@ export const APP_TAGLINE =
 export const APP_THEME_COLOR = "#047857";
 
 /** Vehicle booking sub-module ("നാട്ടുവണ്ടി"). */
-export const VEHICLE_HUB_NAME = "നാട്ടുവണ്ടി";
-export const VEHICLE_HUB_NAME_EN = "Nattu Vandi";
+export const VEHICLE_HUB_NAME = "വാഹനം";
+export const VEHICLE_HUB_NAME_EN = "Vehicle";
 export const VEHICLE_HUB_TAGLINE =
   "Book nearby Autos, Cars, Travellers, Buses & Goods Vehicles or call drivers directly";
