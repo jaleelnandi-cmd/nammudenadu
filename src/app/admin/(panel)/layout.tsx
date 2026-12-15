@@ -614,6 +614,31 @@ function HomePagePreviewPanel() {
 
       <SimpleModal open={subModalOpen} onClose={() => setSubModalOpen(false)} title={subMode === "create" ? "Add Sub-Section" : "Edit Sub-Section"}>
         <form onSubmit={saveSubSection} className="space-y-3">
+          <div>
+            <label className="mb-1 block text-xs font-bold text-slate-700">Parent Section</label>
+            <select
+              value={subParentSlug}
+              onChange={(e) => {
+                const nextParent = e.target.value;
+                setSubParentSlug(nextParent);
+                if (subMode === "edit") {
+                  const nextSubs = getSubsFor(nextParent);
+                  const firstSub = nextSubs[0];
+                  setSubTargetSlug(firstSub?.slug || "");
+                  setSubName(firstSub?.name || "");
+                  setSubNameMl(firstSub?.malayalam || "");
+                  setSubEmoji(firstSub?.emoji || "??");
+                }
+              }}
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
+            >
+              {allSections.map((sec) => (
+                <option key={sec.slug} value={sec.slug}>
+                  {sec.emoji} {sec.name}
+                </option>
+              ))}
+            </select>
+          </div>
           {subMode === "edit" ? (
             <div>
               <label className="mb-1 block text-xs font-bold text-slate-700">Choose Sub-Section</label>
