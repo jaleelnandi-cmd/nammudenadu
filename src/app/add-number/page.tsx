@@ -156,11 +156,10 @@ function AddNumberInner() {
               return;
             }
           }
-        }
-        if (list.length > 0) {
-          setTownId((prev) => prev || String(list[0].id));
-        }
-      })
+          if (list.length > 0) {
+            setTownId((prev) => prev || String(list[0].id));
+          }
+        })
       .catch(() => null);
     return () => {
       active = false;
