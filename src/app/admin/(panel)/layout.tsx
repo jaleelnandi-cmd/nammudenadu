@@ -281,7 +281,6 @@ function HomePagePreviewPanel() {
       const nextHidden = hiddenSlugs.filter((s) => s !== slug);
       const nextOrder = [...sectionOrder.filter((s) => s !== slug), slug];
       persistAll(nextOrder, nextHidden, nextCustom, overrides);
-      void fetch("/api/admin/sections", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: cleanName, titleMl: cleanMl, parentSlug: null, emoji: cleanEmoji }) }).catch(() => null);
       setNotice(`Added section "${cleanName}".`);
       setSecModalOpen(false);
     } else {
@@ -309,7 +308,6 @@ function HomePagePreviewPanel() {
       const nextCustom = customSections.filter((s) => s.slug !== sec.slug && s.parentSlug !== sec.slug);
       const nextOrder = sectionOrder.filter((s) => s !== sec.slug);
       persistAll(nextOrder, nextHidden, nextCustom, overrides);
-      void fetch("/api/admin/sections", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: cleanName, titleMl: cleanMl, parentSlug: null, emoji: cleanEmoji }) }).catch(() => null);
       setNotice(`Removed section "${sec.name}".`);
     }
   }
@@ -361,7 +359,6 @@ function HomePagePreviewPanel() {
       const nextCustom = [...customSections.filter((s) => s.slug !== slug), newSub];
       const nextHidden = hiddenSlugs.filter((s) => s !== slug);
       persistAll(sectionOrder, nextHidden, nextCustom, overrides);
-      void fetch("/api/admin/sections", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: cleanName, titleMl: cleanMl, parentSlug: subParentSlug, emoji: cleanEmoji }) }).catch(() => null);
       setNotice(`Added sub-section "${cleanName}".`);
       setSubModalOpen(false);
     } else if (subTargetSlug) {
@@ -389,7 +386,6 @@ function HomePagePreviewPanel() {
       const nextHidden = hiddenSlugs.includes(sub.slug) ? hiddenSlugs : [...hiddenSlugs, sub.slug];
       const nextCustom = customSections.filter((s) => s.slug !== sub.slug);
       persistAll(sectionOrder, nextHidden, nextCustom, overrides);
-      void fetch("/api/admin/sections", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: cleanName, titleMl: cleanMl, parentSlug: subParentSlug, emoji: cleanEmoji }) }).catch(() => null);
       setNotice(`Removed sub-section "${sub.name}".`);
     }
   }
