@@ -665,13 +665,39 @@ function HomePagePreviewPanel() {
             <label className="mb-1 block text-xs font-bold text-slate-700">Icon / Emoji</label>
             <Input value={secEmoji} onChange={(e) => setSecEmoji(e.target.value)} />
           </div>
-          <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="outline" onClick={() => setSecModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" variant="primary">
-              Save Section
-            </Button>
+          <div className="flex items-center justify-between gap-2 pt-2">
+            <div>
+              {secMode === "edit" && secTargetSlug ? (
+                <Button
+                  type="button"
+                  variant="danger"
+                  onClick={async () => {
+                    const currentTitle = secName.trim() || secTargetSlug;
+                    if (!window.confirm(`Delete section "${currentTitle}"?`)) return;
+                    try {
+                      await fetch(`/api/admin/sections?slug=${encodeURIComponent(secTargetSlug)}`, { method: "DELETE" }).catch(() => null);
+                    } finally {
+                      const nextHidden = hiddenSlugs.includes(secTargetSlug) ? hiddenSlugs : [...hiddenSlugs, secTargetSlug];
+                      const nextCustom = customSections.filter((s) => s.slug !== secTargetSlug && s.parentSlug !== secTargetSlug);
+                      const nextOrder = sectionOrder.filter((s) => s !== secTargetSlug);
+                      persistAll(nextOrder, nextHidden, nextCustom, overrides);
+                      setNotice(`Removed section "${currentTitle}".`);
+                      setSecModalOpen(false);
+                    }
+                  }}
+                >
+                  Delete
+                </Button>
+              ) : null}
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setSecModalOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="primary">
+                Save Section
+              </Button>
+            </div>
           </div>
         </form>
       </SimpleModal>
@@ -740,13 +766,38 @@ function HomePagePreviewPanel() {
             <label className="mb-1 block text-xs font-bold text-slate-700">Icon / Emoji</label>
             <Input value={subEmoji} onChange={(e) => setSubEmoji(e.target.value)} />
           </div>
-          <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="outline" onClick={() => setSubModalOpen(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" variant="primary">
-              Save Sub-Section
-            </Button>
+          <div className="flex items-center justify-between gap-2 pt-2">
+            <div>
+              {subMode === "edit" && subTargetSlug ? (
+                <Button
+                  type="button"
+                  variant="danger"
+                  onClick={async () => {
+                    const currentTitle = subName.trim() || subTargetSlug;
+                    if (!window.confirm(`Delete sub-section "${currentTitle}"?`)) return;
+                    try {
+                      await fetch(`/api/admin/sections?slug=${encodeURIComponent(subTargetSlug)}`, { method: "DELETE" }).catch(() => null);
+                    } finally {
+                      const nextHidden = hiddenSlugs.includes(subTargetSlug) ? hiddenSlugs : [...hiddenSlugs, subTargetSlug];
+                      const nextCustom = customSections.filter((s) => s.slug !== subTargetSlug);
+                      persistAll(sectionOrder, nextHidden, nextCustom, overrides);
+                      setNotice(`Removed sub-section "${currentTitle}".`);
+                      setSubModalOpen(false);
+                    }
+                  }}
+                >
+                  Delete
+                </Button>
+              ) : null}
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setSubModalOpen(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" variant="primary">
+                Save Sub-Section
+              </Button>
+            </div>
           </div>
         </form>
       </SimpleModal>
