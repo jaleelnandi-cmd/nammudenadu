@@ -1,4 +1,4 @@
-﻿import { ScrollingNoticeBanner } from "@/components/ScrollingNoticeBanner";
+import { ScrollingNoticeBanner } from "@/components/ScrollingNoticeBanner";
 import { CardLaunchLink, CardTransitionHost } from "@/components/CardTransition";
 ﻿import Link from "next/link";
 import { and, eq, or, sql } from "drizzle-orm";
@@ -129,7 +129,11 @@ export default async function HomePage({
     : null;
 
   const customMainSections = dbSectionsRows
-    .filter((s) => !s.parentSlug && !BUILTIN_SLUGS.has(normSlug(s.slug)))
+    .filter((s) => {
+      const nSlug = normSlug(s.slug);
+      const isDuplicateVehicle = ["vehicle", "vehicles", "naattuvandi", "nattu_vandi", "vahan"].includes(nSlug);
+      return !s.parentSlug && !BUILTIN_SLUGS.has(nSlug) && !isDuplicateVehicle;
+    })
     .map((s) => ({
       slug: s.slug,
       href: `/directory/${s.slug}`,
