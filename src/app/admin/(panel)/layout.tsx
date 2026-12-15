@@ -282,6 +282,7 @@ function HomePagePreviewPanel() {
       const nextOrder = [...sectionOrder.filter((s) => s !== slug), slug];
       persistAll(nextOrder, nextHidden, nextCustom, overrides);
       setNotice(`Added section "${cleanName}".`);
+      setSecModalOpen(false);
     } else {
       const nextOverrides = {
         ...overrides,
@@ -292,6 +293,7 @@ function HomePagePreviewPanel() {
       );
       persistAll(sectionOrder, hiddenSlugs, nextCustom, nextOverrides);
       setNotice(`Updated section "${cleanName}".`);
+      setSecModalOpen(false);
     }
     setSecModalOpen(false);
   }
@@ -354,9 +356,10 @@ function HomePagePreviewPanel() {
         isCustom: true,
       };
       const nextCustom = [...customSections.filter((s) => s.slug !== slug), newSub];
-      const nextHidden = slug && hiddenSlugs.includes(slug) ? hiddenSlugs : (slug ? [...hiddenSlugs, slug] : hiddenSlugs);
+      const nextHidden = hiddenSlugs.filter((s) => s !== slug);
       persistAll(sectionOrder, nextHidden, nextCustom, overrides);
       setNotice(`Added sub-section "${cleanName}".`);
+      setSubModalOpen(false);
     } else if (subTargetSlug) {
       const nextOverrides = {
         ...overrides,
@@ -368,6 +371,7 @@ function HomePagePreviewPanel() {
       const nextHidden = hiddenSlugs.filter((s) => s !== subTargetSlug);
       persistAll(sectionOrder, nextHidden, nextCustom, nextOverrides);
       setNotice(`Updated sub-section "${cleanName}".`);
+      setSubModalOpen(false);
     }
     setSubModalOpen(false);
   }
