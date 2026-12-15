@@ -129,7 +129,16 @@ function HomePagePreviewPanel() {
       emoji: c.emoji,
     }));
     const customMains = customSections.filter((s) => !s.parentSlug);
+    const naattuvandiSec: SectionCardItem = {
+      slug: "naattuvandi",
+      name: "Naattuvandi",
+      malayalam: "???????????",
+      emoji: "??",
+    };
     const merged = [...baseList];
+    if (!merged.some((m) => m.slug === "naattuvandi" || m.slug === "vehicles" || m.slug === "vehicle")) {
+      merged.push(naattuvandiSec);
+    }
     for (const cm of customMains) {
       if (!merged.some((m) => m.slug === cm.slug)) {
         merged.push(cm);
@@ -606,11 +615,30 @@ function HomePagePreviewPanel() {
                 }}
                 className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
               >
-                {allSections.map((sec) => (
+                {(() => {
+                  const baseWithNaattu: SectionCardItem[] = [
+                    ...DIRECTORY_CATEGORIES.map((c) => ({
+                      slug: c.slug,
+                      name: (c as { name?: string; title?: string }).name || (c as { title?: string }).title || c.slug,
+                      malayalam: (c as { malayalam?: string; shortMl?: string }).malayalam || (c as { shortMl?: string }).shortMl,
+                      emoji: c.emoji,
+                    })),
+                    { slug: "naattuvandi", name: "Naattuvandi", malayalam: "???????????", emoji: "??" },
+                    ...customSections.filter((s) => !s.parentSlug),
+                  ];
+                  const deduped = baseWithNaattu.filter((item, idx, arr) => arr.findIndex((x) => x.slug === item.slug) === idx);
+                  return deduped.map((sec) => {
+                    const ov = overrides[sec.slug];
+                    const title = ov?.name || sec.name;
+                    const ml = ov?.malayalam ?? sec.malayalam;
+                    const ic = ov?.emoji || sec.emoji;
+                    return (
                   <option key={sec.slug} value={sec.slug}>
-                    {sec.emoji} {sec.name}
+                    {ic} {title}{ml ? ` (${ml})` : ""}
                   </option>
-                ))}
+                    );
+                  });
+                })()}
               </select>
             </div>
           ) : null}
