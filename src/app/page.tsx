@@ -1,9 +1,9 @@
-import { ScrollingNoticeBanner } from "@/components/ScrollingNoticeBanner";
-import { CardLaunchLink, CardTransitionHost } from "@/components/CardTransition";
 ﻿import Link from "next/link";
 import { and, eq, or, sql } from "drizzle-orm";
 
+import { CardLaunchLink, CardTransitionHost } from "@/components/CardTransition";
 import { GlobalHomeSearch } from "@/components/GlobalHomeSearch";
+import { ScrollingNoticeBanner } from "@/components/ScrollingNoticeBanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TownBar } from "@/components/TownSelector";
 import { db } from "@/db";
@@ -176,188 +176,210 @@ export default async function HomePage({
   const townParam = selectedTown
     ? `?town=${encodeURIComponent(selectedTown.slug)}`
     : "";
-      <CardTransitionHost />
 
   return (
-    <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden bg-white sm:my-6 sm:min-h-[calc(100dvh-3rem)] sm:rounded-3xl sm:shadow-xl sm:ring-1 sm:ring-slate-200">
+    <>
+      <CardTransitionHost />
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat opacity-25"
-        style={{ backgroundImage: "url('/publictricolor-bg.png.png')" }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/40 via-white/65 to-white/75"
-      />
-
-      <header className="relative z-10 w-full overflow-hidden border-b border-sky-200/80 bg-[#d8eeff] sm:rounded-t-3xl">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/publiclogo-banner.png.png"
-          alt={`${APP_NAME} · ${APP_NAME_EN}`}
-          className="block h-auto w-full object-cover"
+        className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden sm:my-6 sm:min-h-[calc(100dvh-3rem)] sm:rounded-3xl sm:shadow-2xl sm:ring-1 sm:ring-white/20"
+        style={{
+          background:
+            "radial-gradient(ellipse 68% 45% at 50% 38%, rgba(254, 243, 199, 0.72) 0%, rgba(209, 250, 229, 0.32) 45%, rgba(6, 59, 45, 0) 78%), linear-gradient(90deg, #042f24 0%, #0b5342 22%, #65997d 42%, #e6cfb3 50%, #c97343 58%, #8c310e 78%, #5c1d06 100%)",
+        }}
+      >
+        {/* Subtle vertical repeating glow overlay for continuous depth */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-35"
+          style={{
+            backgroundImage:
+              "radial-gradient(circle at 50% 240px, rgba(255,255,255,0.65), transparent 65%)",
+            backgroundSize: "100% 520px",
+            backgroundRepeat: "repeat-y",
+          }}
         />
-        <span className="absolute left-2.5 top-2.5 rounded-lg bg-white/95 px-2.5 py-1 text-[11px] font-extrabold tracking-tight text-blue-900 shadow-[0_3px_0_rgba(15,23,42,0.18)] ring-1 ring-blue-200">
-          നാട്ടിലെ നമ്പർ
-        </span>
-        <span className="absolute right-2.5 top-2.5 rounded-lg bg-white/95 px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-indigo-900 shadow-[0_3px_0_rgba(15,23,42,0.18)] ring-1 ring-indigo-200">
-          LOCAL DIRECTORY
-        </span>
-      </header>
 
-      <main className="relative z-10 flex-1 px-3.5 pb-6 pt-2.5">
-        <div className="mb-2.5 rounded-2xl bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 border-2 border-amber-500 px-2.5 py-2 text-center shadow-[0_6px_0_#b45309,0_12px_18px_rgba(15,23,42,0.22)]">
-          <p
-            className="whitespace-nowrap text-[16px] sm:text-[18px] font-black text-red-950 leading-tight tracking-normal drop-shadow-[0_1px_0_rgba(255,255,255,0.85)]"
-            style={{ WebkitTextStroke: "0.55px #450a0a" }}
-          >
-            അത്യാവശ്യ ഫോൺ നമ്പറുകൾ
-          </p>
-        </div>
-
-        <ScrollingNoticeBanner page="main" />
-        <div className="mt-1.5 scale-[0.96] origin-top">
-          <GlobalHomeSearch />
-        </div>
-        <div className="space-y-2">
-          <TownBar
-            towns={townList}
-            selectedTown={selectedTown}
-            hasExplicitSelection={hasExplicitSelection}
-            promptOnFirstVisit
-            compact
+        {/* Top Hero Banner with hero-bg.png and overlay text */}
+        <header className="relative z-10 min-h-[168px] w-full overflow-hidden border-b border-white/20 sm:rounded-t-3xl">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/hero-bg.png"
+            alt={`${APP_NAME} · ${APP_NAME_EN}`}
+            className="absolute inset-0 h-full w-full object-cover object-center"
           />
-        </div>
+          {/* Subtle readability vignette + bottom blend into page gradient */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/30 to-[#083b2e]/75"
+          />
 
-        <div className="mb-2 mt-4 flex items-center justify-between">
-          <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">
-            📍 {selectedTown ? `${selectedTown.name} Services` : "Town Services"}
-          </h2>
-          <span className="rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-emerald-800 shadow-2xs ring-1 ring-emerald-200">
-            Town-specific
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2">
-          <CardLaunchLink
-            href={`/nattu-vandi${townParam}`} title="നാട്ടുവണ്ടി" tone="blue"
-            className="group flex h-full flex-col justify-center rounded-2xl border border-emerald-300 bg-emerald-50/95 px-3 py-2.5 text-slate-900 shadow-sm hover:border-emerald-700 hover:bg-emerald-200 focus-visible:border-emerald-800 focus-visible:bg-emerald-200 active:border-2 active:border-emerald-900 active:bg-emerald-300"
-          >
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/auto.png"
-                  alt=""
-                  className="max-h-full max-w-full object-contain"
-                />
+          <div className="relative z-10 flex min-h-[168px] flex-col justify-between p-3">
+            {/* Top badges */}
+            <div className="flex items-center justify-between gap-2">
+              <span className="rounded-lg border border-white/30 bg-black/45 px-2.5 py-1 text-[11px] font-extrabold tracking-tight text-white shadow-md backdrop-blur-md">
+                നാട്ടിലെ നമ്പർ
               </span>
-              <div className="min-w-0">
-                <span className="block truncate text-sm font-extrabold leading-tight text-slate-900 group-active:text-emerald-950">
-                  {VEHICLE_HUB_NAME}
-                </span>
-                <span className="mt-0.5 block truncate text-[10px] font-semibold leading-tight text-slate-700 group-active:text-emerald-900">
-                  {VEHICLE_HUB_NAME_EN} · Vehicles
-                </span>
-              </div>
+              <span className="rounded-lg border border-white/30 bg-black/45 px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-amber-200 shadow-md backdrop-blur-md">
+                LOCAL DIRECTORY
+              </span>
             </div>
-          </CardLaunchLink>
 
-          {resolvedShopSec ? (
-            <Link
-              href={`${resolvedShopSec.href}${townParam}`}
-              className="group flex h-full flex-col justify-center rounded-2xl border border-teal-300 bg-teal-50/95 px-3 py-2.5 text-slate-900 shadow-sm hover:border-teal-700 hover:bg-teal-200 focus-visible:border-teal-800 focus-visible:bg-teal-200 active:border-2 active:border-teal-900 active:bg-teal-300"
+            {/* Center Glass Title Card ("നമ്മുടെ നാട്" & details) */}
+            <div className="mx-auto my-1.5 w-full max-w-[92%] rounded-2xl border border-white/30 bg-black/35 px-3.5 py-2.5 text-center shadow-lg backdrop-blur-md">
+              <h1
+                className="text-[22px] sm:text-[25px] font-black leading-tight tracking-tight text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]"
+              >
+                {APP_NAME || "നമ്മുടെ നാട്"}
+              </h1>
+              <p className="mt-0.5 text-[11px] font-extrabold uppercase tracking-[0.18em] text-amber-200 drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
+                {APP_NAME_EN || "NAMMUDE NAADU"}
+              </p>
+              <p className="mt-1 text-[10.5px] font-semibold text-emerald-100/95">
+                നാട്ടിലെ മുഴുവൻ സേവനങ്ങളും ഫോൺ നമ്പറുകളും ഒറ്റ വിരൽത്തുമ്പിൽ
+              </p>
+            </div>
+          </div>
+        </header>
+
+        <main className="relative z-10 flex-1 px-3.5 pb-6 pt-3">
+          <div className="mb-2.5 rounded-2xl border-2 border-amber-400/90 bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 px-2.5 py-2 text-center shadow-[0_6px_0_#92400e,0_12px_18px_rgba(0,0,0,0.3)]">
+            <p
+              className="whitespace-nowrap text-[16px] sm:text-[18px] font-black text-red-950 leading-tight tracking-normal drop-shadow-[0_1px_0_rgba(255,255,255,0.85)]"
+              style={{ WebkitTextStroke: "0.55px #450a0a" }}
+            >
+              അത്യാവശ്യ ഫോൺ നമ്പറുകൾ
+            </p>
+          </div>
+
+          <ScrollingNoticeBanner page="main" />
+          <div className="mt-1.5 scale-[0.96] origin-top">
+            <GlobalHomeSearch />
+          </div>
+          <div className="space-y-2">
+            <TownBar
+              towns={townList}
+              selectedTown={selectedTown}
+              hasExplicitSelection={hasExplicitSelection}
+              promptOnFirstVisit
+              compact
+            />
+          </div>
+
+          <div className="mb-2 mt-4 flex items-center justify-between rounded-xl border border-white/20 bg-black/25 px-2.5 py-1.5 backdrop-blur-sm">
+            <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-white drop-shadow-xs">
+              📍 {selectedTown ? `${selectedTown.name} Services` : "Town Services"}
+            </h2>
+            <span className="rounded-full border border-emerald-300/40 bg-emerald-950/75 px-2 py-0.5 text-[10px] font-bold text-emerald-200 shadow-2xs">
+              Town-specific
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <CardLaunchLink
+              href={`/nattu-vandi${townParam}`}
+              title="നാട്ടുവണ്ടി"
+              tone="blue"
+              className="group flex h-full flex-col justify-center rounded-2xl border border-white/45 bg-white/80 px-3 py-2.5 text-slate-900 shadow-md backdrop-blur-md transition hover:border-emerald-400 hover:bg-white/95 focus-visible:border-emerald-500 active:scale-[0.99]"
             >
               <div className="flex items-center gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${resolvedShopSec.gradient} text-lg text-slate-900 shadow-sm`}
-                >
-                  {resolvedShopSec.emoji}
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/95 p-1 shadow-xs ring-1 ring-emerald-200">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/auto.png"
+                    alt=""
+                    className="max-h-full max-w-full object-contain"
+                  />
                 </span>
                 <div className="min-w-0">
-                  <span className="block break-words text-[13px] font-extrabold leading-snug text-slate-900 group-active:text-teal-950">
-                    {resolvedShopSec.malayalam}
+                  <span className="block truncate text-sm font-extrabold leading-tight text-slate-950">
+                    {VEHICLE_HUB_NAME}
                   </span>
-                  <span className="mt-0.5 block truncate text-[10px] font-semibold leading-tight text-slate-700 group-active:text-teal-900">
-                    {resolvedShopSec.title}
+                  <span className="mt-0.5 block truncate text-[10px] font-semibold leading-tight text-slate-800">
+                    {VEHICLE_HUB_NAME_EN} · Vehicles
                   </span>
                 </div>
               </div>
-            </Link>
-          ) : null}
-        </div>
+            </CardLaunchLink>
 
-        <div className="mb-1.5 mt-3.5 flex items-center justify-between">
-          <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">
-            🌐 Common Across All Towns
-          </h2>
-          <span className="rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-sky-800 shadow-2xs ring-1 ring-sky-200">
-            All towns
-          </span>
-        </div>
-
-        <div className="grid auto-rows-fr grid-cols-3 gap-1.5">
-          {resolvedGlobalSections.map((sec, idx) => {
-            const href = selectedTown ? `${sec.href}${townParam}` : sec.href;
-
-            const rowThemes = [
-              "border-sky-300 bg-sky-50/95 hover:border-sky-700 hover:bg-sky-200 focus-visible:border-sky-800 focus-visible:bg-sky-200 active:border-2 active:border-sky-900 active:bg-sky-300",
-              "border-amber-300 bg-amber-50/95 hover:border-amber-700 hover:bg-amber-200 focus-visible:border-amber-800 focus-visible:bg-amber-200 active:border-2 active:border-amber-900 active:bg-amber-300",
-              "border-violet-300 bg-violet-50/95 hover:border-violet-700 hover:bg-violet-200 focus-visible:border-violet-800 focus-visible:bg-violet-200 active:border-2 active:border-violet-900 active:bg-violet-300",
-              "border-rose-300 bg-rose-50/95 hover:border-rose-700 hover:bg-rose-200 focus-visible:border-rose-800 focus-visible:bg-rose-200 active:border-2 active:border-rose-900 active:bg-rose-300",
-              "border-emerald-300 bg-emerald-50/95 hover:border-emerald-700 hover:bg-emerald-200 focus-visible:border-emerald-800 focus-visible:bg-emerald-200 active:border-2 active:border-emerald-900 active:bg-emerald-300",
-            ];
-            const rowTheme = rowThemes[Math.floor(idx / 3) % rowThemes.length];
-
-            return (
+            {resolvedShopSec ? (
               <Link
-                key={sec.slug}
-                href={href}
-                className={`group flex h-full min-h-[96px] flex-col items-center justify-center rounded-2xl border px-2 py-2.5 text-center text-slate-900 shadow-sm ${rowTheme}`}
+                href={`${resolvedShopSec.href}${townParam}`}
+                className="group flex h-full flex-col justify-center rounded-2xl border border-white/45 bg-white/80 px-3 py-2.5 text-slate-900 shadow-md backdrop-blur-md transition hover:border-orange-400 hover:bg-white/95 focus-visible:border-orange-500 active:scale-[0.99]"
               >
-                <span
-                  aria-hidden="true"
-                  className={`inline-flex h-8 min-w-8 max-w-full flex-nowrap items-center justify-center gap-0.5 whitespace-nowrap rounded-lg bg-gradient-to-br ${sec.gradient} px-1.5 text-sm leading-none text-slate-900 shadow-sm`}
-                >
-                  {sec.emoji}
-                </span>
-                <div className="mt-1.5 min-w-0 w-full">
-                  <span className="block break-words text-[10.5px] font-extrabold leading-[1.15] text-slate-900 group-active:font-black">
-                    {["school","schools"].includes(sec.slug) ? "വിദ്യാഭ്യാസം" : sec.shortMl}
+                <div className="flex items-center gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${resolvedShopSec.gradient} text-lg text-white shadow-sm`}
+                  >
+                    {resolvedShopSec.emoji}
                   </span>
-                  <span className="mt-0.5 block break-words text-[8.5px] font-semibold leading-[1.1] text-slate-700 group-active:text-slate-950">
-                    {sec.shortTitle}
-                  </span>
+                  <div className="min-w-0">
+                    <span className="block break-words text-[13px] font-extrabold leading-snug text-slate-950">
+                      {resolvedShopSec.malayalam}
+                    </span>
+                    <span className="mt-0.5 block truncate text-[10px] font-semibold leading-tight text-slate-800">
+                      {resolvedShopSec.title}
+                    </span>
+                  </div>
                 </div>
               </Link>
-            );
-          })}
-        </div>
-      </main>
+            ) : null}
+          </div>
 
-      <div className="relative z-10">
-        <SiteFooter showAdmin />
+          <div className="mb-1.5 mt-3.5 flex items-center justify-between rounded-xl border border-white/20 bg-black/25 px-2.5 py-1.5 backdrop-blur-sm">
+            <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-white drop-shadow-xs">
+              🌐 Common Across All Towns
+            </h2>
+            <span className="rounded-full border border-orange-300/40 bg-orange-950/75 px-2 py-0.5 text-[10px] font-bold text-orange-200 shadow-2xs">
+              All towns
+            </span>
+          </div>
+
+          <div className="grid auto-rows-fr grid-cols-3 gap-1.5">
+            {resolvedGlobalSections.map((sec, idx) => {
+              const href = selectedTown ? `${sec.href}${townParam}` : sec.href;
+
+              const rowThemes = [
+                "border-emerald-200/60 bg-white/78 hover:border-emerald-400 hover:bg-white/95",
+                "border-amber-200/60 bg-white/82 hover:border-amber-400 hover:bg-white/95",
+                "border-orange-200/60 bg-white/78 hover:border-orange-400 hover:bg-white/95",
+                "border-teal-200/60 bg-white/82 hover:border-teal-400 hover:bg-white/95",
+                "border-yellow-200/60 bg-white/78 hover:border-yellow-400 hover:bg-white/95",
+              ];
+              const rowTheme = rowThemes[Math.floor(idx / 3) % rowThemes.length];
+
+              return (
+                <Link
+                  key={sec.slug}
+                  href={href}
+                  className={`group flex h-full min-h-[96px] flex-col items-center justify-center rounded-2xl border px-2 py-2.5 text-center text-slate-900 shadow-md backdrop-blur-md transition active:scale-[0.98] ${rowTheme}`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`inline-flex h-8 min-w-8 max-w-full flex-nowrap items-center justify-center gap-0.5 whitespace-nowrap rounded-lg bg-gradient-to-br ${sec.gradient} px-1.5 text-sm leading-none text-white shadow-sm`}
+                  >
+                    {sec.emoji}
+                  </span>
+                  <div className="mt-1.5 min-w-0 w-full">
+                    <span className="block break-words text-[10.5px] font-extrabold leading-[1.15] text-slate-950 group-active:font-black">
+                      {["school", "schools"].includes(sec.slug)
+                        ? "വിദ്യാഭ്യാസം"
+                        : sec.shortMl}
+                    </span>
+                    <span className="mt-0.5 block break-words text-[8.5px] font-semibold leading-[1.1] text-slate-800 group-active:text-slate-950">
+                      {sec.shortTitle}
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </main>
+
+        <div className="relative z-10 rounded-t-2xl border-t border-white/20 bg-black/35 backdrop-blur-md">
+          <SiteFooter showAdmin />
+        </div>
       </div>
-    </div>
+    </>
   );
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
