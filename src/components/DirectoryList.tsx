@@ -455,8 +455,8 @@ export function DirectoryList({
         const cmp = (a.name || "").localeCompare(b.name || "", "en", { sensitivity: "base" });
         if (cmp !== 0) return cmp;
       } else if (sortMode === "alpha_ml") {
-        const aMl = a.nameMl || a.name || "";
-        const bMl = b.nameMl || b.name || "";
+        const aMl = a.name || "";
+        const bMl = b.name || "";
         const cmp = aMl.localeCompare(bMl, "ml", { sensitivity: "base" });
         if (cmp !== 0) return cmp;
       }

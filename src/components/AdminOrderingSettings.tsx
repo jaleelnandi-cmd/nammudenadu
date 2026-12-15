@@ -116,14 +116,7 @@ export function AdminOrderingSettings() {
   }, [customSections, hiddenSlugs, overrides, sectionOrder]);
 
   const orderedSubSections = useMemo<SectionItem[]>(() => {
-    const cat = DIRECTORY_CATEGORIES.find((c) => c.slug === selectedParentSlug);
-    const builtInSubs: SectionItem[] = (cat?.subCategories || []).map((sub) => ({
-      slug: sub.slug,
-      name: sub.name,
-      malayalam: sub.malayalam,
-      emoji: sub.emoji,
-      parentSlug: selectedParentSlug,
-    }));
+    const builtInSubs: SectionItem[] = [];
     const customSubs = customSections.filter((s) => s.parentSlug === selectedParentSlug);
     const merged = [...builtInSubs, ...customSubs].filter(
       (item, idx, arr) => arr.findIndex((x) => x.slug === item.slug) === idx && !hiddenSlugs.includes(item.slug),
@@ -152,7 +145,7 @@ export function AdminOrderingSettings() {
         return (a.name || "").localeCompare(b.name || "", "en", { sensitivity: "base" });
       }
       if (sortMode === "alpha_ml") {
-        return (a.nameMl || a.name || "").localeCompare(b.nameMl || b.name || "", "ml", { sensitivity: "base" });
+        return (a.name || "").localeCompare(b.nameMl || b.name || "", "ml", { sensitivity: "base" });
       }
       return a.id - b.id;
     });
@@ -488,7 +481,7 @@ export function AdminOrderingSettings() {
                       <span className="mr-1.5 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">
                         Pos #{currentPos}
                       </span>
-                      {item.nameMl || item.name}
+                      {item.name}
                     </div>
                     <div className="truncate font-mono text-[11px] font-semibold text-slate-600">
                       {displayPhone(item.phone)} · {item.category}
