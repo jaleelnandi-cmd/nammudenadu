@@ -309,9 +309,11 @@ function HomePagePreviewPanel() {
       await fetch(`/api/admin/sections?slug=${encodeURIComponent(sec.slug)}`, { method: "DELETE" }).catch(() => null);
     } finally {
       const nextHidden = hiddenSlugs;
-      const nextCustom = customSections.filter((s) => s.slug !== sec.slug && s.parentSlug !== sec.slug);
+            const nextCustom = customSections.filter((s) => s.slug !== sec.slug && s.parentSlug !== sec.slug);
       const nextOrder = sectionOrder.filter((s) => s !== sec.slug);
-      persistAll(nextOrder, nextHidden, nextCustom, overrides);
+      const nextOverrides = { ...overrides };
+      delete nextOverrides[sec.slug];
+      persistAll(nextOrder, nextHidden, nextCustom, nextOverrides);
       setNotice(`Removed section "${sec.name}".`);
     }
   }
@@ -632,7 +634,7 @@ function HomePagePreviewPanel() {
                     { slug: "vehicles", name: "Vehicle", malayalam: "വാഹനം", emoji: "🛺" },
                     ...customSections.filter((s) => !s.parentSlug),
                   ];
-                  const deduped = baseWithNaattu.filter((item, idx, arr) => arr.findIndex((x) => x.slug === item.slug) === idx);
+                  const deduped = baseWithNaattu.filter((item, idx, arr) => arr.findIndex((x) => x.slug === item.slug) === idx && !hiddenSlugs.includes(item.slug));
                   return deduped.map((sec) => {
                     const ov = overrides[sec.slug];
                     const title = ov?.name || sec.name;
@@ -673,9 +675,11 @@ function HomePagePreviewPanel() {
                       await fetch(`/api/admin/sections?slug=${encodeURIComponent(secTargetSlug)}`, { method: "DELETE" }).catch(() => null);
                     } finally {
                       const nextHidden = hiddenSlugs.includes(secTargetSlug) ? hiddenSlugs : [...hiddenSlugs, secTargetSlug];
-                      const nextCustom = customSections.filter((s) => s.slug !== secTargetSlug && s.parentSlug !== secTargetSlug);
+                                            const nextCustom = customSections.filter((s) => s.slug !== secTargetSlug && s.parentSlug !== secTargetSlug);
                       const nextOrder = sectionOrder.filter((s) => s !== secTargetSlug);
-                      persistAll(nextOrder, nextHidden, nextCustom, overrides);
+                      const nextOverrides = { ...overrides };
+                      delete nextOverrides[secTargetSlug];
+                      persistAll(nextOrder, nextHidden, nextCustom, nextOverrides);
                       setNotice(`Removed section "${currentTitle}".`);
                       setSecModalOpen(false);
                     }
