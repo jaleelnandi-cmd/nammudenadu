@@ -606,11 +606,22 @@ function HomePagePreviewPanel() {
                 onChange={(e) => {
                   const slug = e.target.value;
                   setSecTargetSlug(slug);
-                  const found = allSections.find((s) => s.slug === slug);
+                  const optionsList: SectionCardItem[] = [
+                    ...DIRECTORY_CATEGORIES.map((c) => ({
+                      slug: c.slug,
+                      name: (c as { name?: string; title?: string }).name || (c as { title?: string }).title || c.slug,
+                      malayalam: (c as { malayalam?: string; shortMl?: string }).malayalam || (c as { shortMl?: string }).shortMl,
+                      emoji: c.emoji,
+                    })),
+                    { slug: "naattuvandi", name: "Naattuvandi", malayalam: "നാട്ടുവണ്ടി", emoji: "🛺" },
+                    ...customSections.filter((s) => !s.parentSlug),
+                  ].filter((item, idx, arr) => arr.findIndex((x) => x.slug === item.slug) === idx);
+                  const found = optionsList.find((s) => s.slug === slug);
                   if (found) {
-                    setSecName(found.name);
-                    setSecNameMl(found.malayalam || "");
-                    setSecEmoji(found.emoji || "??");
+                    const ov = overrides[slug];
+                    setSecName(ov?.name || found.name);
+                    setSecNameMl(ov?.malayalam ?? found.malayalam ?? "");
+                    setSecEmoji(ov?.emoji || found.emoji || "📁");
                   }
                 }}
                 className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
@@ -623,7 +634,7 @@ function HomePagePreviewPanel() {
                       malayalam: (c as { malayalam?: string; shortMl?: string }).malayalam || (c as { shortMl?: string }).shortMl,
                       emoji: c.emoji,
                     })),
-                    { slug: "naattuvandi", name: "Naattuvandi", malayalam: "???????????", emoji: "??" },
+                    { slug: "naattuvandi", name: "Naattuvandi", malayalam: "നാട്ടുവണ്ടി", emoji: "🛺" },
                     ...customSections.filter((s) => !s.parentSlug),
                   ];
                   const deduped = baseWithNaattu.filter((item, idx, arr) => arr.findIndex((x) => x.slug === item.slug) === idx);
