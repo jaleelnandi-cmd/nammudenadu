@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -141,15 +141,20 @@ function AddNumberInner() {
             ? d
             : [];
         setTowns(list);
-        if (initialTown) {
-          const matched = list.find(
-            (t) =>
-              t.slug.toLowerCase() === initialTown.toLowerCase() ||
-              String(t.id) === initialTown,
-          );
-          if (matched) {
-            setTownId(String(matched.id));
-            return;
+          if (initialTown) {
+            const normTown = initialTown.trim().toLowerCase();
+            const normSlug = normTown.replace(/\s+/g, "-");
+            const matched = list.find(
+              (t) =>
+                (t as TownItem & { slug?: string }).slug?.toLowerCase() === normTown ||
+                (t as TownItem & { slug?: string }).slug?.toLowerCase() === normSlug ||
+                t.name?.trim().toLowerCase() === normTown ||
+                String(t.id) === initialTown.trim(),
+            );
+            if (matched) {
+              setTownId(String(matched.id));
+              return;
+            }
           }
         }
         if (list.length > 0) {
@@ -195,7 +200,7 @@ function AddNumberInner() {
         slug: row.slug,
         title: ov?.name || row.title || existing?.title || row.slug,
         malayalam: ov?.malayalam ?? row.titleMl ?? existing?.malayalam ?? row.title ?? row.slug,
-        emoji: ov?.emoji || row.emoji || existing?.emoji || "📌",
+        emoji: ov?.emoji || row.emoji || existing?.emoji || "??",
         categories: existing?.categories?.length ? existing.categories : [row.slug],
       });
     }
@@ -209,7 +214,7 @@ function AddNumberInner() {
         slug: c.slug,
         title: ov?.name || c.name,
         malayalam: ov?.malayalam ?? c.malayalam ?? c.name,
-        emoji: ov?.emoji || c.emoji || "📌",
+        emoji: ov?.emoji || c.emoji || "??",
         categories: [c.slug],
       });
     }
@@ -223,8 +228,8 @@ function AddNumberInner() {
       mergedSections[0] ?? {
         slug: sectionSlug || "shops",
         title: sectionSlug || "Shops",
-        malayalam: sectionSlug || "കടകൾ",
-        emoji: "📌",
+        malayalam: sectionSlug || "????",
+        emoji: "??",
         categories: [sectionSlug || "shop"],
       }
     );
@@ -318,7 +323,7 @@ function AddNumberInner() {
         parentCategory: resolvedCategory,
         name: ov?.name ?? dbRow?.title ?? customRow?.name ?? s.title ?? existing?.name ?? s.slug,
         malayalam: ov?.malayalam ?? dbRow?.titleMl ?? customRow?.malayalam ?? s.titleMl ?? existing?.malayalam ?? s.title ?? s.slug,
-        emoji: ov?.emoji || dbRow?.emoji || customRow?.emoji || s.emoji || existing?.emoji || "📌",
+        emoji: ov?.emoji || dbRow?.emoji || customRow?.emoji || s.emoji || existing?.emoji || "??",
         badgeClass: s.badgeClass || existing?.badgeClass || "bg-emerald-100 text-emerald-800 ring-emerald-200",
       });
     }
@@ -335,7 +340,7 @@ function AddNumberInner() {
         slug: c.slug,
         name: ov?.name || c.name,
         malayalam: ov?.malayalam ?? c.malayalam ?? c.name,
-        emoji: ov?.emoji || c.emoji || "📌",
+        emoji: ov?.emoji || c.emoji || "??",
         parentCategory: resolvedCategory,
         badgeClass: "bg-slate-100 text-slate-700",
       });
@@ -365,7 +370,7 @@ function AddNumberInner() {
     setSuccessMsg(null);
 
     if (!name.trim() || !phone.trim()) {
-      setErrorMsg("പേരും ഫോൺ നമ്പറും നിർബന്ധമാണ്.");
+      setErrorMsg("????? ??? ??????? ???????????.");
       return;
     }
 
@@ -397,9 +402,9 @@ function AddNumberInner() {
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(data?.error || data?.message || "വാഹന നമ്പർ ചേർക്കാൻ കഴിഞ്ഞില്ല.");
+          throw new Error(data?.error || data?.message || "???? ????? ???????? ??????????.");
         }
-        setSuccessMsg("വാഹന നമ്പർ വിജയകരമായി ചേർത്തു! (Admin approval pending)");
+        setSuccessMsg("???? ????? ?????????? ???????! (Admin approval pending)");
       } else {
         const chosenSub = subCategory || effectiveSubCategory || null;
         const finalNotes = [
@@ -431,9 +436,9 @@ function AddNumberInner() {
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(data?.error || data?.message || "നമ്പർ ചേർക്കാൻ കഴിഞ്ഞില്ല.");
+          throw new Error(data?.error || data?.message || "????? ???????? ??????????.");
         }
-        setSuccessMsg("നമ്പർ വിജയകരമായി ചേർത്തു! (Admin approval pending)");
+        setSuccessMsg("????? ?????????? ???????! (Admin approval pending)");
       }
 
       setName("");
@@ -442,7 +447,7 @@ function AddNumberInner() {
       setNotes("");
       setVehicleNumber("KL 56 ");
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "പിശക് സംഭവിച്ചു.");
+      setErrorMsg(err instanceof Error ? err.message : "????? ?????????.");
     } finally {
       setSubmitting(false);
     }
@@ -455,8 +460,8 @@ function AddNumberInner() {
 
   return (
     <AppShell
-      title="നമ്പർ ചേർക്കുക (Add Number)"
-      subtitle="കടകൾ, സർവ്വീസുകൾ അല്ലെങ്കിൽ വാഹന നമ്പറുകൾ ചേർക്കുക"
+      title="????? ???????? (Add Number)"
+      subtitle="????, ?????????? ?????????? ???? ???????? ????????"
       back={backHref}
     >
       <div className="mx-auto max-w-xl space-y-4">
@@ -470,7 +475,7 @@ function AddNumberInner() {
                 : "text-slate-700 hover:bg-slate-100"
             }`}
           >
-            🏪 കട / സർവ്വീസ് നമ്പർ
+            ?? ?? / ???????? ?????
           </button>
           <button
             type="button"
@@ -481,7 +486,7 @@ function AddNumberInner() {
                 : "text-slate-700 hover:bg-slate-100"
             }`}
           >
-            🛺 വാഹന നമ്പർ
+            ?? ???? ?????
           </button>
         </div>
 
@@ -505,7 +510,7 @@ function AddNumberInner() {
             <>
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">
-                  വിഭാഗം (Section)
+                  ?????? (Section)
                 </label>
                 <select
                   value={activeSection?.slug || sectionSlug}
@@ -526,14 +531,14 @@ function AddNumberInner() {
 
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">
-                  സബ്-സെക്ഷൻ (Sub-Section)
+                  ???-?????? (Sub-Section)
                 </label>
                 <select
                   value={subCategory}
                   onChange={(e) => setSubCategory(e.target.value)}
                   className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900"
                 >
-                  <option value="">-- സബ്-സെക്ഷൻ തിരഞ്ഞെടുക്കുക --</option>
+                  <option value="">-- ???-?????? ?????????????? --</option>
                   {availableSubs.map((sub) => (
                     <option key={sub.slug} value={sub.slug}>
                       {sub.emoji} {sub.malayalam} ({sub.name})
@@ -546,7 +551,7 @@ function AddNumberInner() {
             <>
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">
-                  വാഹന വിഭാഗം (Vehicle Type)
+                  ???? ?????? (Vehicle Type)
                 </label>
                 <select
                   value={vehicleCategory}
@@ -563,7 +568,7 @@ function AddNumberInner() {
 
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">
-                  വാഹന നമ്പർ (Vehicle Reg. No.)
+                  ???? ????? (Vehicle Reg. No.)
                 </label>
                 <Input
                   value={vehicleNumber}
@@ -574,7 +579,7 @@ function AddNumberInner() {
 
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">
-                  സർവ്വീസ് വിവരങ്ങൾ (Service Details)
+                  ???????? ???????? (Service Details)
                 </label>
                 <Input
                   value={vehicleNotes}
@@ -587,19 +592,19 @@ function AddNumberInner() {
 
           <div>
             <label className="mb-1 block text-xs font-bold text-slate-700">
-              {entryMode === "vehicle" ? "ഡ്രൈവർ / ഉടമയുടെ പേര് *" : "പേര് / സ്ഥാപനത്തിന്റെ പേര് *"}
+              {entryMode === "vehicle" ? "?????? / ??????? ???? *" : "???? / ?????????????? ???? *"}
             </label>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder={entryMode === "vehicle" ? "പേര് നൽകുക" : "കടയുടെയോ സ്ഥാപനത്തിന്റെയോ പേര്"}
+              placeholder={entryMode === "vehicle" ? "???? ?????" : "???????? ???????????????? ????"}
               required
             />
           </div>
 
           <div>
             <label className="mb-1 block text-xs font-bold text-slate-700">
-              ഫോൺ നമ്പർ *
+              ??? ????? *
             </label>
             <Input
               value={phone}
@@ -611,7 +616,7 @@ function AddNumberInner() {
 
           <div>
             <label className="mb-1 block text-xs font-bold text-slate-700">
-              പ്രദേശം / ടൗൺ (Town)
+              ??????? / ??? (Town)
             </label>
             <select
               value={townId}
@@ -636,28 +641,28 @@ function AddNumberInner() {
                   onChange={(e) => setIsGlobal(e.target.checked)}
                   className="h-4 w-4 rounded border-slate-300 text-emerald-700"
                 />
-                എല്ലാ ടൗണുകളിലും കാണിക്കുക (All Towns / Global)
+                ????? ?????????? ????????? (All Towns / Global)
               </label>
 
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">
-                  വിലാസം (Address)
+                  ?????? (Address)
                 </label>
                 <Input
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="സ്ഥലം / ലാൻഡ്‌മാർക്ക്"
+                  placeholder="????? / ?????????????"
                 />
               </div>
 
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">
-                  കുറിപ്പ് (Notes)
+                  ???????? (Notes)
                 </label>
                 <Input
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="സമയം, സേവന വിവരങ്ങൾ (ഓപ്ഷണൽ)"
+                  placeholder="????, ???? ???????? (??????)"
                 />
               </div>
             </>
@@ -668,7 +673,7 @@ function AddNumberInner() {
             disabled={submitting}
             className="w-full rounded-2xl bg-emerald-700 px-4 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-800 disabled:opacity-60"
           >
-            {submitting ? "സേവ് ചെയ്യുന്നു..." : "നമ്പർ ചേർക്കുക (Submit)"}
+            {submitting ? "???? ??????????..." : "????? ???????? (Submit)"}
           </button>
         </form>
       </div>
@@ -681,7 +686,7 @@ export default function AddNumberPage() {
     <Suspense
       fallback={
         <div className="p-6 text-center text-sm font-bold text-slate-600">
-          ലോഡ് ചെയ്യുന്നു...
+          ???? ??????????...
         </div>
       }
     >
