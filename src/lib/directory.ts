@@ -16,7 +16,7 @@ export const DIRECTORY_CATEGORIES: DirectoryCategoryMeta[] = [
     slug: "government",
     name: "Government Offices",
     malayalam: "സർക്കാർ ഓഫീസ്",
-    emoji: "️",
+    emoji: "",
     scope: "global",
     badgeClass: "bg-indigo-100 text-indigo-800 ring-indigo-200",
   },
@@ -48,7 +48,7 @@ export const DIRECTORY_CATEGORIES: DirectoryCategoryMeta[] = [
     slug: "hotel",
     name: "Hotels",
     malayalam: "ഹോട്ടൽ",
-    emoji: "️",
+    emoji: "",
     scope: "global",
     badgeClass: "bg-orange-100 text-orange-800 ring-orange-200",
   },
@@ -56,7 +56,7 @@ export const DIRECTORY_CATEGORIES: DirectoryCategoryMeta[] = [
     slug: "service",
     name: "Services",
     malayalam: "സർവീസുകൾ",
-    emoji: "️",
+    emoji: "",
     scope: "global",
     badgeClass: "bg-violet-100 text-violet-800 ring-violet-200",
   },
@@ -91,14 +91,6 @@ export const DIRECTORY_CATEGORIES: DirectoryCategoryMeta[] = [
     emoji: "",
     scope: "global",
     badgeClass: "bg-cyan-100 text-cyan-800 ring-cyan-200",
-  },
-  {
-    slug: "places_of_worship",
-    name: "Places of Worship",
-    malayalam: "ആരാധനാലയങ്ങൾ",
-    emoji: "",
-    scope: "global",
-    badgeClass: "bg-amber-100 text-amber-800 ring-amber-200",
   },
   {
     slug: "entertainment",
@@ -189,7 +181,7 @@ export const DEFAULT_SHOP_SUB_CATEGORIES: SubCategoryMeta[] = [
     parentCategory: "shop",
     name: "Stationery & Fancy",
     malayalam: "സ്റ്റേഷണറി",
-    emoji: "️",
+    emoji: "",
     badgeClass: "bg-blue-100 text-blue-800 ring-blue-200",
   },
   {
@@ -213,7 +205,7 @@ export const DEFAULT_SHOP_SUB_CATEGORIES: SubCategoryMeta[] = [
     parentCategory: "shop",
     name: "Hair Salon, Beauty Parlor",
     malayalam: "ഹെയർ സലൂൺ & ബ്യൂട്ടി പാർലർ",
-    emoji: "️",
+    emoji: "",
     badgeClass: "bg-fuchsia-100 text-fuchsia-800 ring-fuchsia-200",
   },
   {
@@ -264,7 +256,7 @@ export const SERVICE_TYPES: ServiceTypeMeta[] = [
     slug: "ac",
     name: "AC Service & Repair",
     malayalam: "എസി സർവീസ്",
-    emoji: "️",
+    emoji: "",
     badgeClass: "bg-sky-100 text-sky-800 ring-sky-200",
   },
   {
@@ -292,7 +284,7 @@ export const SERVICE_TYPES: ServiceTypeMeta[] = [
     slug: "aluminum_steel",
     name: "Aluminum & Steel Worker",
     malayalam: "അലുമിനിയം & സ്റ്റീൽ വർക്ക്",
-    emoji: "️",
+    emoji: "",
     badgeClass: "bg-stone-100 text-stone-800 ring-stone-200",
   },
   {
@@ -313,7 +305,7 @@ export const SERVICE_TYPES: ServiceTypeMeta[] = [
     slug: "other",
     name: "Other Local Services",
     malayalam: "മറ്റു സർവീസുകൾ",
-    emoji: "️",
+    emoji: "",
     badgeClass: "bg-violet-100 text-violet-800 ring-violet-200",
   },
 ];
@@ -334,11 +326,11 @@ export function getServiceType(
 
 const EXTRA_BUILT_IN_SUB_CATEGORIES: Record<string, Array<{ slug: string; name: string; malayalam: string; emoji: string; badgeClass?: string }>> = {
   government: [
-    { slug: "panchayat_office", name: "Panchayat / Municipality", malayalam: "പഞ്ചായത്ത് / മുൻസിപ്പാലിറ്റി", emoji: "️" },
+    { slug: "panchayat_office", name: "Panchayat / Municipality", malayalam: "പഞ്ചായത്ത് / മുൻസിപ്പാലിറ്റി", emoji: "" },
     { slug: "village_office", name: "Village Office", malayalam: "വില്ലേജ് ഓഫീസ്", emoji: "" },
     { slug: "krishi_bhavan", name: "Krishi Bhavan", malayalam: "കൃഷിഭവൻ", emoji: "" },
-    { slug: "post_office", name: "Post Office", malayalam: "പോസ്റ്റ് ഓഫീസ്", emoji: "️" },
-    { slug: "police_fire", name: "Police / Fire / Revenue", malayalam: "പോലീസ് / ഫയർ / റവന്യൂ", emoji: "️" },
+    { slug: "post_office", name: "Post Office", malayalam: "പോസ്റ്റ് ഓഫീസ്", emoji: "" },
+    { slug: "police_fire", name: "Police / Fire / Revenue", malayalam: "പോലീസ് / ഫയർ / റവന്യൂ", emoji: "" },
     { slug: "other_govt", name: "Other Government Office", malayalam: "മറ്റ് സർക്കാർ ഓഫീസുകൾ", emoji: "" },
   ],
   school: [
@@ -356,11 +348,11 @@ const EXTRA_BUILT_IN_SUB_CATEGORIES: Record<string, Array<{ slug: string; name: 
     { slug: "lab_scan_ambulance", name: "Lab / Scan / Ambulance", malayalam: "ലാബ് / സ്കാൻ / ആംബുലൻസ്", emoji: "" },
   ],
   hotel: [
-    { slug: "restaurant_meals", name: "Restaurant / Meals", malayalam: "റസ്റ്റോറന്റ് / ഭക്ഷണശാല", emoji: "️" },
+    { slug: "restaurant_meals", name: "Restaurant / Meals", malayalam: "റസ്റ്റോറന്റ് / ഭക്ഷണശാല", emoji: "" },
     { slug: "tea_shop_snacks", name: "Tea Shop / Snacks", malayalam: "ചായക്കട / ലഘുഭക്ഷണം", emoji: "" },
     { slug: "biriyani_fastfood", name: "Biriyani / Fast Food", malayalam: "ബിരിയാണി / ഫാസ്റ്റ് ഫുഡ്", emoji: "" },
     { slug: "bakery_juice", name: "Juice / Cool Bar / Cafe", malayalam: "ജ്യൂസ് / കൂൾബാർ / കഫേ", emoji: "" },
-    { slug: "catering_lodge", name: "Catering / Lodge", malayalam: "കാറ്ററിംഗ് / ലോഡ്ജ്", emoji: "️" },
+    { slug: "catering_lodge", name: "Catering / Lodge", malayalam: "കാറ്ററിംഗ് / ലോഡ്ജ്", emoji: "" },
   ],
   emergency: [
     { slug: "police", name: "Police", malayalam: "പോലീസ്", emoji: "" },
@@ -371,30 +363,24 @@ const EXTRA_BUILT_IN_SUB_CATEGORIES: Record<string, Array<{ slug: string; name: 
   ],
   representatives: [
     { slug: "panchayat_member", name: "Panchayat / Ward Member", malayalam: "പഞ്ചായത്ത് / വാർഡ് മെമ്പർ", emoji: "" },
-    { slug: "mla_mp", name: "MLA / MP / Block / District", malayalam: "എം.എൽ.എ / എം.പി / ജില്ലാ-ബ്ലോക്ക്", emoji: "️" },
+    { slug: "mla_mp", name: "MLA / MP / Block / District", malayalam: "എം.എൽ.എ / എം.പി / ജില്ലാ-ബ്ലോക്ക്", emoji: "" },
     { slug: "public_leader", name: "Public / Committee Leader", malayalam: "പൊതുപ്രവർത്തകർ / സമിതി", emoji: "" },
   ],
   home_products: [
-    { slug: "furniture", name: "Furniture", malayalam: "ഫർണിച്ചർ", emoji: "️" },
+    { slug: "furniture", name: "Furniture", malayalam: "ഫർണിച്ചർ", emoji: "" },
     { slug: "home_appliances", name: "Home Appliances", malayalam: "വീട്ടുപകരണങ്ങൾ", emoji: "" },
     { slug: "water_filter_solar", name: "Water Filter / Solar / Inverter", malayalam: "വാട്ടർ ഫിൽറ്റർ / സോളാർ / ഇൻവെർട്ടർ", emoji: "" },
     { slug: "sanitary_tiles", name: "Tiles / Sanitary / Paint", malayalam: "ടൈൽസ് / സാനിറ്ററി / പെയിന്റ്", emoji: "" },
   ],
   institutions_finance: [
     { slug: "bank", name: "Bank", malayalam: "ബാങ്ക്", emoji: "" },
-    { slug: "cooperative_society", name: "Co-operative Society", malayalam: "സഹകരണ സംഘം", emoji: "️" },
+    { slug: "cooperative_society", name: "Co-operative Society", malayalam: "സഹകരണ സംഘം", emoji: "" },
     { slug: "ksfe_chitty_finance", name: "KSFE / Finance / Loan", malayalam: "കെ.എസ്.എഫ്.ഇ / ഫിനാൻസ് / ലോൺ", emoji: "" },
     { slug: "insurance_csc", name: "Insurance / CSC / Akshaya", malayalam: "ഇൻഷുറൻസ് / സി.എസ്.സി / അക്ഷയ", emoji: "" },
   ],
-  places_of_worship: [
-    { slug: "mosque", name: "Mosque / Masjid", malayalam: "മസ്ജിദ് / പള്ളി", emoji: "" },
-    { slug: "temple", name: "Temple", malayalam: "ക്ഷേത്രം", emoji: "" },
-    { slug: "church", name: "Church", malayalam: "പള്ളി / ചർച്ച്", emoji: "" },
-    { slug: "other_worship", name: "Other Worship Place", malayalam: "മറ്റ് ആരാധനാലയങ്ങൾ", emoji: "️" },
-  ],
   entertainment: [
     { slug: "turf_sports", name: "Turf / Sports Club", malayalam: "ടർഫ് / സ്പോർട്സ് ക്ലബ്ബ്", emoji: "" },
-    { slug: "auditorium_hall", name: "Auditorium / Convention Hall", malayalam: "ഓഡിറ്റോറിയം / കൺവെൻഷൻ ഹാൾ", emoji: "️" },
+    { slug: "auditorium_hall", name: "Auditorium / Convention Hall", malayalam: "ഓഡിറ്റോറിയം / കൺവെൻഷൻ ഹാൾ", emoji: "" },
     { slug: "park_library_arts", name: "Library / Arts & Cultural", malayalam: "ലൈബ്രറി / കലാ-സാംസ്കാരികം", emoji: "" },
     { slug: "event_media", name: "Events / Photography / Media", malayalam: "ഇവന്റ്സ് / ഫോട്ടോഗ്രാഫി", emoji: "" },
   ],
@@ -538,7 +524,7 @@ export const DIRECTORY_SECTIONS: DirectorySectionMeta[] = [
     malayalam: "സർവീസുകൾ",
     shortMl: "സർവീസുകൾ",
     subtitle: "Workshop, AC, Fridge/Washing Machine, Dish & CCTV",
-    emoji: "️",
+    emoji: "",
     gradient: "from-violet-500 to-purple-700",
     scope: "global",
     categories: ["service"],
@@ -551,7 +537,7 @@ export const DIRECTORY_SECTIONS: DirectorySectionMeta[] = [
     malayalam: "സർക്കാർ ഓഫീസ്",
     shortMl: "സർക്കാർ",
     subtitle: "Panchayat, Village Office, Akshaya, Municipality",
-    emoji: "️",
+    emoji: "",
     gradient: "from-indigo-500 to-blue-700",
     scope: "global",
     categories: ["government"],
@@ -577,7 +563,7 @@ export const DIRECTORY_SECTIONS: DirectorySectionMeta[] = [
     malayalam: "ഹോട്ടൽ",
     shortMl: "ഹോട്ടൽ",
     subtitle: "Family Restaurants, Bakeries & Tea Stalls",
-    emoji: "️",
+    emoji: "",
     gradient: "from-orange-500 to-amber-700",
     scope: "global",
     categories: ["hotel"],
@@ -620,19 +606,6 @@ export const DIRECTORY_SECTIONS: DirectorySectionMeta[] = [
     gradient: "from-cyan-500 to-teal-700",
     scope: "global",
     categories: ["institutions_finance"],
-  },
-  {
-    slug: "places-of-worship" as DirectorySectionSlug,
-    href: "/directory/places-of-worship",
-    title: "Places of Worship",
-    shortTitle: "Worship",
-    malayalam: "ആരാധനാലയങ്ങൾ",
-    shortMl: "ആരാധനാലയങ്ങൾ",
-    subtitle: "Temples, mosques, churches & spiritual centers",
-    emoji: "",
-    gradient: "from-amber-600 to-orange-700",
-    scope: "global",
-    categories: ["places_of_worship"],
   },
   {
     slug: "entertainment" as DirectorySectionSlug,
@@ -697,3 +670,4 @@ export function mapCustomMainSections(
       categories: [s.slug],
     }));
 }
+

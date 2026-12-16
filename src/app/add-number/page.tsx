@@ -166,7 +166,8 @@ function AddNumberInner() {
     };
   }, [initialTown]);
 
-  const mergedSections = useMemo(() => {
+  
+      const EXCLUDED_MAIN_SLUGS = new Set(["school","bakery","garments","hardware","stationery","supermarket","medical","hair_salon_beauty_parlor","flour_mill","fish_meat_chicken","other_shop","workshop","places_of_worship","places-of-worship"]);
     const map = new Map<
       string,
       {
@@ -179,7 +180,7 @@ function AddNumberInner() {
     >();
 
     for (const s of DIRECTORY_SECTIONS) {
-      if (hiddenSlugs.includes(s.slug)) continue;
+      if (hiddenSlugs.includes(s.slug)) continue; if (EXCLUDED_MAIN_SLUGS.has(s.slug)) continue;
       const ov = overrides[s.slug];
       map.set(s.slug, {
         slug: s.slug,
@@ -192,28 +193,28 @@ function AddNumberInner() {
 
     for (const row of dbSections) {
       if (row.parentSlug) continue;
-      if (hiddenSlugs.includes(row.slug)) continue;
+      if (hiddenSlugs.includes(row.slug)) continue; if (EXCLUDED_MAIN_SLUGS.has(row.slug)) continue;
       const ov = overrides[row.slug];
       const existing = map.get(row.slug);
       map.set(row.slug, {
         slug: row.slug,
         title: ov?.name || row.title || existing?.title || row.slug,
         malayalam: ov?.malayalam ?? row.titleMl ?? existing?.malayalam ?? row.title ?? row.slug,
-        emoji: ov?.emoji || row.emoji || existing?.emoji || "??",
+        emoji: "",
         categories: existing?.categories?.length ? existing.categories : [row.slug],
       });
     }
 
     for (const c of customSections) {
       if (c.parentSlug) continue;
-      if (hiddenSlugs.includes(c.slug)) continue;
+      if (hiddenSlugs.includes(c.slug)) continue; if (EXCLUDED_MAIN_SLUGS.has(c.slug)) continue;
       if (map.has(c.slug)) continue;
       const ov = overrides[c.slug];
       map.set(c.slug, {
         slug: c.slug,
         title: ov?.name || c.name,
         malayalam: ov?.malayalam ?? c.malayalam ?? c.name,
-        emoji: ov?.emoji || c.emoji || "??",
+        emoji: "",
         categories: [c.slug],
       });
     }
@@ -228,7 +229,7 @@ function AddNumberInner() {
         slug: sectionSlug || "shops",
         title: sectionSlug || "Shops",
         malayalam: sectionSlug || "????",
-        emoji: "??",
+        emoji: "",
         categories: [sectionSlug || "shop"],
       }
     );
@@ -322,7 +323,7 @@ function AddNumberInner() {
         parentCategory: resolvedCategory,
         name: ov?.name ?? dbRow?.title ?? customRow?.name ?? s.title ?? existing?.name ?? s.slug,
         malayalam: ov?.malayalam ?? dbRow?.titleMl ?? customRow?.malayalam ?? s.titleMl ?? existing?.malayalam ?? s.title ?? s.slug,
-        emoji: ov?.emoji || dbRow?.emoji || customRow?.emoji || s.emoji || existing?.emoji || "??",
+        emoji: "",
         badgeClass: s.badgeClass || existing?.badgeClass || "bg-emerald-100 text-emerald-800 ring-emerald-200",
       });
     }
@@ -339,7 +340,7 @@ function AddNumberInner() {
         slug: c.slug,
         name: ov?.name || c.name,
         malayalam: ov?.malayalam ?? c.malayalam ?? c.name,
-        emoji: ov?.emoji || c.emoji || "??",
+        emoji: "",
         parentCategory: resolvedCategory,
         badgeClass: "bg-slate-100 text-slate-700",
       });
@@ -516,7 +517,7 @@ function AddNumberInner() {
                 >
                   {mergedSections.map((sec) => (
                     <option key={sec.slug} value={sec.slug}>
-                      {sec.emoji} {sec.malayalam} ({sec.title})
+                      {sec.malayalam} ({sec.title})
                     </option>
                   ))}
                 </select>
@@ -532,7 +533,7 @@ function AddNumberInner() {
                   <option value="">-- ഉപവിഭാഗം തിരഞ്ഞെടുക്കുക --</option>
                   {availableSubs.map((sub) => (
                     <option key={sub.slug} value={sub.slug}>
-                      {sub.emoji} {sub.malayalam} ({sub.name})
+                      {sub.malayalam} ({sub.name})
                     </option>
                   ))}
                 </select>
@@ -549,7 +550,7 @@ function AddNumberInner() {
                 >
                   {CATEGORIES.map((cat) => (
                     <option key={cat.slug} value={cat.slug}>
-                      {cat.emoji} {cat.name} ({cat.malayalam})
+                      {cat.name} ({cat.malayalam})
                     </option>
                   ))}
                 </select>
