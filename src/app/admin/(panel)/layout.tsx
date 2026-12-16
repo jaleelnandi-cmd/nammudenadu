@@ -284,6 +284,7 @@ function HomePagePreviewPanel() {
       const nextHidden = hiddenSlugs.filter((s) => s !== slug);
       const nextOrder = [...sectionOrder.filter((s) => s !== slug), slug];
       persistAll(nextOrder, nextHidden, nextCustom, overrides);
+      void fetch("/api/admin/sections", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: cleanName, titleMl: cleanMl, parentSlug: null, emoji: cleanEmoji }) }).catch(() => null);
       setNotice(`Added section "${cleanName}".`);
       setSecModalOpen(false);
     } else {
