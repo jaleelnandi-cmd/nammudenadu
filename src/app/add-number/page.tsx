@@ -221,7 +221,15 @@ function AddNumberInner() {
       });
     }
 
-    return Array.from(map.values());
+        const seenLabels = new Set<string>();
+    const uniqueSections = [];
+    for (const item of map.values()) {
+      const key = `${(item.malayalam || "").trim().toLowerCase()}|${(item.title || "").trim().toLowerCase()}`;
+      if (seenLabels.has(key)) continue;
+      seenLabels.add(key);
+      uniqueSections.push(item);
+    }
+    return uniqueSections;
   }, [customSections, dbSections, hiddenSlugs, overrides]);
 
   const activeSection = useMemo(() => {
@@ -298,7 +306,7 @@ function AddNumberInner() {
 
     for (const item of libSubs) {
       if (hiddenSlugs.includes(item.slug)) continue;
-      if (resolvedCategory === "shop" && item.slug === "school") continue;
+      if (resolvedCategory === "shop" && (item.slug === "school" || /school|വിദ്യാലയം/i.test(`${item.slug} ${item.name} ${item.malayalam}`))) continue;
       const ov = overrides[item.slug];
       const dbRow = dbBySlug.get(item.slug);
       const customRow = customBySlug.get(item.slug);
@@ -315,7 +323,7 @@ function AddNumberInner() {
     }
     for (const s of cmsSubSections) {
       if (!s?.slug || hiddenSlugs.includes(s.slug)) continue;
-      if (resolvedCategory === "shop" && s.slug === "school") continue;
+      if (resolvedCategory === "shop" && (s.slug === "school" || /school|വിദ്യാലയം/i.test(`${s.slug} ${s.title || ""} ${s.titleMl || ""}`))) continue;
       const ov = overrides[s.slug];
       const dbRow = dbBySlug.get(s.slug);
       const customRow = customBySlug.get(s.slug);
@@ -348,7 +356,15 @@ function AddNumberInner() {
       });
     }
 
-    return Array.from(map.values());
+        const seenLabels = new Set<string>();
+    const uniqueSections = [];
+    for (const item of map.values()) {
+      const key = `${(item.malayalam || "").trim().toLowerCase()}|${(item.name || "").trim().toLowerCase()}`;
+      if (seenLabels.has(key)) continue;
+      seenLabels.add(key);
+      uniqueSections.push(item);
+    }
+    return uniqueSections;
   }, [cmsSubSections, resolvedCategory, dbSections, customSections, hiddenSlugs, overrides]);
 
   const effectiveSubCategory = useMemo(() => {
