@@ -323,7 +323,7 @@ function AddNumberInner() {
     }
     for (const s of cmsSubSections) {
       if (!s?.slug || hiddenSlugs.includes(s.slug)) continue;
-      if (resolvedCategory === "shop" && (s.slug === "school" || /school|വിദ്യാലയം/i.test(`${s.slug} ${s.title || ""} ${s.titleMl || ""}`))) continue;
+      if (resolvedCategory === "shop" && (s.slug === "school" || /school|വിദ്യാലയം/i.test(`${s.slug} ${s.title ?? ""} ${s.titleMl ?? ""}`))) continue;
       const ov = overrides[s.slug];
       const dbRow = dbBySlug.get(s.slug);
       const customRow = customBySlug.get(s.slug);
@@ -340,6 +340,7 @@ function AddNumberInner() {
 
     for (const c of customSections) {
       if (!c?.slug || hiddenSlugs.includes(c.slug) || map.has(c.slug)) continue;
+      if (resolvedCategory === "shop" && (c.slug === "school" || /school|വിദ്യാലയം/i.test(`${c.slug} ${c.name ?? ""} ${c.malayalam ?? ""}`))) continue;
       const matchesParent =
         !c.parentSlug ||
         c.parentSlug === activeSection?.slug ||
