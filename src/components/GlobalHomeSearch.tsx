@@ -296,7 +296,7 @@ export function GlobalHomeSearch() {
     <section className="mx-auto w-full max-w-3xl px-3 pt-3 pb-1">
       <div className="relative rounded-2xl border border-emerald-200 bg-white/95 p-2.5 shadow-sm backdrop-blur">
         <div className="flex items-center gap-1.5">
-          <span className="pl-2 text-lg" aria-hidden="true">🔍</span>
+          <span className="pl-2 text-lg" aria-hidden="true"></span>
           <input
             type="text"
             value={query}
@@ -313,8 +313,7 @@ export function GlobalHomeSearch() {
               aria-label="Clear search"
               className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-bold text-slate-600 hover:bg-slate-200"
             >
-              ✕
-            </button>
+              </button>
           ) : null}
 
           <div
@@ -377,18 +376,17 @@ export function GlobalHomeSearch() {
           >
             {!canUseVoice ? (
               <span className="inline-flex items-center justify-center leading-none">
-                🎙️
+                ️
                 <span
                   aria-hidden="true"
                   className="-ml-1.5 -mt-2.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-rose-600 text-[9px] font-black text-white shadow-2xs"
                 >
-                  ✕
-                </span>
+                  </span>
               </span>
             ) : isListening ? (
               "⏹"
             ) : (
-              "🎙️"
+              "️"
             )}
           </button>
         </div>
@@ -435,7 +433,7 @@ export function GlobalHomeSearch() {
                         href={`tel:${cleanTel(item.phone)}`}
                         className="shrink-0 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-2xs hover:bg-emerald-700"
                       >
-                        📞 {item.phone}
+                        {item.phone}
                       </a>
                     ) : null}
                   </div>

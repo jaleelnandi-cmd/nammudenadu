@@ -8,9 +8,9 @@ import { PUBLIC_APP_ORIGIN } from "@/lib/deployment";
 
 type Platform = "ios" | "web" | "android";
 const platforms: { id: Platform; name: string; icon: string }[] = [
-  { id: "ios", name: "iPhone / iPad", icon: "📌" },
-  { id: "web", name: "Web", icon: "📌" },
-  { id: "android", name: "Android", icon: "📌" },
+  { id: "ios", name: "iPhone / iPad", icon: "" },
+  { id: "web", name: "Web", icon: "" },
+  { id: "android", name: "Android", icon: "" },
 ];
 
 /** Browser install UI; iOS shows real Safari instructions, never a fake APK/IPA button. */

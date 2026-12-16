@@ -95,7 +95,7 @@ function toDbSectionArray(items: CustomSectionItem[]): DirectorySection[] {
     title: s.title,
     titleMl: s.titleMl ?? s.title,
     parentSlug: s.parentSlug ?? null,
-    emoji: s.emoji ?? "📌",
+    emoji: s.emoji ?? "",
     isTownSpecific: Boolean(s.isTownSpecific ?? s.parentSlug === "shop"),
     sortOrder: 50,
     isActive: s.isActive !== false,
@@ -108,17 +108,17 @@ const VEHICLE_MAIN_CATEGORY = {
   slug: "vehicles" as unknown as DirectoryCategory,
   name: "Vehicles",
   malayalam: "വാഹനങ്ങൾ / നാട്ടുവണ്ടി",
-  emoji: "🚗",
+  emoji: "",
   scope: "town" as const,
   badgeClass: "bg-emerald-100 text-emerald-900 ring-emerald-200",
 };
 
 const VEHICLE_SUB_OPTIONS: SubCategoryMeta[] = [
-  { slug: "auto", name: "Auto", malayalam: "ഓട്ടോ", emoji: "🛺", parentCategory: "vehicles", badgeClass: "bg-amber-100 text-amber-900" },
-  { slug: "car", name: "Car", malayalam: "കാർ", emoji: "🚗", parentCategory: "vehicles", badgeClass: "bg-sky-100 text-sky-900" },
-  { slug: "goods", name: "Goods Vehicle", malayalam: "ഗുഡ്സ് വാഹനം", emoji: "🚚", parentCategory: "vehicles", badgeClass: "bg-emerald-100 text-emerald-900" },
-  { slug: "traveller", name: "Traveller", malayalam: "ട്രാവലർ", emoji: "🚐", parentCategory: "vehicles", badgeClass: "bg-indigo-100 text-indigo-900" },
-  { slug: "bus", name: "Bus", malayalam: "ബസ്", emoji: "🚌", parentCategory: "vehicles", badgeClass: "bg-rose-100 text-rose-900" },
+  { slug: "auto", name: "Auto", malayalam: "ഓട്ടോ", emoji: "", parentCategory: "vehicles", badgeClass: "bg-amber-100 text-amber-900" },
+  { slug: "car", name: "Car", malayalam: "കാർ", emoji: "", parentCategory: "vehicles", badgeClass: "bg-sky-100 text-sky-900" },
+  { slug: "goods", name: "Goods Vehicle", malayalam: "ഗുഡ്സ് വാഹനം", emoji: "", parentCategory: "vehicles", badgeClass: "bg-emerald-100 text-emerald-900" },
+  { slug: "traveller", name: "Traveller", malayalam: "ട്രാവലർ", emoji: "", parentCategory: "vehicles", badgeClass: "bg-indigo-100 text-indigo-900" },
+  { slug: "bus", name: "Bus", malayalam: "ബസ്", emoji: "", parentCategory: "vehicles", badgeClass: "bg-rose-100 text-rose-900" },
 ];
 
 export function ListingManager({
@@ -175,7 +175,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
   const [secTargetSlug, setSecTargetSlug] = useState<string>("shop");
   const [secName, setSecName] = useState("");
   const [secNameMl, setSecNameMl] = useState("");
-  const [secEmoji, setSecEmoji] = useState("📂");
+  const [secEmoji, setSecEmoji] = useState("");
   const [secTownSpecific, setSecTownSpecific] = useState(true);
   const [secSaving, setSecSaving] = useState(false);
   const [secError, setSecError] = useState<string | null>(null);
@@ -187,7 +187,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
   const [subTargetSlug, setSubTargetSlug] = useState<string>("garments");
   const [subName, setSubName] = useState("");
   const [subNameMl, setSubNameMl] = useState("");
-  const [subEmoji, setSubEmoji] = useState("👕");
+  const [subEmoji, setSubEmoji] = useState("");
   const [subSaving, setSubSaving] = useState(false);
   const [subError, setSubError] = useState<string | null>(null);
 
@@ -254,7 +254,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
         slug: s.slug as DirectoryCategory,
         name: s.title,
         malayalam: s.titleMl || s.title,
-        emoji: s.emoji || "📌",
+        emoji: s.emoji || "",
         scope: (s.isTownSpecific ? "town" : "global") as "town" | "global",
         badgeClass: "bg-emerald-100 text-emerald-800 ring-emerald-200",
       }));
@@ -393,7 +393,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
           slug: sec.slug,
           name: ov?.name || sec.title || sec.slug,
           malayalam: ov?.malayalam || sec.titleMl || "",
-          emoji: ov?.emoji || sec.emoji || "📁",
+          emoji: ov?.emoji || sec.emoji || "",
           parentCategory: clean,
           badgeClass: "bg-slate-100 text-slate-900",
         };
@@ -456,7 +456,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
         slug: c.slug,
         name: c.title || c.slug,
         malayalam: c.titleMl || "",
-        emoji: c.emoji || "📁",
+        emoji: c.emoji || "",
         parentCategory: cleanSlug,
         badgeClass: "bg-emerald-100 text-emerald-900",
       }));
@@ -477,7 +477,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
           slug: "laboratory",
           name: "Laboratory",
           malayalam: "ലാബ്",
-          emoji: "🔬",
+          emoji: "",
           parentCategory: cleanSlug,
           badgeClass: "bg-sky-100 text-sky-900",
         },
@@ -485,7 +485,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
           slug: "other",
           name: "Other",
           malayalam: "മറ്റുള്ളവ",
-          emoji: "🏥",
+          emoji: "",
           parentCategory: cleanSlug,
           badgeClass: "bg-slate-100 text-slate-900",
         },
@@ -859,7 +859,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     setSecTargetSlug(catFilter === "all" ? "shop" : catFilter);
     setSecName("");
     setSecNameMl("");
-    setSecEmoji("📂");
+    setSecEmoji("");
     setSecTownSpecific(true);
     setSecError(null);
     setSecModalOpen(true);
@@ -872,7 +872,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     setSecTargetSlug(slug);
     setSecName(meta?.name ?? slug);
     setSecNameMl(meta?.malayalam ?? "");
-    setSecEmoji(meta?.emoji ?? "📌");
+    setSecEmoji(meta?.emoji ?? "");
     setSecTownSpecific(meta ? meta.scope === "town" : true);
     setSecError(null);
     setSecModalOpen(true);
@@ -895,7 +895,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
             title: secName.trim(),
             titleMl: secNameMl.trim() || secName.trim(),
             parentSlug: null,
-            emoji: secEmoji.trim() || "📌",
+            emoji: secEmoji.trim() || "",
             isTownSpecific: secTownSpecific,
           }),
         });
@@ -913,7 +913,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
             title: secName.trim(),
             titleMl: secNameMl.trim() || secName.trim(),
             parentSlug: null,
-            emoji: secEmoji.trim() || "📌",
+            emoji: secEmoji.trim() || "",
             isTownSpecific: secTownSpecific,
             isActive: true,
           },
@@ -929,7 +929,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
             title: secName.trim(),
             titleMl: secNameMl.trim() || secName.trim(),
             parentSlug: null,
-            emoji: secEmoji.trim() || "📌",
+            emoji: secEmoji.trim() || "",
           }),
         }).catch(() => null);
 
@@ -938,7 +938,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
           [secTargetSlug]: {
             name: secName.trim(),
             malayalam: secNameMl.trim() || secName.trim(),
-            emoji: secEmoji.trim() || "📌",
+            emoji: secEmoji.trim() || "",
           },
         }));
         setCustomSections((prev) =>
@@ -948,7 +948,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                   ...s,
                   title: secName.trim(),
                   titleMl: secNameMl.trim() || secName.trim(),
-                  emoji: secEmoji.trim() || "📌",
+                  emoji: secEmoji.trim() || "",
                 }
               : s,
           ),
@@ -969,7 +969,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     setSubParent(parent);
     setSubName("");
     setSubNameMl("");
-    setSubEmoji("👕");
+    setSubEmoji("");
     setSubError(null);
     setSubModalOpen(true);
   }
@@ -986,7 +986,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
     setSubTargetSlug(chosen?.slug ?? "garments");
     setSubName(chosen?.name ?? "");
     setSubNameMl(chosen?.malayalam ?? "");
-    setSubEmoji(chosen?.emoji ?? "📌");
+    setSubEmoji(chosen?.emoji ?? "");
     setSubError(null);
     setSubModalOpen(true);
   }
@@ -1060,7 +1060,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
             title: subName.trim(),
             titleMl: subNameMl.trim() || subName.trim(),
             parentSlug: subParent,
-            emoji: subEmoji.trim() || "📌",
+            emoji: subEmoji.trim() || "",
             isTownSpecific: subParent === "shop",
           }),
         });
@@ -1078,7 +1078,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
             title: subName.trim(),
             titleMl: subNameMl.trim() || subName.trim(),
             parentSlug: subParent,
-            emoji: subEmoji.trim() || "📌",
+            emoji: subEmoji.trim() || "",
             isTownSpecific: subParent === "shop",
             isActive: true,
           },
@@ -1094,7 +1094,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
             title: subName.trim(),
             titleMl: subNameMl.trim() || subName.trim(),
             parentSlug: subParent,
-            emoji: subEmoji.trim() || "📌",
+            emoji: subEmoji.trim() || "",
           }),
         }).catch(() => null);
 
@@ -1103,7 +1103,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
           [subTargetSlug]: {
             name: subName.trim(),
             malayalam: subNameMl.trim() || subName.trim(),
-            emoji: subEmoji.trim() || "📌",
+            emoji: subEmoji.trim() || "",
           },
         }));
         setCustomSections((prev) =>
@@ -1113,7 +1113,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                   ...s,
                   title: subName.trim(),
                   titleMl: subNameMl.trim() || subName.trim(),
-                  emoji: subEmoji.trim() || "📌",
+                  emoji: subEmoji.trim() || "",
                 }
               : s,
           ),
@@ -1149,7 +1149,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
             size="sm"
             onClick={() => void openSplashModal()}
           >
-            🎬 Intro / Ad
+            Intro / Ad
           </Button>
           <Button
             type="button"
@@ -1158,7 +1158,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
             loading={downloadingBackup}
             onClick={() => void downloadBackup()}
           >
-            📥 Backup
+            Backup
           </Button>
           <Button type="button" size="sm" onClick={openNew}>
             + Add Number
@@ -1201,8 +1201,8 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
             {togglingOpenAdd
               ? "Updating…"
               : openAddEnabled === false
-                ? "⛔ Open Add Stopped (Allow)"
-                : "🛑 Stop Open Add"}
+                ? "Open Add Stopped (Allow)"
+                : "Stop Open Add"}
           </button>
         </div>
 
@@ -1366,10 +1366,10 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
         />
         <Select value={townFilter} onChange={(e) => setTownFilter(e.target.value)}>
           <option value="all">All Towns &amp; Common</option>
-          <option value="global">🌐 Common (All Towns)</option>
+          <option value="global">Common (All Towns)</option>
           {towns.map((t) => (
             <option key={t.id} value={String(t.id)}>
-              📍 {t.name}
+              {t.name}
             </option>
           ))}
         </Select>
@@ -1420,7 +1420,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                 : "bg-rose-50 text-rose-900 ring-1 ring-rose-200 hover:bg-rose-100"
             }`}
           >
-            🔁 Repeats ({repeatCount})
+            Repeats ({repeatCount})
           </button>
         </div>
       </div>
@@ -1432,7 +1432,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
         </div>
       ) : visible.length === 0 ? (
         <EmptyState
-          emoji="📒"
+          emoji=""
           title="No numbers match current filter"
           text="Clear search/filters or click + Add Number."
           action={<Button onClick={openNew}>+ Add Number</Button>}
@@ -1462,15 +1462,15 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                       </span>
                       <span className="font-extrabold text-slate-900">{item.name}</span>
                       <span className="rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-bold text-slate-700 ring-1 ring-slate-200">
-                        {cat?.emoji ?? "📌"} {cat?.name ?? item.category}
+                        {cat?.emoji ?? ""} {cat?.name ?? item.category}
                       </span>
                       {item.townName ? (
                         <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-bold text-emerald-800 ring-1 ring-emerald-200">
-                          📍 {item.townName}
+                          {item.townName}
                         </span>
                       ) : (
                         <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-bold text-sky-800 ring-1 ring-sky-200">
-                          🌐 Common
+                          Common
                         </span>
                       )}
                       {!item.isActive ? (
@@ -1480,17 +1480,17 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                       ) : null}
                       {isRepeat9 ? (
                         <span className="rounded-full bg-rose-700 px-2 py-0.5 text-[11px] font-extrabold text-slate-900">
-                          ⚠ Same Last 9 Digits ({l9})
+                          Same Last 9 Digits ({l9})
                         </span>
                       ) : null}
                     </div>
 
                     <div className="mt-1 text-sm font-bold text-slate-800">
-                      📞 {displayPhone(item.phone) || item.phone}
+                      {displayPhone(item.phone) || item.phone}
                     </div>
                     {item.address ? (
                       <div className="mt-0.5 truncate whitespace-nowrap text-xs font-medium text-slate-600">
-                        📍 {item.address}
+                        {item.address}
                       </div>
                     ) : null}
                   </div>
@@ -1596,7 +1596,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                         loading={busyId === item.id}
                         onClick={() => void approveListing(item)}
                       >
-                        ✅ Approve
+                        Approve
                       </Button>
                     ) : null}
 
@@ -1818,7 +1818,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                   setSecTargetSlug(slug);
                   setSecName(meta?.name ?? slug);
                   setSecNameMl(meta?.malayalam ?? "");
-                  setSecEmoji(meta?.emoji ?? "📌");
+                  setSecEmoji(meta?.emoji ?? "");
                 }}
               >
                 {allCategories.map((c) => (
@@ -1861,8 +1861,8 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                 value={secTownSpecific ? "town" : "global"}
                 onChange={(e) => setSecTownSpecific(e.target.value === "town")}
               >
-                <option value="town">📍 Town-specific (like Shops)</option>
-                <option value="global">🌐 Common across all towns</option>
+                <option value="town">Town-specific (like Shops)</option>
+                <option value="global">Common across all towns</option>
               </Select>
             </Field>
           ) : null}
@@ -1904,11 +1904,11 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
       if (first) {
         setSubName(first.name);
         setSubNameMl(first.malayalam ?? "");
-        setSubEmoji(first.emoji ?? "📁");
+        setSubEmoji(first.emoji ?? "");
       } else {
         setSubName("");
         setSubNameMl("");
-        setSubEmoji("📁");
+        setSubEmoji("");
       }
     }}
             >
@@ -1932,7 +1932,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                   if (found) {
                     setSubName(found.name);
                     setSubNameMl(found.malayalam ?? "");
-                    setSubEmoji(found.emoji ?? "📁");
+                    setSubEmoji(found.emoji ?? "");
                   }
                 }}
               >
@@ -2139,7 +2139,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                       : "border-slate-300 bg-white text-slate-800"
                   }`}
                 >
-                  📋 Copy (ഡ്യൂപ്ലിക്കേറ്റ്)
+                  Copy (ഡ്യൂപ്ലിക്കേറ്റ്)
                 </button>
               </div>
             </Field>
@@ -2191,7 +2191,7 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
                 >
                   {towns.map((t) => (
                     <option key={t.id} value={String(t.id)}>
-                      📍 {t.name}
+                      {t.name}
                     </option>
                   ))}
                 </Select>
@@ -2200,8 +2200,8 @@ const [form, setForm] = useState<FormState>(emptyForm(""));
 
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-700">
               <div className="font-bold text-slate-900">{transferModal.item.name}</div>
-              <div>📞 {displayPhone(transferModal.item.phone) || transferModal.item.phone}</div>
-              {transferModal.item.address ? <div>📍 {transferModal.item.address}</div> : null}
+              <div>{displayPhone(transferModal.item.phone) || transferModal.item.phone}</div>
+              {transferModal.item.address ? <div>{transferModal.item.address}</div> : null}
             </div>
 
             <div className="flex gap-2 pt-1">

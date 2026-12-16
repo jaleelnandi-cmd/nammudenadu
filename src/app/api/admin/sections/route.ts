@@ -71,7 +71,7 @@ export async function POST(req: Request) {
     const slug = toSlug(body.title);
     const titleMl =
       body.titleMl && body.titleMl.length > 0 ? body.titleMl : body.title;
-    const emoji = body.emoji && body.emoji.length > 0 ? body.emoji : "📌";
+    const emoji = body.emoji && body.emoji.length > 0 ? body.emoji : "";
     const parentSlug = body.parentSlug ?? null;
     const isTownSpecific =
       typeof body.isTownSpecific === "boolean"
@@ -130,7 +130,7 @@ export async function PATCH(req: Request) {
     const body = await parseJson(req, patchSectionSchema);
     const titleMl =
       body.titleMl && body.titleMl.length > 0 ? body.titleMl : body.title;
-    const emoji = body.emoji && body.emoji.length > 0 ? body.emoji : "📌";
+    const emoji = body.emoji && body.emoji.length > 0 ? body.emoji : "";
     const parentSlug = body.parentSlug !== undefined ? body.parentSlug : null;
 
     const [existing] = await db

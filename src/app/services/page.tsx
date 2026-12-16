@@ -72,7 +72,7 @@ export default async function ServicesPage({
 
       <div className="mb-4">
         <Alert kind="info">
-          🌐 <strong>Common across all towns:</strong> All service providers
+          <strong>Common across all towns:</strong> All service providers
           listed here serve{" "}
           {selectedTown
             ? `${selectedTown.name} and all nearby towns/villages`

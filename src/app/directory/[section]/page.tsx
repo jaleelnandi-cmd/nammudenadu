@@ -89,7 +89,7 @@ export default async function DirectorySectionPage({
         <Alert kind="info">
           {cms.mainSection.isTownSpecific ? (
             <>
-              📍{" "}
+              {" "}
               <strong>
                 {selectedTown
                   ? `${selectedTown.name} (${selectedTown.nameMl})`
@@ -100,7 +100,7 @@ export default async function DirectorySectionPage({
             </>
           ) : (
             <>
-              🌐 <strong>Common across all towns:</strong> Showing{" "}
+              <strong>Common across all towns:</strong> Showing{" "}
               {cms.mainSection.title} across Nammude Nadu.
             </>
           )}

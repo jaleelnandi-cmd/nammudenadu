@@ -61,7 +61,7 @@ const DEFAULT_MAIN_SECTIONS: UnifiedMainSection[] = [
     titleMl: "കടകൾ & വ്യാപാരങ്ങൾ",
     shortMl: "കടകൾ",
     subtitle: "Bakeries, Garments, Hardware, Stationery & Stores",
-    emoji: "🏪",
+    emoji: "",
     gradient: "from-emerald-500 to-teal-700",
     isTownSpecific: true,
     sortOrder: 1,
@@ -74,7 +74,7 @@ const DEFAULT_MAIN_SECTIONS: UnifiedMainSection[] = [
     titleMl: "വാഹനങ്ങൾ",
     shortMl: "വാഹനങ്ങൾ",
     subtitle: "Auto, Car, Goods, Traveller, Bus & Local Vehicles",
-    emoji: "🚕",
+    emoji: "",
     gradient: "from-sky-500 to-cyan-700",
     isTownSpecific: true,
     sortOrder: 2,
@@ -87,7 +87,7 @@ const DEFAULT_MAIN_SECTIONS: UnifiedMainSection[] = [
     titleMl: "സർവീസുകൾ",
     shortMl: "സർവീസുകൾ",
     subtitle: "Workshop, AC, Fridge/Washing Machine, Dish & CCTV",
-    emoji: "🛠️",
+    emoji: "️",
     gradient: "from-violet-500 to-purple-700",
     isTownSpecific: false,
     sortOrder: 2,
@@ -100,7 +100,7 @@ const DEFAULT_MAIN_SECTIONS: UnifiedMainSection[] = [
     titleMl: "അത്യാഹിത നമ്പർ",
     shortMl: "അത്യാഹിതം",
     subtitle: "Police, Fire Force, Ambulance, KSEB & Disaster Help",
-    emoji: "🚨",
+    emoji: "",
     gradient: "from-red-500 to-rose-700",
     isTownSpecific: false,
     sortOrder: 3,
@@ -113,7 +113,7 @@ const DEFAULT_MAIN_SECTIONS: UnifiedMainSection[] = [
     titleMl: "ആശുപത്രി",
     shortMl: "ആശുപത്രി",
     subtitle: "Govt Hospitals, Clinics, Labs & 24x7 Care",
-    emoji: "🏥",
+    emoji: "",
     gradient: "from-rose-500 to-pink-700",
     isTownSpecific: false,
     sortOrder: 4,
@@ -126,7 +126,7 @@ const DEFAULT_MAIN_SECTIONS: UnifiedMainSection[] = [
     titleMl: "സർക്കാർ ഓഫീസ്",
     shortMl: "സർക്കാർ",
     subtitle: "Panchayat, Village Office, Akshaya, Municipality",
-    emoji: "🏛️",
+    emoji: "️",
     gradient: "from-indigo-500 to-blue-700",
     isTownSpecific: false,
     sortOrder: 5,
@@ -139,7 +139,7 @@ const DEFAULT_MAIN_SECTIONS: UnifiedMainSection[] = [
     titleMl: "സ്കൂൾ",
     shortMl: "സ്കൂൾ",
     subtitle: "LP, UP, High School, VHSS & Educational Hubs",
-    emoji: "🏫",
+    emoji: "",
     gradient: "from-amber-500 to-orange-600",
     isTownSpecific: false,
     sortOrder: 6,
@@ -152,7 +152,7 @@ const DEFAULT_MAIN_SECTIONS: UnifiedMainSection[] = [
     titleMl: "ഹോട്ടൽ",
     shortMl: "ഹോട്ടൽ",
     subtitle: "Family Restaurants, Bakeries & Tea Stalls",
-    emoji: "🍽️",
+    emoji: "️",
     gradient: "from-orange-500 to-amber-700",
     isTownSpecific: false,
     sortOrder: 7,
@@ -165,7 +165,7 @@ const DEFAULT_SUB_SECTIONS: UnifiedSubSection[] = [
     parentSlug: "service",
     title: "Workshop / Automobile Repair",
     titleMl: "വർക്ക്‌ഷോപ്പ്",
-    emoji: "🔧",
+    emoji: "",
     badgeClass: "bg-slate-100 text-slate-800 ring-slate-200",
   },
   {
@@ -173,7 +173,7 @@ const DEFAULT_SUB_SECTIONS: UnifiedSubSection[] = [
     parentSlug: "service",
     title: "AC Service & Repair",
     titleMl: "എസി സർവീസ്",
-    emoji: "❄️",
+    emoji: "️",
     badgeClass: "bg-sky-100 text-sky-800 ring-sky-200",
   },
   {
@@ -181,7 +181,7 @@ const DEFAULT_SUB_SECTIONS: UnifiedSubSection[] = [
     parentSlug: "service",
     title: "Fridge & Washing Machine Repair",
     titleMl: "ഫ്രിഡ്ജ് & വാഷിംഗ് മെഷീൻ റിപ്പയർ",
-    emoji: "🧼",
+    emoji: "",
     badgeClass: "bg-cyan-100 text-cyan-800 ring-cyan-200",
   },
   {
@@ -189,7 +189,7 @@ const DEFAULT_SUB_SECTIONS: UnifiedSubSection[] = [
     parentSlug: "service",
     title: "Dish / DTH / Cable TV Service",
     titleMl: "ഡിഷ് സർവീസ്",
-    emoji: "📺",
+    emoji: "",
     badgeClass: "bg-indigo-100 text-indigo-800 ring-indigo-200",
   },
   {
@@ -197,7 +197,7 @@ const DEFAULT_SUB_SECTIONS: UnifiedSubSection[] = [
     parentSlug: "service",
     title: "CCTV Installation & Service",
     titleMl: "സിസിടിവി സർവീസ്",
-    emoji: "📷",
+    emoji: "",
     badgeClass: "bg-purple-100 text-purple-800 ring-purple-200",
   },
   {
@@ -205,7 +205,7 @@ const DEFAULT_SUB_SECTIONS: UnifiedSubSection[] = [
     parentSlug: "service",
     title: "Other Local Services",
     titleMl: "മറ്റു സർവീസുകൾ",
-    emoji: "🛠️",
+    emoji: "️",
     badgeClass: "bg-violet-100 text-violet-800 ring-violet-200",
   },
   {
@@ -213,7 +213,7 @@ const DEFAULT_SUB_SECTIONS: UnifiedSubSection[] = [
     parentSlug: "vehicles",
     title: "Auto Rickshaw",
     titleMl: "ഓട്ടോ",
-    emoji: "🛺",
+    emoji: "",
     badgeClass: "bg-amber-100 text-amber-800 ring-amber-200",
   },
   {
@@ -221,7 +221,7 @@ const DEFAULT_SUB_SECTIONS: UnifiedSubSection[] = [
     parentSlug: "vehicles",
     title: "Car / Taxi",
     titleMl: "കാർ",
-    emoji: "🚗",
+    emoji: "",
     badgeClass: "bg-sky-100 text-sky-800 ring-sky-200",
   },
   {
@@ -229,7 +229,7 @@ const DEFAULT_SUB_SECTIONS: UnifiedSubSection[] = [
     parentSlug: "vehicles",
     title: "Goods Vehicle",
     titleMl: "ഗുഡ്സ് വെഹിക്കിൾ",
-    emoji: "🚚",
+    emoji: "",
     badgeClass: "bg-orange-100 text-orange-800 ring-orange-200",
   },
   {
@@ -237,7 +237,7 @@ const DEFAULT_SUB_SECTIONS: UnifiedSubSection[] = [
     parentSlug: "vehicles",
     title: "Bus",
     titleMl: "ബസ്",
-    emoji: "🚌",
+    emoji: "",
     badgeClass: "bg-emerald-100 text-emerald-800 ring-emerald-200",
   },
   {
@@ -245,7 +245,7 @@ const DEFAULT_SUB_SECTIONS: UnifiedSubSection[] = [
     parentSlug: "vehicles",
     title: "Traveller & Van",
     titleMl: "ട്രാവലർ / വാൻ",
-    emoji: "🚐",
+    emoji: "",
     badgeClass: "bg-indigo-100 text-indigo-800 ring-indigo-200",
   },
 ];
@@ -331,7 +331,7 @@ export async function getUnifiedCmsData(categoryInput: string, townId?: number |
       titleMl: sec.titleMl,
       shortMl: sec.titleMl,
       subtitle: `${sec.title} · ${sec.titleMl}`,
-      emoji: sec.emoji || "📌",
+      emoji: sec.emoji || "",
       gradient: sec.isTownSpecific
         ? "from-emerald-500 to-teal-700"
         : "from-sky-500 to-blue-700",
@@ -357,7 +357,7 @@ export async function getUnifiedCmsData(categoryInput: string, townId?: number |
     titleMl: normalizedSlug,
     shortMl: normalizedSlug,
     subtitle: normalizedSlug,
-    emoji: "📌",
+    emoji: "",
     gradient: "from-emerald-500 to-teal-700",
     isTownSpecific: false,
     sortOrder: 999,
@@ -374,7 +374,7 @@ export async function getUnifiedCmsData(categoryInput: string, townId?: number |
       parentSlug: normalizedSlug,
       title: sec.title,
       titleMl: sec.titleMl,
-      emoji: sec.emoji || "🏷️",
+      emoji: sec.emoji || "️",
       badgeClass: "bg-emerald-100 text-emerald-800 ring-emerald-200",
     }));
 
@@ -440,7 +440,7 @@ export async function getUnifiedCmsData(categoryInput: string, townId?: number |
           .replace(/[-_]+/g, " ")
           .replace(/\b\w/g, (ch) => ch.toUpperCase()),
         titleMl: card.subCategory,
-        emoji: "🏷️",
+        emoji: "️",
         badgeClass: "bg-teal-100 text-teal-800 ring-teal-200",
       });
     }

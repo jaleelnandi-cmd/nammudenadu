@@ -56,7 +56,7 @@ export const directorySections = pgTable(
     parentSlug: varchar("parent_slug", { length: 80 }),
     title: varchar("title", { length: 120 }).notNull(),
     titleMl: varchar("title_ml", { length: 120 }).notNull(),
-    emoji: varchar("emoji", { length: 16 }).notNull().default("📌"),
+    emoji: varchar("emoji", { length: 16 }).notNull().default(""),
     isTownSpecific: boolean("is_town_specific").notNull().default(false),
     sortOrder: integer("sort_order").notNull().default(0),
     isActive: boolean("is_active").notNull().default(true),

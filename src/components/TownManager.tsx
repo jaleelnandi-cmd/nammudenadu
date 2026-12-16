@@ -201,7 +201,7 @@ export function TownManager({
           </div>
         ) : list.length === 0 ? (
           <EmptyState
-            emoji="🏘️"
+            emoji="️"
             title="No towns added yet"
             text="Add your first town or village so users can filter local directories."
             action={<Button onClick={openNew}>Add Town</Button>}
@@ -222,7 +222,7 @@ export function TownManager({
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-base font-bold text-slate-900">
-                      📍 {t.name}
+                      {t.name}
                     </p>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
@@ -247,7 +247,7 @@ export function TownManager({
 
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={() => openEdit(t)}>
-                  ✏️ Edit
+                  ️ Edit
                 </Button>
                 <Button
                   size="sm"

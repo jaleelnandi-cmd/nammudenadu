@@ -149,8 +149,7 @@ export function TownBar({
             }`}
             aria-hidden="true"
           >
-            📍
-          </span>
+            </span>
           <div className="min-w-0">
             <span className="block text-[10px] font-bold uppercase tracking-wider text-emerald-800">
               Town / പ്രദേശം
@@ -223,7 +222,7 @@ export function TownBar({
                       </span>
                       {isMostVisited ? (
                         <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800 ring-1 ring-amber-200">
-                          ★ Most visited
+                          Most visited
                         </span>
                       ) : null}
                     </div>

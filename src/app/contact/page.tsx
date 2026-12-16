@@ -16,7 +16,7 @@ export default function ContactPage() {
 
       <ul className="mt-5 space-y-3">
         <li className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">📞 Mobile</p>
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Mobile</p>
           <p className="mt-1 font-mono text-lg font-bold text-slate-900">
             +91 {formatMobile(CONTACT.mobile)}
           </p>
@@ -26,7 +26,7 @@ export default function ContactPage() {
         </li>
 
         <li className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">✉️ Email</p>
+          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">️ Email</p>
           <p className="mt-1 break-all text-base font-semibold text-slate-900">{CONTACT.email}</p>
           <a
             href={`mailto:${CONTACT.email}`}

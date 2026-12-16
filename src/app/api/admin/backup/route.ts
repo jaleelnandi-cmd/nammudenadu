@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
         parentSlug: sec.parentSlug ? String(sec.parentSlug) : null,
         title: String(sec.title || sec.slug),
         titleMl: String(sec.titleMl || ""),
-        emoji: String(sec.emoji || "📁"),
+        emoji: String(sec.emoji || ""),
         isTownSpecific: Boolean(sec.isTownSpecific),
         sortOrder: Number(sec.sortOrder ?? 0),
         isActive: sec.isActive === undefined ? true : Boolean(sec.isActive),

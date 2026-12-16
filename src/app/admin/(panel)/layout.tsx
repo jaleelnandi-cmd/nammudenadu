@@ -45,8 +45,7 @@ function SimpleModal({
             onClick={onClose}
             className="rounded-lg px-2 py-0.5 text-sm font-bold text-slate-500 hover:bg-slate-100 hover:text-slate-800"
           >
-            ✕
-          </button>
+            </button>
         </div>
         {children}
       </div>
@@ -68,7 +67,7 @@ function HomePagePreviewPanel() {
   const [secTargetSlug, setSecTargetSlug] = useState("");
   const [secName, setSecName] = useState("");
   const [secNameMl, setSecNameMl] = useState("");
-  const [secEmoji, setSecEmoji] = useState("📁");
+  const [secEmoji, setSecEmoji] = useState("");
 
   const [subModalOpen, setSubModalOpen] = useState(false);
   const [subMode, setSubMode] = useState<"create" | "edit">("create");
@@ -76,7 +75,7 @@ function HomePagePreviewPanel() {
   const [subTargetSlug, setSubTargetSlug] = useState("");
   const [subName, setSubName] = useState("");
   const [subNameMl, setSubNameMl] = useState("");
-  const [subEmoji, setSubEmoji] = useState("📌");
+  const [subEmoji, setSubEmoji] = useState("");
 
   useEffect(() => {
     try {
@@ -129,7 +128,7 @@ function HomePagePreviewPanel() {
       emoji: c.emoji,
     }));
     const customMains = customSections.filter((s) => !s.parentSlug);
-    const naattuvandiSec: SectionCardItem = { slug: "vehicles", name: "Vehicle", malayalam: "വാഹനം", emoji: "🛺" };
+    const naattuvandiSec: SectionCardItem = { slug: "vehicles", name: "Vehicle", malayalam: "വാഹനം", emoji: "" };
     const merged = [...baseList];
     if (!merged.some((m) => m.slug === "naattuvandi" || m.slug === "vehicles" || m.slug === "vehicle")) {
       merged.push(naattuvandiSec);
@@ -199,7 +198,7 @@ function HomePagePreviewPanel() {
         slug: s.slug,
         name: s.name,
         malayalam: s.malayalam || s.name,
-        emoji: s.emoji || "📌",
+        emoji: s.emoji || "",
         parentCategory: parentSlug,
         badgeClass: "bg-slate-100 text-slate-700",
       }));
@@ -209,7 +208,7 @@ function HomePagePreviewPanel() {
         slug: s.slug,
         name: s.title || s.slug,
         malayalam: s.titleMl || s.title || s.slug,
-        emoji: s.emoji || "📌",
+        emoji: s.emoji || "",
         parentCategory: parentSlug,
         badgeClass: "bg-slate-100 text-slate-700",
       }));
@@ -246,7 +245,7 @@ function HomePagePreviewPanel() {
     setSecTargetSlug("");
     setSecName("");
     setSecNameMl("");
-    setSecEmoji("📁");
+    setSecEmoji("");
     setSecModalOpen(true);
   }
 
@@ -257,7 +256,7 @@ function HomePagePreviewPanel() {
     setSecTargetSlug(chosen.slug);
     setSecName(chosen.name);
     setSecNameMl(chosen.malayalam || "");
-    setSecEmoji(chosen.emoji || "📁");
+    setSecEmoji(chosen.emoji || "");
     setSecModalOpen(true);
   }
 
@@ -266,7 +265,7 @@ function HomePagePreviewPanel() {
     const cleanName = secName.trim();
     if (!cleanName) return;
     const cleanMl = secNameMl.trim() || cleanName;
-    const cleanEmoji = secEmoji.trim() || "📁";
+    const cleanEmoji = secEmoji.trim() || "";
 
     if (secMode === "create") {
       const slug =
@@ -324,7 +323,7 @@ function HomePagePreviewPanel() {
     setSubTargetSlug("");
     setSubName("");
     setSubNameMl("");
-    setSubEmoji("📌");
+    setSubEmoji("");
     setSubModalOpen(true);
   }
 
@@ -336,7 +335,7 @@ function HomePagePreviewPanel() {
     setSubTargetSlug(chosen?.slug || "");
     setSubName(chosen?.name || "");
     setSubNameMl(chosen?.malayalam || "");
-    setSubEmoji(chosen?.emoji || "📌");
+    setSubEmoji(chosen?.emoji || "");
     setSubModalOpen(true);
   }
 
@@ -345,7 +344,7 @@ function HomePagePreviewPanel() {
     const cleanName = subName.trim();
     if (!cleanName) return;
     const cleanMl = subNameMl.trim() || cleanName;
-    const cleanEmoji = subEmoji.trim() || "📌";
+    const cleanEmoji = subEmoji.trim() || "";
 
     if (subMode === "create") {
       const slug = `${subParentSlug}-${
@@ -409,7 +408,7 @@ function HomePagePreviewPanel() {
           href="/"
           className="rounded-xl border border-emerald-200 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100"
         >
-          🏠 View Live Home
+          View Live Home
         </a>
       </div>
 
@@ -450,10 +449,10 @@ function HomePagePreviewPanel() {
           download={`nammudenadu-backup-${new Date().toISOString().slice(0, 10)}.json`}
           className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100"
         >
-          📥 Backup
+          Backup
         </a>
         <label className="cursor-pointer rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-100">
-          📤 Upload Backup
+          Upload Backup
           <input
             type="file"
             accept=".json,application/json"
@@ -610,7 +609,7 @@ function HomePagePreviewPanel() {
                       malayalam: (c as { malayalam?: string; shortMl?: string }).malayalam || (c as { shortMl?: string }).shortMl,
                       emoji: c.emoji,
                     })),
-                    { slug: "vehicles", name: "Vehicle", malayalam: "വാഹനം", emoji: "🛺" },
+                    { slug: "vehicles", name: "Vehicle", malayalam: "വാഹനം", emoji: "" },
                     ...customSections.filter((s) => !s.parentSlug),
                   ].filter((item, idx, arr) => arr.findIndex((x) => x.slug === item.slug) === idx);
                   const found = optionsList.find((s) => s.slug === slug);
@@ -618,7 +617,7 @@ function HomePagePreviewPanel() {
                     const ov = overrides[slug];
                     setSecName(ov?.name || found.name);
                     setSecNameMl(ov?.malayalam ?? found.malayalam ?? "");
-                    setSecEmoji(ov?.emoji || found.emoji || "📁");
+                    setSecEmoji(ov?.emoji || found.emoji || "");
                   }
                 }}
                 className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"
@@ -631,7 +630,7 @@ function HomePagePreviewPanel() {
                       malayalam: (c as { malayalam?: string; shortMl?: string }).malayalam || (c as { shortMl?: string }).shortMl,
                       emoji: c.emoji,
                     })),
-                    { slug: "vehicles", name: "Vehicle", malayalam: "വാഹനം", emoji: "🛺" },
+                    { slug: "vehicles", name: "Vehicle", malayalam: "വാഹനം", emoji: "" },
                     ...customSections.filter((s) => !s.parentSlug),
                   ];
                   const deduped = baseWithNaattu.filter((item, idx, arr) => arr.findIndex((x) => x.slug === item.slug) === idx && !hiddenSlugs.includes(item.slug));
@@ -740,7 +739,7 @@ function HomePagePreviewPanel() {
                   if (found) {
                     setSubName(found.name);
                     setSubNameMl(found.malayalam || "");
-                    setSubEmoji(found.emoji || "📌");
+                    setSubEmoji(found.emoji || "");
                   }
                 }}
                 className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm"

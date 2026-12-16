@@ -142,7 +142,7 @@ export default async function HomePage({
       malayalam: s.titleMl,
       shortMl: s.titleMl,
       subtitle: s.titleMl,
-      emoji: s.emoji || "📌",
+      emoji: s.emoji || "",
       gradient: s.isTownSpecific
         ? "from-emerald-500 to-teal-700"
         : "from-sky-500 to-blue-700",
@@ -231,7 +231,7 @@ export default async function HomePage({
 
         <div className="mb-2 mt-4 flex items-center justify-between">
           <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">
-            📍 {selectedTown ? `${selectedTown.name} Services` : "Town Services"}
+            {selectedTown ? `${selectedTown.name} Services` : "Town Services"}
           </h2>
           <span className="rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-emerald-800 shadow-2xs ring-1 ring-emerald-200">
             Town-specific
@@ -290,7 +290,7 @@ export default async function HomePage({
 
         <div className="mb-1.5 mt-3.5 flex items-center justify-between">
           <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">
-            🌐 Common Across All Towns
+            Common Across All Towns
           </h2>
           <span className="rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold text-sky-800 shadow-2xs ring-1 ring-sky-200">
             All towns

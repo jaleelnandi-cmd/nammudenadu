@@ -35,10 +35,10 @@ function extractVehicleWorkingTime(notes?: string | null): string {
     .trim();
   if (!cleaned) return "";
   const lower = cleaned.toLowerCase();
-  if (lower.includes("day") && lower.includes("night")) return "🕒 Day & Night";
-  if (lower.includes("night")) return "🌙 Night Only";
-  if (lower.includes("day")) return "☀️ Day Only";
-  return `🕒 ${cleaned}`;
+  if (lower.includes("day") && lower.includes("night")) return "Day & Night";
+  if (lower.includes("night")) return "Night Only";
+  if (lower.includes("day")) return "️ Day Only";
+  return `${cleaned}`;
 }
 
 type ListingWithMedia = DirectoryListingDTO & {
@@ -410,7 +410,7 @@ export function DirectoryList({
           malayalam: slug
             .replace(/[-_]+/g, " ")
             .replace(/\b\w/g, (ch) => ch.toUpperCase()),
-          emoji: "🏷️",
+          emoji: "️",
           badgeClass: "bg-emerald-100 text-emerald-800 ring-emerald-200",
         });
       }
@@ -494,7 +494,7 @@ export function DirectoryList({
           <div >
             <div >
               <span >
-                📢 പുതിയ അറിയിപ്പ് / സർവീസ്
+                പുതിയ അറിയിപ്പ് / സർവീസ്
               </span>
               <div >
                 <span >
@@ -506,8 +506,7 @@ export function DirectoryList({
                   aria-label="Close popup"
                   
                 >
-                  ✕
-                </button>
+                  </button>
               </div>
             </div>
 
@@ -560,7 +559,7 @@ export function DirectoryList({
 
       {isOfflineView ? (
         <div >
-          📴 ഓഫ്‌ലൈൻ മോഡ്: മുമ്പ് ഓപ്പൺ ചെയ്ത് സേവ് ചെയ്ത ഫോൺ നമ്പറുകളും വിവരങ്ങളും കാണിക്കുന്നു.
+          ഓഫ്‌ലൈൻ മോഡ്: മുമ്പ് ഓപ്പൺ ചെയ്ത് സേവ് ചെയ്ത ഫോൺ നമ്പറുകളും വിവരങ്ങളും കാണിക്കുന്നു.
         </div>
       ) : null}
 
@@ -586,7 +585,7 @@ export function DirectoryList({
         <div >
           <div >
             <span >
-              🗂️ വിഭാഗങ്ങൾ തിരഞ്ഞെടുക്കുക (Sub-Sections)
+              ️ വിഭാഗങ്ങൾ തിരഞ്ഞെടുക്കുക (Sub-Sections)
             </span>
           </div>
 
@@ -608,7 +607,7 @@ export function DirectoryList({
                     onClick={() => setSelectedSub("all")}
                     className={`group flex h-full min-h-[104px] flex-col items-center justify-center gap-1 rounded-2xl border px-2.5 py-3 text-center text-slate-950 shadow-sm ${allTheme}`}
                   >
-                    <span className="text-base leading-none">📋</span>
+                    <span className="text-base leading-none"></span>
                     <span
                       className="break-words text-xs font-extrabold leading-snug text-slate-950 group-active:font-black"
                       style={{ fontFamily: "'Manjari', sans-serif" }}
@@ -662,7 +661,7 @@ export function DirectoryList({
             <div className="flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 p-4 text-slate-900 shadow-md">
               <div >
                 <div >
-                  <span aria-hidden="true">{activeSubMeta?.emoji ?? "🏷️"}</span>
+                  <span aria-hidden="true">{activeSubMeta?.emoji ?? "️"}</span>
                 </div>
                 <div>
                   <p >
@@ -739,7 +738,7 @@ export function DirectoryList({
                           "bg-slate-100 text-slate-700 ring-slate-200"
                         }`}
                       >
-                        <span aria-hidden="true">{cat?.emoji ?? "📌"}</span>
+                        <span aria-hidden="true">{cat?.emoji ?? ""}</span>
                         {cat?.name ?? item.category}
                       </span>
 
@@ -752,11 +751,11 @@ export function DirectoryList({
 
                       {item.isGlobal ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-800 ring-1 ring-sky-200">
-                          🌐 All Towns (Common)
+                          All Towns (Common)
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 ring-1 ring-emerald-200">
-                          📍 {item.townName}
+                          {item.townName}
                         </span>
                       )}
                     </div>
@@ -769,7 +768,7 @@ export function DirectoryList({
                       <p style={{ fontFamily: "var(--font-manjari), Manjari, sans-serif", color: "#1d4ed8" }} className="mt-1 text-xs font-normal leading-snug">{media.cleanNotes}</p>
                     ) : null}
                     <p style={{ fontFamily: "var(--font-manjari), Manjari, sans-serif" }} className="mt-2 text-sm font-extrabold tracking-wide text-slate-900 tabular-nums">
-                      📞 {displayPhone(item.phone)}
+                      {displayPhone(item.phone)}
                     </p>
 
                     <div >
@@ -786,7 +785,7 @@ export function DirectoryList({
                           }
                           className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-800 hover:bg-indigo-100"
                         >
-                          <span>🖼️</span>
+                          <span>️</span>
                           <span>ഫോട്ടോ കാണുക (Photo)</span>
                         </button>
                       ) : null}
@@ -798,7 +797,7 @@ export function DirectoryList({
     </span>
   ) : (
     <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600">
-      🕒 Working hours not specified
+      Working hours not specified
     </span>
   )
 ) : (
@@ -808,7 +807,7 @@ export function DirectoryList({
                         rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-xs font-bold text-emerald-900 hover:bg-emerald-50"
                       >
-                        <span>🗺️</span>
+                        <span>️</span>
                         <span>Google Map Route</span>
                       </a>
 )}
@@ -830,7 +829,7 @@ export function DirectoryList({
                       rel="noopener noreferrer"
                     className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-extrabold text-slate-900 shadow-sm hover:bg-emerald-700"
                     >
-                      <span>💬</span>
+                      <span></span>
                       <span>WhatsApp</span>
                     </a>
                   ) : null}
@@ -864,7 +863,7 @@ export function DirectoryList({
                 rel="noopener noreferrer"
                 className="cd-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-slate-900 hover:bg-emerald-800"
               >
-                <span>🗺️</span>
+                <span>️</span>
                 <span>Google Map Route തുറക്കുക</span>
               </a>
               <Button
