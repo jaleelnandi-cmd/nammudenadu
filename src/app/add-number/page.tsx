@@ -369,7 +369,7 @@ function AddNumberInner() {
     setSuccessMsg(null);
 
     if (!name.trim() || !phone.trim()) {
-      setErrorMsg("????? ??? ??????? ???????????.");
+      setErrorMsg("ആവശ്യമായ വിവരങ്ങൾ പൂർണ്ണമാക്കുക.");
       return;
     }
 
@@ -401,9 +401,9 @@ function AddNumberInner() {
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(data?.error || data?.message || "???? ????? ???????? ??????????.");
+          throw new Error(data?.error || data?.message || "വിവരങ്ങൾ ചേർക്കാൻ കഴിഞ്ഞില്ല.");
         }
-        setSuccessMsg("???? ????? ?????????? ???????! (Admin approval pending)");
+        setSuccessMsg("വിവരങ്ങൾ വിജയകരമായി സമർപ്പിച്ചു! (Admin approval pending)");
       } else {
         const chosenSub = subCategory || effectiveSubCategory || null;
         const finalNotes = [
@@ -435,9 +435,9 @@ function AddNumberInner() {
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          throw new Error(data?.error || data?.message || "????? ???????? ??????????.");
+          throw new Error(data?.error || data?.message || "വിവരങ്ങൾ ചേർക്കാൻ കഴിഞ്ഞില്ല.");
         }
-        setSuccessMsg("????? ?????????? ???????! (Admin approval pending)");
+        setSuccessMsg("വിവരങ്ങൾ വിജയകരമായി സമർപ്പിച്ചു! (Admin approval pending)");
       }
 
       setName("");
@@ -446,7 +446,7 @@ function AddNumberInner() {
       setNotes("");
       setVehicleNumber("KL 56 ");
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "????? ?????????.");
+      setErrorMsg(err instanceof Error ? err.message : "പിശക് സംഭവിച്ചു.");
     } finally {
       setSubmitting(false);
     }
@@ -459,8 +459,8 @@ function AddNumberInner() {
 
   return (
     <AppShell
-      title="????? ???????? (Add Number)"
-      subtitle="????, ?????????? ?????????? ???? ???????? ????????"
+      title="നമ്പർ ചേർക്കുക (Add Number)"
+      subtitle="നമ്പർ ചേർക്കുക (Add Number)"
       back={backHref}
     >
       <div className="mx-auto max-w-xl space-y-4">
@@ -473,9 +473,7 @@ function AddNumberInner() {
                 ? "bg-emerald-700 text-white shadow-xs"
                 : "text-slate-700 hover:bg-slate-100"
             }`}
-          >
-            ?? ?? / ???????? ?????
-          </button>
+          >വാഹനം / നാട്ടുവണ്ടി</button>
           <button
             type="button"
             onClick={() => setEntryMode("vehicle")}
@@ -484,9 +482,7 @@ function AddNumberInner() {
                 ? "bg-emerald-700 text-white shadow-xs"
                 : "text-slate-700 hover:bg-slate-100"
             }`}
-          >
-            ?? ???? ?????
-          </button>
+          >പൊതു നമ്പർ / സ്ഥാപനം</button>
         </div>
 
         <form
@@ -508,9 +504,7 @@ function AddNumberInner() {
           {entryMode === "directory" ? (
             <>
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
-                  ?????? (Section)
-                </label>
+                <label className="mb-1 block text-xs font-bold text-slate-700">വിഭാഗം (Section)</label>
                 <select
                   value={activeSection?.slug || sectionSlug}
                   onChange={(e) => {
@@ -529,15 +523,13 @@ function AddNumberInner() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
-                  ???-?????? (Sub-Section)
-                </label>
+                <label className="mb-1 block text-xs font-bold text-slate-700">ഉപവിഭാഗം (Sub-Section)</label>
                 <select
                   value={subCategory}
                   onChange={(e) => setSubCategory(e.target.value)}
                   className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900"
                 >
-                  <option value="">-- ???-?????? ?????????????? --</option>
+                  <option value="">-- ഉപവിഭാഗം തിരഞ്ഞെടുക്കുക --</option>
                   {availableSubs.map((sub) => (
                     <option key={sub.slug} value={sub.slug}>
                       {sub.emoji} {sub.malayalam} ({sub.name})
@@ -549,9 +541,7 @@ function AddNumberInner() {
           ) : (
             <>
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
-                  ???? ?????? (Vehicle Type)
-                </label>
+                <label className="mb-1 block text-xs font-bold text-slate-700">വാഹന തരം (Vehicle Type)</label>
                 <select
                   value={vehicleCategory}
                   onChange={(e) => setVehicleCategory(e.target.value)}
@@ -566,9 +556,7 @@ function AddNumberInner() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
-                  ???? ????? (Vehicle Reg. No.)
-                </label>
+                <label className="mb-1 block text-xs font-bold text-slate-700">വാഹന നമ്പർ (Vehicle Reg. No.)</label>
                 <Input
                   value={vehicleNumber}
                   onChange={(e) => setVehicleNumber(e.target.value)}
@@ -577,9 +565,7 @@ function AddNumberInner() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
-                  ???????? ???????? (Service Details)
-                </label>
+                <label className="mb-1 block text-xs font-bold text-slate-700">സർവീസ് വിവരങ്ങൾ (Service Details)</label>
                 <Input
                   value={vehicleNotes}
                   onChange={(e) => setVehicleNotes(e.target.value)}
@@ -591,20 +577,18 @@ function AddNumberInner() {
 
           <div>
             <label className="mb-1 block text-xs font-bold text-slate-700">
-              {entryMode === "vehicle" ? "?????? / ??????? ???? *" : "???? / ?????????????? ???? *"}
+              {entryMode === "vehicle" ? "ഡ്രൈവർ / ഉടമയുടെ പേര് *" : "സ്ഥാപനത്തിന്റെ / വ്യക്തിയുടെ പേര് *"}
             </label>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder={entryMode === "vehicle" ? "???? ?????" : "???????? ???????????????? ????"}
+              placeholder={entryMode === "vehicle" ? "ഡ്രൈവർ / ഉടമയുടെ പേര് *" : "സ്ഥാപനത്തിന്റെ / വ്യക്തിയുടെ പേര് *"}
               required
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-bold text-slate-700">
-              ??? ????? *
-            </label>
+            <label className="mb-1 block text-xs font-bold text-slate-700">ഫോൺ നമ്പർ *</label>
             <Input
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
@@ -614,9 +598,7 @@ function AddNumberInner() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-bold text-slate-700">
-              ??????? / ??? (Town)
-            </label>
+            <label className="mb-1 block text-xs font-bold text-slate-700">പ്രദേശം / ടൗൺ (Town)</label>
             <select
               value={townId}
               onChange={(e) => setTownId(e.target.value)}
@@ -639,29 +621,23 @@ function AddNumberInner() {
                   checked={isGlobal}
                   onChange={(e) => setIsGlobal(e.target.checked)}
                   className="h-4 w-4 rounded border-slate-300 text-emerald-700"
-                />
-                ????? ?????????? ????????? (All Towns / Global)
-              </label>
+                />എല്ലാ പ്രദേശങ്ങൾക്കും ബാധകം (All Towns / Global)</label>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
-                  ?????? (Address)
-                </label>
+                <label className="mb-1 block text-xs font-bold text-slate-700">വിലാസം (Address)</label>
                 <Input
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="????? / ?????????????"
+                  placeholder="സ്ഥലം / ലാൻഡ്‌മാർക്ക്"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">
-                  ???????? (Notes)
-                </label>
+                <label className="mb-1 block text-xs font-bold text-slate-700">കുറിപ്പുകൾ (Notes)</label>
                 <Input
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="????, ???? ???????? (??????)"
+                  placeholder="സ്ഥലം / ലാൻഡ്‌മാർക്ക്"
                 />
               </div>
             </>
@@ -672,7 +648,7 @@ function AddNumberInner() {
             disabled={submitting}
             className="w-full rounded-2xl bg-emerald-700 px-4 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-800 disabled:opacity-60"
           >
-            {submitting ? "???? ??????????..." : "????? ???????? (Submit)"}
+            {submitting ? "സമർപ്പിക്കുന്നു..." : "സമർപ്പിക്കുക (Submit)"}
           </button>
         </form>
       </div>
@@ -684,9 +660,7 @@ export default function AddNumberPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-6 text-center text-sm font-bold text-slate-600">
-          ???? ??????????...
-        </div>
+        <div className="p-6 text-center text-sm font-bold text-slate-600">ലോഡ് ചെയ്യുന്നു...</div>
       }
     >
       <AddNumberInner />
