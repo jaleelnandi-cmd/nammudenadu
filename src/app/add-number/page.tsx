@@ -166,6 +166,8 @@ function AddNumberInner() {
     };
   }, [initialTown]);
 
+  const mergedSections = useMemo(() => {
+
   
       const EXCLUDED_MAIN_SLUGS = new Set(["school","bakery","garments","hardware","stationery","supermarket","medical","hair_salon_beauty_parlor","flour_mill","fish_meat_chicken","other_shop","workshop","places_of_worship","places-of-worship"]);
     const map = new Map<
