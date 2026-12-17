@@ -34,9 +34,22 @@ export default async function DirectorySectionPage({
     .catch(() => []);
 
   const mainSection =
-    allSections.find((s) => !s.parentSlug && s.slug === sectionSlug) ?? null;
+    allSections.find(
+      (s) =>
+        !s.parentSlug &&
+        (s.slug === sectionSlug ||
+          ((sectionSlug === "vehicles" || sectionSlug === "vehicle") &&
+            ["vehicles", "vehicle", "nattu-vandi", "nattu_vandi"].includes(s.slug)) ||
+          ((sectionSlug === "shop" || sectionSlug === "shops") &&
+            ["shop", "shops"].includes(s.slug))),
+    ) ?? null;
 
-  const isTownSpecific = mainSection ? Boolean(mainSection.isTownSpecific) : false;
+  const isTownSpecific =
+    mainSection !== null
+      ? Boolean(mainSection.isTownSpecific)
+      : ["vehicles", "vehicle", "nattu-vandi", "nattu_vandi", "shop", "shops"].includes(
+          sectionSlug,
+        );
 
   const subSections = allSections.filter(
     (s) => s.parentSlug && s.parentSlug === sectionSlug,
@@ -97,8 +110,21 @@ export default async function DirectorySectionPage({
     return true;
   });
 
-  const titleMl = mainSection?.titleMl || sectionSlug;
-  const titleEn = mainSection?.title || sectionSlug;
+  const fallbackTitleMl =
+    sectionSlug === "vehicles" || sectionSlug === "vehicle"
+      ? "വാഹനങ്ങൾ"
+      : sectionSlug === "shop" || sectionSlug === "shops"
+        ? "കടകൾ"
+        : sectionSlug;
+  const fallbackTitleEn =
+    sectionSlug === "vehicles" || sectionSlug === "vehicle"
+      ? "Vehicles"
+      : sectionSlug === "shop" || sectionSlug === "shops"
+        ? "Shops"
+        : sectionSlug;
+
+  const titleMl = mainSection?.titleMl || fallbackTitleMl;
+  const titleEn = mainSection?.title || fallbackTitleEn;
   const emoji = mainSection?.emoji || "📞";
 
   const townQueryPart = selectedTown
