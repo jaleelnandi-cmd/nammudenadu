@@ -592,11 +592,11 @@ export function DirectoryList({
           <div className="grid auto-rows-fr grid-cols-2 gap-2.5 sm:grid-cols-3">
             {(() => {
               const subRowThemes = [
-                "border-sky-300 bg-sky-50/95 hover:border-sky-700 hover:bg-sky-200 focus-visible:border-sky-800 focus-visible:bg-sky-200 active:border-2 active:border-sky-900 active:bg-sky-300",
-                "border-amber-300 bg-amber-50/95 hover:border-amber-700 hover:bg-amber-200 focus-visible:border-amber-800 focus-visible:bg-amber-200 active:border-2 active:border-amber-900 active:bg-amber-300",
-                "border-violet-300 bg-violet-50/95 hover:border-violet-700 hover:bg-violet-200 focus-visible:border-violet-800 focus-visible:bg-violet-200 active:border-2 active:border-violet-900 active:bg-violet-300",
-                "border-rose-300 bg-rose-50/95 hover:border-rose-700 hover:bg-rose-200 focus-visible:border-rose-800 focus-visible:bg-rose-200 active:border-2 active:border-rose-900 active:bg-rose-300",
-                "border-emerald-300 bg-emerald-50/95 hover:border-emerald-700 hover:bg-emerald-200 focus-visible:border-emerald-800 focus-visible:bg-emerald-200 active:border-2 active:border-emerald-900 active:bg-emerald-300",
+                "border-emerald-300 bg-emerald-50 text-emerald-950 hover:border-emerald-600 hover:bg-emerald-100 focus-visible:border-emerald-700 focus-visible:bg-emerald-100 active:border-2 active:border-emerald-800 active:bg-emerald-200",
+                "border-rose-300 bg-rose-50 text-rose-950 hover:border-rose-600 hover:bg-rose-100 focus-visible:border-rose-700 focus-visible:bg-rose-100 active:border-2 active:border-rose-800 active:bg-rose-200",
+                "border-sky-300 bg-sky-50 text-sky-950 hover:border-sky-600 hover:bg-sky-100 focus-visible:border-sky-700 focus-visible:bg-sky-100 active:border-2 active:border-sky-800 active:bg-sky-200",
+                "border-amber-300 bg-amber-50 text-amber-950 hover:border-amber-600 hover:bg-amber-100 focus-visible:border-amber-700 focus-visible:bg-amber-100 active:border-2 active:border-amber-800 active:bg-amber-200",
+                "border-violet-300 bg-violet-50 text-violet-950 hover:border-violet-600 hover:bg-violet-100 focus-visible:border-violet-700 focus-visible:bg-violet-100 active:border-2 active:border-violet-800 active:bg-violet-200",
               ];
               const allTheme = subRowThemes[0];
 

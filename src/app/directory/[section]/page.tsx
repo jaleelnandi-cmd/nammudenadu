@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { and, asc, eq, isNull, or } from "drizzle-orm";
 
 import { TownBar } from "@/components/TownSelector";
@@ -49,7 +49,7 @@ export default async function DirectorySectionPage({
 
   if (isTownSpecific && selectedTown) {
     whereClauses.push(eq(directoryListings.townId, selectedTown.id));
-  } else if (!isTownSpecific) {
+  } else if (!isTownSpecific && selectedTown) {
     whereClauses.push(
       or(eq(directoryListings.isGlobal, true), isNull(directoryListings.townId))!,
     );
@@ -81,7 +81,7 @@ export default async function DirectorySectionPage({
 
   const titleMl = mainSection?.titleMl || sectionSlug;
   const titleEn = mainSection?.title || sectionSlug;
-  const emoji = mainSection?.emoji || "📞";
+  const emoji = mainSection?.emoji || "??";
 
   const townQueryPart = selectedTown
     ? `&town=${encodeURIComponent(selectedTown.slug)}`
@@ -92,7 +92,7 @@ export default async function DirectorySectionPage({
 
   return (
     <AppShell
-      title={`${titleMl} · ${titleEn}`}
+      title={`${titleMl} � ${titleEn}`}
       subtitle={`${emoji} Telephone Directory`}
       back={selectedTown ? `/?town=${encodeURIComponent(selectedTown.slug)}` : "/"}
     >
@@ -115,7 +115,7 @@ export default async function DirectorySectionPage({
 
       <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2">
         <span className="text-xs font-bold text-slate-700">
-          പുതിയ നമ്പർ ചേർക്കണോ?
+          ????? ????? ?????????
         </span>
         <Link
           href={`/add-number?section=${encodeURIComponent(sectionSlug)}${
@@ -138,7 +138,7 @@ export default async function DirectorySectionPage({
           type="search"
           name="q"
           defaultValue={searchText}
-          placeholder="പേര്, നമ്പർ അല്ലെങ്കിൽ വിവരം തിരയുക..."
+          placeholder="????, ????? ?????????? ????? ??????..."
           className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:outline-none"
         />
         <button
@@ -152,7 +152,7 @@ export default async function DirectorySectionPage({
       {subSections.length > 0 ? (
         <div className="mb-4">
           <p className="mb-2 text-xs font-extrabold text-slate-700">
-            സബ്-സെക്ഷനുകൾ (Sub-Sections)
+            ???-????????? (Sub-Sections)
           </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             <Link
@@ -163,7 +163,7 @@ export default async function DirectorySectionPage({
                   : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
               }`}
             >
-              എല്ലാം (All)
+              ?????? (All)
             </Link>
             {subSections.map((sub) => {
               const active = selectedSub === sub.slug;
@@ -197,8 +197,8 @@ export default async function DirectorySectionPage({
       {filteredListings.length === 0 ? (
         <EmptyState
           emoji={emoji}
-          title="നമ്പറുകൾ ഒന്നും കണ്ടെത്താനായില്ല"
-          text="മറ്റൊരു സബ്-സെക്ഷനോ ടൗണോ തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ സെർച്ച് ക്ലിയർ ചെയ്യുക."
+          title="???????? ?????? ????????????????"
+          text="??????? ???-??????? ???? ?????????????? ?????????? ??????? ?????? ???????."
         />
       ) : (
         <ul className="space-y-2.5">
@@ -247,7 +247,7 @@ export default async function DirectorySectionPage({
                   <div className="shrink-0 pt-1 sm:pt-0">
                     <CallButton
                       mobile={item.phone}
-                      label={`Call · ${displayPhone(item.phone)}`}
+                      label={`Call � ${displayPhone(item.phone)}`}
                       size="md"
                     />
                   </div>
