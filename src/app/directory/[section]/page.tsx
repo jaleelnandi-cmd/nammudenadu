@@ -165,19 +165,27 @@ export default async function DirectorySectionPage({
             >
               ?????? (All)
             </Link>
-            {subSections.map((sub) => {
+            {subSections.map((sub, idx) => {
               const active = selectedSub === sub.slug;
               const subHref = `/directory/${encodeURIComponent(
                 sectionSlug,
               )}?sub=${encodeURIComponent(sub.slug)}${townQueryPart}`;
+              const rowThemes = [
+                "border-emerald-300 bg-emerald-50 text-emerald-950 hover:bg-emerald-100",
+                "border-rose-300 bg-rose-50 text-rose-950 hover:bg-rose-100",
+                "border-sky-300 bg-sky-50 text-sky-950 hover:bg-sky-100",
+                "border-amber-300 bg-amber-50 text-amber-950 hover:bg-amber-100",
+                "border-violet-300 bg-violet-50 text-violet-950 hover:bg-violet-100",
+              ];
+              const rowClass = rowThemes[Math.floor((idx + 1) / 3) % rowThemes.length];
               return (
                 <Link
                   key={sub.id}
                   href={subHref}
                   className={`rounded-xl border px-2.5 py-2 text-center ${
                     active
-                      ? "border-emerald-600 bg-emerald-100 text-emerald-950"
-                      : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
+                      ? "border-emerald-700 bg-emerald-200 text-emerald-950 ring-2 ring-emerald-500/40"
+                      : rowClass
                   }`}
                 >
                   <div className="truncate text-xs font-extrabold">
