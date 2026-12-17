@@ -347,6 +347,49 @@ export function ListingManager({
     }
   }
 
+  async function deleteMainSection(slug: string) {
+    if (!slug) return;
+    setSecSaving(true);
+    setSecError(null);
+    try {
+      await fetch(`/api/admin/sections?slug=${encodeURIComponent(slug)}`, {
+        method: "DELETE",
+      });
+      if (selectedSection === slug) {
+        setSelectedSection("all");
+        setSelectedSubSection("all");
+      }
+      setSecModalOpen(false);
+      setNotice(`Deleted section "${slug}".`);
+      await loadAll();
+    } catch (err) {
+      setSecError(err instanceof Error ? err.message : "Could not delete section.");
+    } finally {
+      setSecSaving(false);
+    }
+  }
+
+  async function deleteSubSection(slug: string) {
+    if (!slug) return;
+    setSubSaving(true);
+    setSubError(null);
+    try {
+      await fetch(`/api/admin/sections?slug=${encodeURIComponent(slug)}`, {
+        method: "DELETE",
+      });
+      if (selectedSubSection === slug) {
+        setSelectedSubSection("all");
+      }
+      setSubModalOpen(false);
+      setNotice(`Deleted sub-section "${slug}".`);
+      await loadAll();
+    } catch (err) {
+      setSubError(err instanceof Error ? err.message : "Could not delete sub-section.");
+    } finally {
+      setSubSaving(false);
+    }
+  }
+
   function openAddSubSection() {
     const parent = selectedSection !== "all" ? selectedSection : mainSections[0]?.slug || "shop";
     setSubMode("add");
@@ -439,9 +482,19 @@ export function ListingManager({
             + Add Section
           </Button>
           {selectedSection !== "all" ? (
-            <Button type="button" size="sm" variant="outline" onClick={openEditMainSection}>
-              Edit Section
-            </Button>
+            <>
+              <Button type="button" size="sm" variant="outline" onClick={openEditMainSection}>
+                Edit Section
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="danger"
+                onClick={() => void deleteMainSection(selectedSection)}
+              >
+                Delete Section
+              </Button>
+            </>
           ) : null}
           <Button type="button" size="sm" variant="outline" onClick={openAddSubSection}>
             + Add Sub-Section
@@ -532,6 +585,13 @@ export function ListingManager({
                   className="ml-1 text-[10px] font-bold text-sky-700 hover:underline"
                 >
                   Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void deleteSubSection(sub.slug)}
+                  className="ml-1 text-[10px] font-bold text-rose-700 hover:underline"
+                >
+                  Delete
                 </button>
               </div>
             ))}
@@ -784,5 +844,6 @@ export function ListingManager({
     </div>
   );
 }
+
 
 
