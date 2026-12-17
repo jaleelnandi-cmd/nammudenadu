@@ -1,15 +1,15 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { Button } from "@/components/ui";
 import { apiFetch, clearAdminToken } from "@/lib/client";
 
-export type AdminTab = "overview" | "drivers" | "towns" | "listings" | "preview" | "settings";
-const TABS: { tab: AdminTab; href: string; label: string; emoji: string }[] = [
-  { tab: "overview", href: "/admin", label: "Overview", emoji: "" },
-  { tab: "towns", href: "/admin/towns", label: "Towns", emoji: "️" },
-  { tab: "listings", href: "/admin/listings", label: "Directory", emoji: "" },
-  { tab: "preview", href: "/admin?preview=1", label: "Home Page Preview", emoji: "" },  { tab: "settings", href: "/admin/settings", label: "Security", emoji: "️" },
+export type AdminTab = "towns" | "listings" | "settings";
+
+const TABS: { tab: AdminTab; href: string; label: string }[] = [
+  { tab: "towns", href: "/admin/towns", label: "Towns" },
+  { tab: "listings", href: "/admin/listings", label: "Directory" },
+  { tab: "settings", href: "/admin/settings", label: "Security" },
 ];
 
 export function AdminNav({
@@ -22,7 +22,7 @@ export function AdminNav({
   return (
     <nav
       aria-label="Admin sections"
-      className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 sm:grid-cols-6"
+      className="mb-4 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1"
     >
       {TABS.map((item) => (
         <a
@@ -31,15 +31,15 @@ export function AdminNav({
           aria-current={activeTab === item.tab ? "page" : undefined}
           onClick={(event) => {
             if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-            if (item.tab === "preview") { window.location.href = "/admin?preview=1"; return; } event.preventDefault(); onChange(item.tab);
+            event.preventDefault();
+            onChange(item.tab);
           }}
-          className={`flex h-10 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition sm:text-sm ${
+          className={`flex h-10 items-center justify-center rounded-lg px-2 text-xs font-semibold transition sm:text-sm ${
             activeTab === item.tab
               ? "bg-white text-slate-900 shadow"
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
-          <span aria-hidden="true">{item.emoji}</span>
           {item.label}
         </a>
       ))}
