@@ -42,17 +42,35 @@ export default async function DirectorySectionPage({
     (s) => s.parentSlug && s.parentSlug === sectionSlug,
   );
 
+  const slugVariants =
+    sectionSlug === "vehicles" || sectionSlug === "vehicle"
+      ? ["vehicles", "vehicle", "nattu-vandi", "nattu_vandi"]
+      : sectionSlug === "shop" || sectionSlug === "shops"
+        ? ["shop", "shops"]
+        : [sectionSlug];
+
+  const categoryClause =
+    slugVariants.length > 1
+      ? or(...slugVariants.map((s) => eq(directoryListings.category, s)))!
+      : eq(directoryListings.category, sectionSlug);
+
   const whereClauses = [
     eq(directoryListings.isActive, true),
-    eq(directoryListings.category, sectionSlug),
+    categoryClause,
   ];
 
-  if (isTownSpecific && selectedTown) {
-    whereClauses.push(eq(directoryListings.townId, selectedTown.id));
-  } else if (!isTownSpecific && selectedTown) {
-    whereClauses.push(
-      or(eq(directoryListings.isGlobal, true), isNull(directoryListings.townId))!,
-    );
+  if (selectedTown) {
+    if (isTownSpecific) {
+      whereClauses.push(eq(directoryListings.townId, selectedTown.id));
+    } else {
+      whereClauses.push(
+        or(
+          eq(directoryListings.townId, selectedTown.id),
+          eq(directoryListings.isGlobal, true),
+          isNull(directoryListings.townId),
+        )!,
+      );
+    }
   }
 
   const rawListings = await db
