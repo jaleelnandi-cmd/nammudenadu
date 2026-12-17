@@ -154,13 +154,25 @@ export function ListingManager({
 
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
+    const hasActiveFilter =
+      selectedSection !== "all" ||
+      selectedSubSection !== "all" ||
+      townFilter !== "all" ||
+      pendingOnly ||
+      Boolean(q);
+
     return allItems.filter((item) => {
+      if (!hasActiveFilter) {
+        return !item.isActive;
+      }
       if (selectedSection !== "all" && item.category !== selectedSection) return false;
       if (selectedSubSection !== "all") {
-        const subVal = item.serviceType || item.serviceType || "";
+        const subVal = item.serviceType || "";
         if (subVal !== selectedSubSection) return false;
       }
-      if (townFilter === "common" && !item.isGlobal) return false;
+      if (townFilter === "common" && !item.isGlobal) {
+        return false;
+      }
       if (townFilter !== "all" && townFilter !== "common" && String(item.townId ?? "") !== townFilter) {
         return false;
       }
@@ -175,7 +187,6 @@ export function ListingManager({
       return true;
     });
   }, [allItems, selectedSection, selectedSubSection, townFilter, pendingOnly, search]);
-
   function openNewListing() {
     const catSlug = selectedSection !== "all" ? selectedSection : mainSections[0]?.slug || "shop";
     const secObj = sectionMap.get(catSlug);
@@ -844,6 +855,7 @@ export function ListingManager({
     </div>
   );
 }
+
 
 
 
