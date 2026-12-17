@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -323,7 +323,7 @@ function AddNumberInner() {
     }
     for (const s of cmsSubSections) {
       if (!s?.slug || hiddenSlugs.includes(s.slug)) continue;
-      if (resolvedCategory === "shop" && (s.slug === "school" || /school|വിദ്യാലയം/i.test(`${s.slug} ${s.title ?? ""} ${s.titleMl ?? ""}`))) continue;
+      const isSchoolItem = s.slug === "school" || s.slug === "schools" || /\bschool\b|വിദ്യാലയം/i.test(`${s.slug} ${s.title ?? ""} ${s.titleMl ?? ""}`); if (resolvedCategory === "shop" && isSchoolItem) continue;
       const ov = overrides[s.slug];
       const dbRow = dbBySlug.get(s.slug);
       const customRow = customBySlug.get(s.slug);
@@ -340,9 +340,9 @@ function AddNumberInner() {
 
     for (const c of customSections) {
       if (!c?.slug || hiddenSlugs.includes(c.slug) || map.has(c.slug)) continue;
-      if (resolvedCategory === "shop" && (c.slug === "school" || /school|വിദ്യാലയം/i.test(`${c.slug} ${c.name ?? ""} ${c.malayalam ?? ""}`))) continue;
+      const isCustomSchool = c.slug === "school" || c.slug === "schools" || /\bschool\b|വിദ്യാലയം/i.test(`${c.slug} ${c.name ?? ""} ${c.malayalam ?? ""}`); if (resolvedCategory === "shop" && isCustomSchool) continue;
       const matchesParent =
-        !c.parentSlug ||
+        (c.parentSlug === "shop" && resolvedCategory === "shop") ||
         c.parentSlug === activeSection?.slug ||
         c.parentSlug === resolvedCategory;
       if (!matchesParent) continue;
@@ -687,6 +687,7 @@ export default function AddNumberPage() {
     </Suspense>
   );
 }
+
 
 
 
