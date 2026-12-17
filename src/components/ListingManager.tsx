@@ -116,10 +116,27 @@ export function ListingManager({
     void loadAll();
   }, [loadAll]);
 
-  const mainSections = useMemo(
-    () => sections.filter((s) => !s.parentSlug && s.isActive !== false),
-    [sections],
-  );
+  const mainSections = useMemo(() => {
+    const dbMains = sections.filter((s) => !s.parentSlug && s.isActive !== false);
+    const seen = new Set(dbMains.map((s) => s.slug));
+    const fallbackMains: SectionRecord[] = [
+      { id: -1, slug: "vehicles", parentSlug: null, title: "Vehicles", titleMl: "വാഹനം", emoji: "🚗", isTownSpecific: true, sortOrder: 1, isActive: true },
+      { id: -2, slug: "shop", parentSlug: null, title: "Shops", titleMl: "കടകൾ", emoji: "🛍️", isTownSpecific: true, sortOrder: 2, isActive: true },
+      { id: -3, slug: "government", parentSlug: null, title: "Government Offices", titleMl: "സർക്കാർ ഓഫീസ്", emoji: "🏛️", isTownSpecific: false, sortOrder: 3, isActive: true },
+      { id: -4, slug: "school", parentSlug: null, title: "Education", titleMl: "സ്കൂൾ / വിദ്യാഭ്യാസം", emoji: "🏫", isTownSpecific: false, sortOrder: 4, isActive: true },
+      { id: -5, slug: "emergency", parentSlug: null, title: "Emergency Numbers", titleMl: "അത്യാഹിത നമ്പർ", emoji: "🚨", isTownSpecific: false, sortOrder: 5, isActive: true },
+      { id: -6, slug: "hospital", parentSlug: null, title: "Hospitals", titleMl: "ആശുപത്രി", emoji: "🏥", isTownSpecific: false, sortOrder: 6, isActive: true },
+      { id: -7, slug: "hotel", parentSlug: null, title: "Hotels", titleMl: "ഹോട്ടൽ", emoji: "🍽️", isTownSpecific: false, sortOrder: 7, isActive: true },
+      { id: -8, slug: "service", parentSlug: null, title: "Services", titleMl: "സർവീസുകൾ", emoji: "🛠️", isTownSpecific: false, sortOrder: 8, isActive: true },
+      { id: -9, slug: "representatives", parentSlug: null, title: "Public Representatives", titleMl: "ജനപ്രതിനിധികൾ", emoji: "🧑‍💼", isTownSpecific: false, sortOrder: 9, isActive: true },
+      { id: -10, slug: "home_products", parentSlug: null, title: "Home Products", titleMl: "വീട്ടിലെ ഉൽപ്പന്നം", emoji: "🏡", isTownSpecific: false, sortOrder: 10, isActive: true },
+      { id: -11, slug: "institutions_finance", parentSlug: null, title: "Banks & Institutions", titleMl: "ബാങ്ക് & പൊതുസ്ഥാപനങ്ങൾ", emoji: "🏦", isTownSpecific: false, sortOrder: 11, isActive: true },
+      { id: -12, slug: "places_of_worship", parentSlug: null, title: "Places of Worship", titleMl: "ആരാധനാലയങ്ങൾ", emoji: "🕌", isTownSpecific: false, sortOrder: 12, isActive: true },
+      { id: -13, slug: "entertainment", parentSlug: null, title: "Entertainment", titleMl: "വിനോദ കേന്ദ്രങ്ങൾ", emoji: "🎭", isTownSpecific: false, sortOrder: 13, isActive: true },
+      { id: -14, slug: "palliative_care", parentSlug: null, title: "Palliative Care", titleMl: "പാലിയേറ്റീവ് കെയർ", emoji: "💚", isTownSpecific: false, sortOrder: 14, isActive: true },
+    ].filter((f) => !seen.has(f.slug));
+    return [...dbMains, ...fallbackMains];
+  }, [sections]);
 
   const sectionMap = useMemo(() => {
     const map = new Map<string, SectionRecord>();
@@ -767,4 +784,5 @@ export function ListingManager({
     </div>
   );
 }
+
 
