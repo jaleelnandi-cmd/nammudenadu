@@ -5,7 +5,7 @@ import { GlobalHomeSearch } from "@/components/GlobalHomeSearch";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TownBar } from "@/components/TownSelector";
 import { db } from "@/db";
-import { directoryListings, directorySections, towns } from "@/db/schema";
+import { directoryListings, directorySections } from "@/db/schema";
 import { APP_NAME, APP_NAME_EN, VEHICLE_HUB_NAME, VEHICLE_HUB_NAME_EN } from "@/lib/config";
 import { resolveServerTown } from "@/lib/towns";
 
@@ -66,6 +66,7 @@ export default async function HomePage({
     countByCategory.set(row.category, row.cnt);
   }
 
+  const usedSlugs = new Set<string>();
   const townSpecificSections = dbSections.filter((s) => s.isTownSpecific);
   const hasVehiclesTownSec = townSpecificSections.some((s) =>
     ["vehicles", "vehicle", "nattu-vandi", "nattu_vandi"].includes(s.slug),
@@ -99,23 +100,37 @@ export default async function HomePage({
       titleMl: s.titleMl || s.title,
       emoji: s.emoji || "📍",
     })),
-  ];
+  ].filter((card) => {
+    if (usedSlugs.has(card.slug)) return false;
+    usedSlugs.add(card.slug);
+    return true;
+  });
 
-  const dbCommonSections = dbSections.filter((s) => !s.isTownSpecific);
-  const commonCards =
-    dbCommonSections.length > 0
-      ? dbCommonSections.map((s) => ({
-          slug: s.slug,
-          title: s.title,
-          titleMl: s.titleMl || s.title,
-          emoji: s.emoji || "📞",
-        }))
-      : DEFAULT_COMMON_SECTIONS.map((s) => ({
-          slug: s.slug,
-          title: s.title,
-          titleMl: s.titleMl,
-          emoji: s.emoji,
-        }));
+  const dbCommonSections = dbSections
+    .filter((s) => !s.isTownSpecific && !usedSlugs.has(s.slug))
+    .map((s) => {
+      usedSlugs.add(s.slug);
+      return {
+        slug: s.slug,
+        title: s.title,
+        titleMl: s.titleMl || s.title,
+        emoji: s.emoji || "📞",
+      };
+    });
+
+  const fallbackCommonSections = DEFAULT_COMMON_SECTIONS
+    .filter((s) => !usedSlugs.has(s.slug))
+    .map((s) => {
+      usedSlugs.add(s.slug);
+      return {
+        slug: s.slug,
+        title: s.title,
+        titleMl: s.titleMl,
+        emoji: s.emoji,
+      };
+    });
+
+  const commonCards = [...dbCommonSections, ...fallbackCommonSections];
 
   const townParam = selectedTown ? `?town=${encodeURIComponent(selectedTown.slug)}` : "";
 
