@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, asc, eq, isNull, or } from "drizzle-orm";
+import { and, asc, eq, ilike, or } from "drizzle-orm";
 
 import { TownBar } from "@/components/TownSelector";
 import { Alert, AppShell, CallButton, EmptyState } from "@/components/ui";
@@ -64,8 +64,8 @@ export default async function DirectorySectionPage({
 
   const categoryClause =
     slugVariants.length > 1
-      ? or(...slugVariants.map((s) => eq(directoryListings.category, s)))!
-      : eq(directoryListings.category, sectionSlug);
+      ? or(...slugVariants.map((s) => ilike(directoryListings.category, s)))!
+      : ilike(directoryListings.category, sectionSlug);
 
   const whereClauses = [
     eq(directoryListings.isActive, true),
@@ -81,12 +81,30 @@ export default async function DirectorySectionPage({
     );
   }
 
-  const rawListings = await db
+  let rawListings = await db
     .select()
     .from(directoryListings)
     .where(and(...whereClauses))
     .orderBy(asc(directoryListings.sortOrder), asc(directoryListings.id))
     .catch(() => []);
+
+  if (rawListings.length === 0) {
+    const fallbackClauses = [eq(directoryListings.isActive, true), categoryClause];
+    if (selectedTown) {
+      fallbackClauses.push(
+        or(
+          eq(directoryListings.townId, selectedTown.id),
+          eq(directoryListings.isGlobal, true),
+        )!,
+      );
+    }
+    rawListings = await db
+      .select()
+      .from(directoryListings)
+      .where(and(...fallbackClauses))
+      .orderBy(asc(directoryListings.sortOrder), asc(directoryListings.id))
+      .catch(() => []);
+  }
 
   const townMap = new Map(townList.map((t) => [t.id, t]));
 
