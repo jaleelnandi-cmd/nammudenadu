@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, asc, eq, ilike, or } from "drizzle-orm";
+import { and, asc, eq, or } from "drizzle-orm";
 
 import { TownBar } from "@/components/TownSelector";
 import { Alert, AppShell, CallButton, EmptyState } from "@/components/ui";
@@ -62,50 +62,23 @@ export default async function DirectorySectionPage({
         ? ["shop", "shops"]
         : [sectionSlug];
 
-  const categoryClause =
-    slugVariants.length > 1
-      ? or(...slugVariants.map((s) => ilike(directoryListings.category, s)))!
-      : ilike(directoryListings.category, sectionSlug);
-
-  const whereClauses = [
-    eq(directoryListings.isActive, true),
-    categoryClause,
-  ];
-
-  if (selectedTown) {
-    whereClauses.push(
-      or(
-        eq(directoryListings.townId, selectedTown.id),
-        eq(directoryListings.isGlobal, true),
-      )!,
-    );
-  }
-
-  let queryErrorMsg = "";
-  let rawListings = await db
+  const allActive = await db
     .select()
     .from(directoryListings)
-    .where(and(...whereClauses))
+    .where(eq(directoryListings.isActive, true))
     .orderBy(asc(directoryListings.sortOrder), asc(directoryListings.id))
-    .catch((err) => {
-      queryErrorMsg = err instanceof Error ? err.message : String(err);
-      return [];
-    });
+    .catch(() => []);
 
-  if (rawListings.length === 0) {
-    const activeOnly = await db
-      .select()
-      .from(directoryListings)
-      .where(eq(directoryListings.isActive, true))
-      .orderBy(asc(directoryListings.sortOrder), asc(directoryListings.id))
-      .catch(() => []);
+  const catSet = new Set(slugVariants.map((s) => s.toLowerCase()));
+  const byCategory = allActive.filter((r) =>
+    catSet.has((r.category || "").trim().toLowerCase()),
+  );
 
-    const catSet = new Set(slugVariants.map((s) => s.toLowerCase()));
-    const byCat = activeOnly.filter((r) =>
-      catSet.has((r.category || "").trim().toLowerCase()),
-    );
-    rawListings = byCat.length > 0 ? byCat : activeOnly;
-  }
+  const rawListings = selectedTown
+    ? byCategory.filter(
+        (r) => r.townId === selectedTown.id || Boolean(r.isGlobal),
+      )
+    : byCategory;
 
   const townMap = new Map(townList.map((t) => [t.id, t]));
 
@@ -258,11 +231,6 @@ export default async function DirectorySectionPage({
         </div>
       ) : null}
 
-      {queryErrorMsg ? (
-        <div className="mb-3 rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs font-bold text-rose-900">
-          DB Query Notice: {queryErrorMsg}
-        </div>
-      ) : null}
 
       {filteredListings.length === 0 ? (
         <EmptyState
