@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AdminLoginForm, type AdminLoginResult } from "@/components/AdminLoginForm";
 import { AdminLogoutButton, AdminNav, type AdminTab } from "@/components/AdminNav";
+import { AdminSettings } from "@/components/AdminSettings";
 import { ListingManager } from "@/components/ListingManager";
 import { TownManager } from "@/components/TownManager";
 import { Alert, AppShell, Spinner } from "@/components/ui";
@@ -17,7 +18,13 @@ import {
 } from "@/lib/client";
 
 export function AdminWorkspace({ initialTab = "listings" }: { initialTab?: string }) {
-  const defaultTab: AdminTab = initialTab === "towns" ? "towns" : "listings";
+  const defaultTab: AdminTab =
+    initialTab === "towns"
+      ? "towns"
+      : initialTab === "settings"
+        ? "settings"
+        : "listings";
+
   const [admin, setAdmin] = useState<CachedAdminIdentity | null>(null);
   const [tab, setTab] = useState<AdminTab>(defaultTab);
   const [checking, setChecking] = useState(true);
@@ -75,6 +82,14 @@ export function AdminWorkspace({ initialTab = "listings" }: { initialTab?: strin
     return true;
   }
 
+  function handleTabChange(next: AdminTab) {
+    if (next === "preview") {
+      window.location.href = "/";
+      return;
+    }
+    setTab(next);
+  }
+
   if (checking && !admin && !getAdminToken()) {
     return (
       <AppShell title="Admin Panel" subtitle="Checking session..." back="/">
@@ -111,10 +126,16 @@ export function AdminWorkspace({ initialTab = "listings" }: { initialTab?: strin
       right={<AdminLogoutButton onLoggedOut={handleSignedOut} />}
       wide
     >
-      <AdminNav activeTab={tab} onChange={setTab} />
+      <AdminNav activeTab={tab} onChange={handleTabChange} />
 
       {tab === "towns" ? (
         <TownManager onSessionExpired={handleSessionExpired} />
+      ) : tab === "settings" ? (
+        <AdminSettings
+          currentAdmin={admin}
+          onCredentialsUpdated={(updated) => setAdmin(updated)}
+          onSessionExpired={handleSessionExpired}
+        />
       ) : (
         <ListingManager onSessionExpired={handleSessionExpired} />
       )}
