@@ -73,17 +73,12 @@ export default async function DirectorySectionPage({
   ];
 
   if (selectedTown) {
-    if (isTownSpecific) {
-      whereClauses.push(eq(directoryListings.townId, selectedTown.id));
-    } else {
-      whereClauses.push(
-        or(
-          eq(directoryListings.townId, selectedTown.id),
-          eq(directoryListings.isGlobal, true),
-          isNull(directoryListings.townId),
-        )!,
-      );
-    }
+    whereClauses.push(
+      or(
+        eq(directoryListings.townId, selectedTown.id),
+        eq(directoryListings.isGlobal, true),
+      )!,
+    );
   }
 
   const rawListings = await db
