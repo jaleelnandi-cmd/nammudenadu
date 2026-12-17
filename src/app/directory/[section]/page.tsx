@@ -99,7 +99,7 @@ export default async function DirectorySectionPage({
 
   const titleMl = mainSection?.titleMl || sectionSlug;
   const titleEn = mainSection?.title || sectionSlug;
-  const emoji = mainSection?.emoji || "??";
+  const emoji = mainSection?.emoji || "📞";
 
   const townQueryPart = selectedTown
     ? `&town=${encodeURIComponent(selectedTown.slug)}`
@@ -132,9 +132,7 @@ export default async function DirectorySectionPage({
       )}
 
       <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2">
-        <span className="text-xs font-bold text-slate-700">
-          ????? ????? ?????????
-        </span>
+        <span className="text-xs font-bold text-slate-700">പുതിയ നമ്പർ ചേർക്കണോ?</span>
         <Link
           href={`/add-number?section=${encodeURIComponent(sectionSlug)}${
             selectedSub !== "all" ? `&sub=${encodeURIComponent(selectedSub)}` : ""
@@ -156,7 +154,7 @@ export default async function DirectorySectionPage({
           type="search"
           name="q"
           defaultValue={searchText}
-          placeholder="????, ????? ?????????? ????? ??????..."
+          placeholder="പേര്, നമ്പർ, സ്ഥലം അല്ലെങ്കിൽ കുറിപ്പ് തിരയുക..."
           className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:outline-none"
         />
         <button
@@ -170,7 +168,7 @@ export default async function DirectorySectionPage({
       {subSections.length > 0 ? (
         <div className="mb-4">
           <p className="mb-2 text-xs font-extrabold text-slate-700">
-            ???-????????? (Sub-Sections)
+            സബ്-സെക്ഷനുകൾ (Sub-Sections)
           </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             <Link
@@ -181,7 +179,7 @@ export default async function DirectorySectionPage({
                   : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
               }`}
             >
-              ?????? (All)
+              എല്ലാം (All)
             </Link>
             {subSections.map((sub, idx) => {
               const active = selectedSub === sub.slug;
@@ -223,8 +221,8 @@ export default async function DirectorySectionPage({
       {filteredListings.length === 0 ? (
         <EmptyState
           emoji={emoji}
-          title="???????? ?????? ????????????????"
-          text="??????? ???-??????? ???? ?????????????? ?????????? ??????? ?????? ???????."
+          title="നമ്പറുകൾ ഒന്നും കണ്ടെത്താനായില്ല"
+          text="മറ്റൊരു സബ്-സെക്ഷൻ തിരഞ്ഞെടുക്കുകയോ തിരച്ചിൽ മാറ്റി ശ്രമിക്കുകയോ ചെയ്യുക."
         />
       ) : (
         <ul className="space-y-2.5">
