@@ -1,26 +1,14 @@
-﻿import type { Metadata } from "next";
+﻿import Link from "next/link";
+import { and, asc, eq, isNull, or } from "drizzle-orm";
 
-import { DirectoryList } from "@/components/DirectoryList";
 import { TownBar } from "@/components/TownSelector";
-import { Alert, AppShell } from "@/components/ui";
-import { ensureSeeded } from "@/db/seed";
+import { Alert, AppShell, CallButton, EmptyState } from "@/components/ui";
+import { db } from "@/db";
+import { directoryListings, directorySections, towns } from "@/db/schema";
 import { resolveServerTown } from "@/lib/towns";
-import type { DirectoryListingDTO } from "@/lib/types";
-import { getUnifiedCmsData } from "@/lib/unified-cms";
+import { displayPhone } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ section: string }>;
-}): Promise<Metadata> {
-  const { section } = await params;
-  const cms = await getUnifiedCmsData(section, null);
-  return {
-    title: `${cms.mainSection.title} · ${cms.mainSection.titleMl}`,
-  };
-}
 
 export default async function DirectorySectionPage({
   params,
@@ -29,102 +17,246 @@ export default async function DirectorySectionPage({
   params: Promise<{ section: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await ensureSeeded().catch(() => undefined);
   const { section: sectionSlug } = await params;
   const query = await searchParams;
   const queryTown = typeof query.town === "string" ? query.town : undefined;
+  const selectedSub = typeof query.sub === "string" ? query.sub : "all";
+  const searchText = typeof query.q === "string" ? query.q.trim().toLowerCase() : "";
 
   const { towns: townList, selectedTown, hasExplicitSelection } =
     await resolveServerTown(queryTown);
 
-  const cms = await getUnifiedCmsData(
-    sectionSlug,
-    selectedTown?.id ?? null,
+  const allSections = await db
+    .select()
+    .from(directorySections)
+    .where(eq(directorySections.isActive, true))
+    .orderBy(asc(directorySections.sortOrder), asc(directorySections.id))
+    .catch(() => []);
+
+  const mainSection =
+    allSections.find((s) => !s.parentSlug && s.slug === sectionSlug) ?? null;
+
+  const isTownSpecific = mainSection ? Boolean(mainSection.isTownSpecific) : false;
+
+  const subSections = allSections.filter(
+    (s) => s.parentSlug && s.parentSlug === sectionSlug,
   );
 
-  const mappedListings: DirectoryListingDTO[] = cms.cards.map((c) => ({
-    id: c.id,
-    townId: c.townId,
-    townName: c.townName,
-    townNameMl: c.townNameMl,
-    townSlug: c.townSlug,
-    isGlobal: c.isGlobal,
-    category: c.category,
-    subCategory: c.subCategory,
-    serviceType: c.serviceType,
-    name: c.name,
-    address: c.address,
-    phone: c.phone,
-    notes: c.notes,
-    isActive: true,
-    sortOrder: c.sortOrder,
-    createdAt: c.createdAt,
-    updatedAt: c.updatedAt,
-  }));
+  const whereClauses = [
+    eq(directoryListings.isActive, true),
+    eq(directoryListings.category, sectionSlug),
+  ];
 
-  const mappedSubs = cms.subSections.map((s) => ({
-    slug: s.slug,
-    parentCategory: s.parentSlug,
-    name: s.title,
-    malayalam: s.titleMl,
-    emoji: s.emoji,
-    badgeClass: s.badgeClass,
-  }));
+  if (isTownSpecific && selectedTown) {
+    whereClauses.push(eq(directoryListings.townId, selectedTown.id));
+  } else if (!isTownSpecific) {
+    whereClauses.push(
+      or(eq(directoryListings.isGlobal, true), isNull(directoryListings.townId))!,
+    );
+  }
+
+  const rawListings = await db
+    .select()
+    .from(directoryListings)
+    .where(and(...whereClauses))
+    .orderBy(asc(directoryListings.sortOrder), asc(directoryListings.id))
+    .catch(() => []);
+
+  const townMap = new Map(townList.map((t) => [t.id, t]));
+
+  const filteredListings = rawListings.filter((item) => {
+    if (selectedSub !== "all") {
+      const itemSub = (item.subCategory || item.serviceType || "").trim();
+      if (itemSub !== selectedSub) return false;
+    }
+    if (searchText) {
+      const hay = [item.name, item.phone, item.address, item.notes]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      if (!hay.includes(searchText)) return false;
+    }
+    return true;
+  });
+
+  const titleMl = mainSection?.titleMl || sectionSlug;
+  const titleEn = mainSection?.title || sectionSlug;
+  const emoji = mainSection?.emoji || "📞";
+
+  const townQueryPart = selectedTown
+    ? `&town=${encodeURIComponent(selectedTown.slug)}`
+    : "";
+  const baseHref = `/directory/${encodeURIComponent(sectionSlug)}${
+    selectedTown ? `?town=${encodeURIComponent(selectedTown.slug)}` : ""
+  }`;
 
   return (
     <AppShell
-      title={`${cms.mainSection.title} · ${cms.mainSection.titleMl}`}
-      subtitle={`${cms.mainSection.emoji} ${cms.mainSection.subtitle}`}
-      back="/"
+      title={`${titleMl} · ${titleEn}`}
+      subtitle={`${emoji} Telephone Directory`}
+      back={selectedTown ? `/?town=${encodeURIComponent(selectedTown.slug)}` : "/"}
     >
-      <div className="mb-4">
-        <TownBar
-          towns={townList}
-          selectedTown={selectedTown}
-          hasExplicitSelection={hasExplicitSelection}
+      {isTownSpecific ? (
+        <div className="mb-3">
+          <TownBar
+            towns={townList}
+            selectedTown={selectedTown}
+            hasExplicitSelection={hasExplicitSelection}
+            compact
+          />
+        </div>
+      ) : (
+        <div className="mb-3">
+          <Alert kind="info">
+            <strong>Common across all towns:</strong> Showing {titleMl} numbers.
+          </Alert>
+        </div>
+      )}
+
+      <div className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2">
+        <span className="text-xs font-bold text-slate-700">
+          പുതിയ നമ്പർ ചേർക്കണോ?
+        </span>
+        <Link
+          href={`/add-number?section=${encodeURIComponent(sectionSlug)}${
+            selectedSub !== "all" ? `&sub=${encodeURIComponent(selectedSub)}` : ""
+          }${townQueryPart}`}
+          className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-extrabold text-white shadow-xs hover:bg-emerald-700"
+        >
+          + Add Number
+        </Link>
+      </div>
+
+      <form method="GET" className="mb-4 flex gap-2">
+        {selectedTown ? (
+          <input type="hidden" name="town" value={selectedTown.slug} />
+        ) : null}
+        {selectedSub !== "all" ? (
+          <input type="hidden" name="sub" value={selectedSub} />
+        ) : null}
+        <input
+          type="search"
+          name="q"
+          defaultValue={searchText}
+          placeholder="പേര്, നമ്പർ അല്ലെങ്കിൽ വിവരം തിരയുക..."
+          className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-sky-500 focus:outline-none"
         />
-      </div>
+        <button
+          type="submit"
+          className="rounded-xl bg-sky-600 px-4 py-2 text-xs font-extrabold text-white hover:bg-sky-700"
+        >
+          Search
+        </button>
+      </form>
 
-      <div className="mb-4">
-        <Alert kind="info">
-          {cms.mainSection.isTownSpecific ? (
-            <>
-              {" "}
-              <strong>
-                {selectedTown
-                  ? `${selectedTown.name} (${selectedTown.nameMl})`
-                  : "All Towns"}
-                :
-              </strong>{" "}
-              Showing listings for this section.
-            </>
-          ) : (
-            <>
-              <strong>Common across all towns:</strong> Showing{" "}
-              {cms.mainSection.title} across Nammude Nadu.
-            </>
-          )}
-        </Alert>
-      </div>
+      {subSections.length > 0 ? (
+        <div className="mb-4">
+          <p className="mb-2 text-xs font-extrabold text-slate-700">
+            സബ്-സെക്ഷനുകൾ (Sub-Sections)
+          </p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <Link
+              href={baseHref}
+              className={`rounded-xl border px-2.5 py-2 text-center text-xs font-extrabold ${
+                selectedSub === "all"
+                  ? "border-sky-600 bg-sky-100 text-sky-950"
+                  : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
+              }`}
+            >
+              എല്ലാം (All)
+            </Link>
+            {subSections.map((sub) => {
+              const active = selectedSub === sub.slug;
+              const subHref = `/directory/${encodeURIComponent(
+                sectionSlug,
+              )}?sub=${encodeURIComponent(sub.slug)}${townQueryPart}`;
+              return (
+                <Link
+                  key={sub.id}
+                  href={subHref}
+                  className={`rounded-xl border px-2.5 py-2 text-center ${
+                    active
+                      ? "border-emerald-600 bg-emerald-100 text-emerald-950"
+                      : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
+                  }`}
+                >
+                  <div className="truncate text-xs font-extrabold">
+                    {sub.emoji ? `${sub.emoji} ` : ""}
+                    {sub.titleMl || sub.title}
+                  </div>
+                  <div className="truncate text-[10px] font-semibold text-slate-600">
+                    {sub.title}
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
 
-      <DirectoryList
-        section={{
-          slug: cms.mainSection.slug,
-          href: cms.mainSection.href,
-          title: cms.mainSection.title,
-          shortTitle: cms.mainSection.shortTitle,
-          malayalam: cms.mainSection.titleMl,
-          shortMl: cms.mainSection.shortMl,
-          subtitle: cms.mainSection.subtitle,
-          emoji: cms.mainSection.emoji,
-          gradient: cms.mainSection.gradient,
-          scope: cms.mainSection.isTownSpecific ? "town" : "global",
-          categories: [cms.mainSection.slug],
-        }}
-        listings={mappedListings}
-        subCategories={mappedSubs}
-        selectedTownName={selectedTown?.name ?? null}
-      />
+      {filteredListings.length === 0 ? (
+        <EmptyState
+          emoji={emoji}
+          title="നമ്പറുകൾ ഒന്നും കണ്ടെത്താനായില്ല"
+          text="മറ്റൊരു സബ്-സെക്ഷനോ ടൗണോ തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ സെർച്ച് ക്ലിയർ ചെയ്യുക."
+        />
+      ) : (
+        <ul className="space-y-2.5">
+          {filteredListings.map((item, idx) => {
+            const townObj = item.townId ? townMap.get(item.townId) : null;
+            const rowBg =
+              idx % 2 === 0
+                ? "border-slate-200 bg-white"
+                : "border-sky-100 bg-sky-50/50";
+            return (
+              <li
+                key={item.id}
+                className={`rounded-2xl border p-3.5 shadow-2xs ${rowBg}`}
+              >
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
+                        {item.isGlobal
+                          ? "Common"
+                          : townObj
+                            ? `${townObj.nameMl || townObj.name}`
+                            : "Town"}
+                      </span>
+                      {item.subCategory || item.serviceType ? (
+                        <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900 ring-1 ring-amber-200">
+                          {item.subCategory || item.serviceType}
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <h3 className="mt-1 text-sm font-extrabold text-slate-900">
+                      {item.name}
+                    </h3>
+                    {item.address ? (
+                      <p className="text-xs text-slate-600">{item.address}</p>
+                    ) : null}
+                    {item.notes ? (
+                      <p className="mt-0.5 text-xs text-blue-800">{item.notes}</p>
+                    ) : null}
+                    <p className="mt-1 text-sm font-black tabular-nums text-slate-950">
+                      {displayPhone(item.phone)}
+                    </p>
+                  </div>
+
+                  <div className="shrink-0 pt-1 sm:pt-0">
+                    <CallButton
+                      mobile={item.phone}
+                      label={`Call · ${displayPhone(item.phone)}`}
+                      size="md"
+                    />
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </AppShell>
   );
 }

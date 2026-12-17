@@ -1,24 +1,15 @@
-﻿import type { Metadata } from "next";
-
-import DirectorySectionPage, {
-  generateMetadata as generateDirectoryMetadata,
-} from "@/app/directory/[section]/page";
+﻿import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return generateDirectoryMetadata({
-    params: Promise.resolve({ section: "vehicles" }),
-  });
-}
-
-export default async function NattuVandiPage({
+export default async function NattuVandiRedirectPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  return DirectorySectionPage({
-    params: Promise.resolve({ section: "vehicles" }),
-    searchParams,
-  });
+  const query = await searchParams;
+  const town = typeof query.town === "string" && query.town.trim()
+    ? `?town=${encodeURIComponent(query.town.trim())}`
+    : "";
+  redirect(`/directory/vehicles${town}`);
 }
