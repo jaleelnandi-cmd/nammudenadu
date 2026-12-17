@@ -92,7 +92,7 @@ export default async function DirectorySectionPage({
 
   return (
     <AppShell
-      title={`${titleMl} · ${titleEn}`}
+      title={`${titleMl} Â· ${titleEn}`}
       subtitle={`${emoji} Telephone Directory`}
       back={selectedTown ? `/?town=${encodeURIComponent(selectedTown.slug)}` : "/"}
     >
@@ -247,7 +247,7 @@ export default async function DirectorySectionPage({
                   <div className="shrink-0 pt-1 sm:pt-0">
                     <CallButton
                       mobile={item.phone}
-                      label={`Call · ${displayPhone(item.phone)}`}
+                      label={`Call Â· ${displayPhone(item.phone)}`}
                       size="md"
                     />
                   </div>
