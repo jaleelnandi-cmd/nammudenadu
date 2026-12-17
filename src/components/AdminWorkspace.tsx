@@ -82,14 +82,6 @@ export function AdminWorkspace({ initialTab = "listings" }: { initialTab?: strin
     return true;
   }
 
-  function handleTabChange(next: AdminTab) {
-    if (next === "preview") {
-      window.location.href = "/";
-      return;
-    }
-    setTab(next);
-  }
-
   if (checking && !admin && !getAdminToken()) {
     return (
       <AppShell title="Admin Panel" subtitle="Checking session..." back="/">
@@ -126,7 +118,7 @@ export function AdminWorkspace({ initialTab = "listings" }: { initialTab?: strin
       right={<AdminLogoutButton onLoggedOut={handleSignedOut} />}
       wide
     >
-      <AdminNav activeTab={tab} onChange={handleTabChange} />
+      <AdminNav activeTab={tab} onChange={setTab} />
 
       {tab === "towns" ? (
         <TownManager onSessionExpired={handleSessionExpired} />
