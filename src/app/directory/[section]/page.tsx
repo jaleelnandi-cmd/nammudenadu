@@ -81,29 +81,30 @@ export default async function DirectorySectionPage({
     );
   }
 
+  let queryErrorMsg = "";
   let rawListings = await db
     .select()
     .from(directoryListings)
     .where(and(...whereClauses))
     .orderBy(asc(directoryListings.sortOrder), asc(directoryListings.id))
-    .catch(() => []);
+    .catch((err) => {
+      queryErrorMsg = err instanceof Error ? err.message : String(err);
+      return [];
+    });
 
   if (rawListings.length === 0) {
-    const fallbackClauses = [eq(directoryListings.isActive, true), categoryClause];
-    if (selectedTown) {
-      fallbackClauses.push(
-        or(
-          eq(directoryListings.townId, selectedTown.id),
-          eq(directoryListings.isGlobal, true),
-        )!,
-      );
-    }
-    rawListings = await db
+    const activeOnly = await db
       .select()
       .from(directoryListings)
-      .where(and(...fallbackClauses))
+      .where(eq(directoryListings.isActive, true))
       .orderBy(asc(directoryListings.sortOrder), asc(directoryListings.id))
       .catch(() => []);
+
+    const catSet = new Set(slugVariants.map((s) => s.toLowerCase()));
+    const byCat = activeOnly.filter((r) =>
+      catSet.has((r.category || "").trim().toLowerCase()),
+    );
+    rawListings = byCat.length > 0 ? byCat : activeOnly;
   }
 
   const townMap = new Map(townList.map((t) => [t.id, t]));
@@ -254,6 +255,12 @@ export default async function DirectorySectionPage({
               );
             })}
           </div>
+        </div>
+      ) : null}
+
+      {queryErrorMsg ? (
+        <div className="mb-3 rounded-xl border border-rose-300 bg-rose-50 p-3 text-xs font-bold text-rose-900">
+          DB Query Notice: {queryErrorMsg}
         </div>
       ) : null}
 
