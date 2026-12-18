@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, asc, eq, or } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 
 import { TownBar } from "@/components/TownSelector";
 import { Alert, AppShell, CallButton, EmptyState } from "@/components/ui";
@@ -9,6 +9,34 @@ import { resolveServerTown } from "@/lib/towns";
 import { displayPhone } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
+
+type SubSectionItem = {
+  id: string | number;
+  slug: string;
+  title: string;
+  titleMl?: string | null;
+  emoji?: string | null;
+};
+
+const VEHICLE_FALLBACK_SUBSECTIONS: SubSectionItem[] = [
+  { id: "sub-auto", slug: "auto", title: "Auto", titleMl: "ഓട്ടോ", emoji: "🛺" },
+  { id: "sub-car", slug: "car", title: "Car", titleMl: "കാർ", emoji: "🚗" },
+  {
+    id: "sub-goods",
+    slug: "goods",
+    title: "Goods Vehicle",
+    titleMl: "ഗുഡ്സ് വെഹിക്കിൾ",
+    emoji: "🚚",
+  },
+  {
+    id: "sub-traveller",
+    slug: "traveller",
+    title: "Traveller",
+    titleMl: "ട്രാവലർ",
+    emoji: "🚐",
+  },
+  { id: "sub-bus", slug: "bus", title: "Bus", titleMl: "ബസ്", emoji: "🚌" },
+];
 
 export default async function DirectorySectionPage({
   params,
@@ -33,34 +61,43 @@ export default async function DirectorySectionPage({
     .orderBy(asc(directorySections.sortOrder), asc(directorySections.id))
     .catch(() => []);
 
+  const isVehicleSection = ["vehicles", "vehicle", "nattu-vandi", "nattu_vandi"].includes(
+    sectionSlug.toLowerCase(),
+  );
+  const isShopSection = ["shop", "shops"].includes(sectionSlug.toLowerCase());
+
   const mainSection =
     allSections.find(
       (s) =>
         !s.parentSlug &&
         (s.slug === sectionSlug ||
-          ((sectionSlug === "vehicles" || sectionSlug === "vehicle") &&
+          (isVehicleSection &&
             ["vehicles", "vehicle", "nattu-vandi", "nattu_vandi"].includes(s.slug)) ||
-          ((sectionSlug === "shop" || sectionSlug === "shops") &&
-            ["shop", "shops"].includes(s.slug))),
+          (isShopSection && ["shop", "shops"].includes(s.slug))),
     ) ?? null;
 
   const isTownSpecific =
     mainSection !== null
       ? Boolean(mainSection.isTownSpecific)
-      : ["vehicles", "vehicle", "nattu-vandi", "nattu_vandi", "shop", "shops"].includes(
-          sectionSlug,
-        );
+      : isVehicleSection || isShopSection;
 
-  const subSections = allSections.filter(
-    (s) => s.parentSlug && s.parentSlug === sectionSlug,
+  const slugVariants = isVehicleSection
+    ? ["vehicles", "vehicle", "nattu-vandi", "nattu_vandi"]
+    : isShopSection
+      ? ["shop", "shops"]
+      : [sectionSlug];
+
+  const parentSet = new Set([sectionSlug.toLowerCase(), ...slugVariants.map((s) => s.toLowerCase())]);
+  const dbSubSections: SubSectionItem[] = allSections.filter(
+    (s) => s.parentSlug && parentSet.has(s.parentSlug.trim().toLowerCase()),
   );
 
-  const slugVariants =
-    sectionSlug === "vehicles" || sectionSlug === "vehicle"
-      ? ["vehicles", "vehicle", "nattu-vandi", "nattu_vandi"]
-      : sectionSlug === "shop" || sectionSlug === "shops"
-        ? ["shop", "shops"]
-        : [sectionSlug];
+  const subSections: SubSectionItem[] =
+    dbSubSections.length > 0
+      ? dbSubSections
+      : isVehicleSection
+        ? VEHICLE_FALLBACK_SUBSECTIONS
+        : [];
 
   const allActive = await db
     .select()
@@ -75,17 +112,15 @@ export default async function DirectorySectionPage({
   );
 
   const rawListings = selectedTown
-    ? byCategory.filter(
-        (r) => r.townId === selectedTown.id || Boolean(r.isGlobal),
-      )
+    ? byCategory.filter((r) => r.townId === selectedTown.id || Boolean(r.isGlobal))
     : byCategory;
 
   const townMap = new Map(townList.map((t) => [t.id, t]));
 
   const filteredListings = rawListings.filter((item) => {
     if (selectedSub !== "all") {
-      const itemSub = (item.subCategory || item.serviceType || "").trim();
-      if (itemSub !== selectedSub) return false;
+      const itemSub = (item.subCategory || item.serviceType || "").trim().toLowerCase();
+      if (itemSub !== selectedSub.trim().toLowerCase()) return false;
     }
     if (searchText) {
       const hay = [item.name, item.phone, item.address, item.notes]
@@ -97,18 +132,12 @@ export default async function DirectorySectionPage({
     return true;
   });
 
-  const fallbackTitleMl =
-    sectionSlug === "vehicles" || sectionSlug === "vehicle"
-      ? "വാഹനങ്ങൾ"
-      : sectionSlug === "shop" || sectionSlug === "shops"
-        ? "കടകൾ"
-        : sectionSlug;
-  const fallbackTitleEn =
-    sectionSlug === "vehicles" || sectionSlug === "vehicle"
-      ? "Vehicles"
-      : sectionSlug === "shop" || sectionSlug === "shops"
-        ? "Shops"
-        : sectionSlug;
+  const fallbackTitleMl = isVehicleSection
+    ? "വാഹനങ്ങൾ"
+    : isShopSection
+      ? "കടകൾ"
+      : sectionSlug;
+  const fallbackTitleEn = isVehicleSection ? "Vehicles" : isShopSection ? "Shops" : sectionSlug;
 
   const titleMl = mainSection?.titleMl || fallbackTitleMl;
   const titleEn = mainSection?.title || fallbackTitleEn;
@@ -195,7 +224,7 @@ export default async function DirectorySectionPage({
               എല്ലാം (All)
             </Link>
             {subSections.map((sub, idx) => {
-              const active = selectedSub === sub.slug;
+              const active = selectedSub.toLowerCase() === sub.slug.toLowerCase();
               const subHref = `/directory/${encodeURIComponent(
                 sectionSlug,
               )}?sub=${encodeURIComponent(sub.slug)}${townQueryPart}`;
@@ -230,7 +259,6 @@ export default async function DirectorySectionPage({
           </div>
         </div>
       ) : null}
-
 
       {filteredListings.length === 0 ? (
         <EmptyState
@@ -282,12 +310,8 @@ export default async function DirectorySectionPage({
                     </p>
                   </div>
 
-                  <div className="shrink-0 pt-1 sm:pt-0">
-                    <CallButton
-                      mobile={item.phone}
-                      label={`Call · ${displayPhone(item.phone)}`}
-                      size="md"
-                    />
+                  <div className="shrink-0">
+                    <CallButton mobile={item.phone} />
                   </div>
                 </div>
               </li>
