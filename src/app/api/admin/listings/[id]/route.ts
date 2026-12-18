@@ -125,8 +125,20 @@ export async function PATCH(
       serviceType: nextServiceType,
     };
 
+    const rawSubSlug =
+      typeof rawBody.subCategory === "string"
+        ? rawBody.subCategory.trim()
+        : typeof rawBody.serviceType === "string"
+          ? rawBody.serviceType.trim()
+          : undefined;
+
     if (isMovingToVehicle && rawCategory) {
       patch.notes = upsertSubTag(data.notes !== undefined ? data.notes : existing.notes, rawCategory);
+    } else if (rawSubSlug !== undefined) {
+      patch.notes = upsertSubTag(
+        data.notes !== undefined ? data.notes : existing.notes,
+        rawSubSlug || null,
+      );
     } else if (data.notes !== undefined) {
       patch.notes = data.notes;
     }

@@ -146,7 +146,14 @@ export function ListingManager({
 
   const subSectionsForSelected = useMemo(() => {
     if (selectedSection === "all") return [];
-    return sections.filter((s) => s.parentSlug === selectedSection && s.isActive !== false);
+    const target = selectedSection.trim().toLowerCase();
+    return sections.filter(
+      (s) =>
+        Boolean(s.parentSlug) &&
+        s.parentSlug!.trim().toLowerCase() === target &&
+        s.slug !== selectedSection &&
+        s.isActive !== false,
+    );
   }, [sections, selectedSection]);
 
   const allItems = listings ?? [];
@@ -229,7 +236,6 @@ export function ListingManager({
     try {
       const payload = {
         category: form.category,
-        subCategory: form.subCategory.trim() || null,
         serviceType: form.subCategory.trim() || null,
         isGlobal: form.isGlobal,
         townId: form.isGlobal ? null : form.townId ? Number(form.townId) : null,
