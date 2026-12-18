@@ -195,8 +195,12 @@ export function ListingManager({
       }
       if (selectedSection !== "all" && item.category !== selectedSection) return false;
       if (selectedSubSection !== "all") {
-        const subVal = item.serviceType || "";
-        if (subVal !== selectedSubSection) return false;
+        const noteTagMatch = (item.notes || "").match(/\[SUB:([^\]]+)\]/i);
+        const noteSub = noteTagMatch ? noteTagMatch[1].trim() : "";
+        const subVal = (item.serviceType || "").trim();
+        const matchesService = Boolean(subVal) && slugMatches(subVal, selectedSubSection);
+        const matchesNote = Boolean(noteSub) && slugMatches(noteSub, selectedSubSection);
+        if (!matchesService && !matchesNote) return false;
       }
       if (townFilter === "common" && !item.isGlobal) {
         return false;
