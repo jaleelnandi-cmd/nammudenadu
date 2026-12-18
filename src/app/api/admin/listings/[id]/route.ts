@@ -176,6 +176,17 @@ export async function PATCH(
       listing: toDirectoryListingDTO(updated, town),
     });
   } catch (err) {
+    const pgErr = err as { code?: string; message?: string; cause?: { code?: string; message?: string } };
+    const code = pgErr?.code ?? pgErr?.cause?.code;
+    console.error("[admin/listings/patch] error", {
+      code,
+      message: pgErr?.message,
+      causeCode: pgErr?.cause?.code,
+      causeMessage: pgErr?.cause?.message,
+    });
+    if (code === "22P02" || code === "23503" || code === "23505") {
+      return fail(pgErr?.cause?.message ?? pgErr?.message ?? "Database constraint error.", 400);
+    }
     return handleApiError(err);
   }
 }
@@ -195,6 +206,17 @@ export async function DELETE(
     if (!deleted) return fail("Listing not found", 404);
     return ok({ ok: true });
   } catch (err) {
+    const pgErr = err as { code?: string; message?: string; cause?: { code?: string; message?: string } };
+    const code = pgErr?.code ?? pgErr?.cause?.code;
+    console.error("[admin/listings/patch] error", {
+      code,
+      message: pgErr?.message,
+      causeCode: pgErr?.cause?.code,
+      causeMessage: pgErr?.cause?.message,
+    });
+    if (code === "22P02" || code === "23503" || code === "23505") {
+      return fail(pgErr?.cause?.message ?? pgErr?.message ?? "Database constraint error.", 400);
+    }
     return handleApiError(err);
   }
 }
