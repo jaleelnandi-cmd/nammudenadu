@@ -1,4 +1,4 @@
-import { z } from "zod";
+﻿import { z } from "zod";
 
 import { CATEGORY_SLUGS } from "@/lib/categories";
 import {
@@ -150,7 +150,7 @@ export const createListingSchema = z
 export const updateListingSchema = z
   .object({
     townId: optionalTownIdSchema.optional(),
-    category: directoryCategorySchema.optional(),
+    category: z.string().trim().min(1, "Section is required").max(80).optional(),
     serviceType: optionalServiceTypeSchema,
     name: z.string().trim().min(2).max(180).optional(),
     address: z.string().trim().min(2).max(500).optional(),
