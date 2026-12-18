@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { and, asc, eq, isNull, or, sql } from "drizzle-orm";
 
 import { GlobalHomeSearch } from "@/components/GlobalHomeSearch";
@@ -156,8 +156,18 @@ export default async function HomePage({
           <p className="whitespace-nowrap text-[16px] font-black leading-tight text-red-950 sm:text-[18px]">
             അത്യാവശ്യ ഫോൺ നമ്പറുകൾ
           </p>
+          <div className="mt-1.5 flex flex-col items-center gap-0.5">
+            <span className="inline-flex items-center gap-1 rounded-full bg-red-950 px-2.5 py-0.5 text-[10px] font-black italic tracking-wider text-amber-200 shadow-xs">
+              CREATED BY
+            </span>
+            <p className="text-[11px] font-extrabold leading-tight text-slate-950">
+              വിവരശേഖരണം: കേരള വ്യാപാരി വ്യവസായി ഏകോപന സമിതി · നന്ദി യൂണിറ്റ്
+            </p>
+            <p className="mt-0.5 rounded-lg bg-slate-900/90 px-2.5 py-0.5 text-[9.5px] font-semibold tracking-wide text-emerald-200">
+              Kerala Vyapari Vyavasayi Ekopana Samithi · Nandi Unit
+            </p>
+          </div>
         </div>
-
         <div className="mb-3">
           <GlobalHomeSearch />
         </div>
