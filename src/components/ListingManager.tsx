@@ -31,6 +31,28 @@ type ListingFormState = {
   isActive: boolean;
 };
 
+function slugKey(raw: string | null | undefined): string {
+  const s = (raw ?? "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (!s) return "";
+  const singular = s.endsWith("ies")
+    ? `${s.slice(0, -3)}y`
+    : s.endsWith("es")
+      ? s.slice(0, -2)
+      : s.endsWith("s")
+        ? s.slice(0, -1)
+        : s;
+  return singular.length >= 4 ? singular.slice(0, 4) : singular;
+}
+
+function slugMatches(a: string | null | undefined, b: string | null | undefined): boolean {
+  const ka = slugKey(a);
+  const kb = slugKey(b);
+  if (!ka || !kb) return false;
+  if (ka === kb) return true;
+  const minLen = Math.min(ka.length, kb.length);
+  return minLen >= 3 && ka.slice(0, minLen) === kb.slice(0, minLen);
+}
+
 const emptyListingForm = (defaultCategory: string, defaultTownId: string, isTownSpecific: boolean): ListingFormState => ({
   townId: isTownSpecific ? defaultTownId : "",
   isGlobal: !isTownSpecific,
@@ -146,11 +168,10 @@ export function ListingManager({
 
   const subSectionsForSelected = useMemo(() => {
     if (selectedSection === "all") return [];
-    const target = selectedSection.trim().toLowerCase();
     return sections.filter(
       (s) =>
         Boolean(s.parentSlug) &&
-        s.parentSlug!.trim().toLowerCase() === target &&
+        slugMatches(s.parentSlug, selectedSection) &&
         s.slug !== selectedSection &&
         s.isActive !== false,
     );
@@ -455,16 +476,21 @@ export function ListingManager({
         });
         setNotice(`Added sub-section "${cleanMl}".`);
       } else {
-        await fetch("/api/admin/sections", {
+        const res = await fetch("/api/admin/sections", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             slug: subEditingSlug,
             title: cleanEn,
             titleMl: cleanMl,
+            parentSlug: subParentSlug,
             emoji: subEmoji.trim() || "•",
           }),
         });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data?.error || "Could not update sub-section.");
+        }
         setNotice(`Updated sub-section "${cleanMl}".`);
       }
       setSubModalOpen(false);
