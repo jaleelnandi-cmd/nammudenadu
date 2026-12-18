@@ -156,8 +156,11 @@ export default async function HomePage({
           <p className="whitespace-nowrap text-[16px] font-black leading-none text-red-950 sm:text-[18px]">
             അത്യാവശ്യ ഫോൺ നമ്പറുകൾ
           </p>
-          <p className="mt-1 rounded-lg bg-slate-950 px-2 py-0.5 text-[10.5px] font-black leading-tight tracking-tight text-amber-200 shadow-xs sm:text-[11.5px]">
-            Kerala Vyapari Vyavasayi Ekopana Samithi · Nandi Unit
+          <p className="mt-1 inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-lg bg-slate-950 px-2.5 py-0.5 text-[10px] font-black leading-tight tracking-tight text-amber-200 shadow-xs sm:text-[11px]">
+            <span className="rounded bg-amber-400/20 px-1.5 py-0.2 text-[9px] uppercase tracking-wider text-amber-300">
+              Designed by
+            </span>
+            <span>Kerala Vyapari Vyavasayi Ekopana Samithi · Nandi Unit</span>
           </p>
         </div>
         <div className="mb-3">
