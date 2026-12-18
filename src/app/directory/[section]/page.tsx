@@ -119,8 +119,22 @@ export default async function DirectorySectionPage({
 
   const filteredListings = rawListings.filter((item) => {
     if (selectedSub !== "all") {
-      const itemSub = (item.subCategory || item.serviceType || "").trim().toLowerCase();
-      if (itemSub !== selectedSub.trim().toLowerCase()) return false;
+      const subTarget = selectedSub.trim().toLowerCase();
+      const noteMatch = (item.notes || "").match(/\[SUB:([^\]]+)\]/i);
+      const noteSub = noteMatch ? noteMatch[1].trim().toLowerCase() : "";
+      const candidates = [
+        (item.subCategory || "").trim().toLowerCase(),
+        (item.serviceType || "").trim().toLowerCase(),
+        noteSub,
+      ].filter(Boolean);
+      const matchesSub = candidates.some(
+        (val) =>
+          val === subTarget ||
+          val.includes(subTarget) ||
+          subTarget.includes(val) ||
+          val.slice(0, 4) === subTarget.slice(0, 4),
+      );
+      if (!matchesSub) return false;
     }
     if (searchText) {
       const hay = [item.name, item.phone, item.address, item.notes]
@@ -139,6 +153,10 @@ export default async function DirectorySectionPage({
       : sectionSlug;
   const fallbackTitleEn = isVehicleSection ? "Vehicles" : isShopSection ? "Shops" : sectionSlug;
 
+  const activeSubSection =
+    selectedSub !== "all"
+      ? subSections.find((s) => s.slug.toLowerCase() === selectedSub.toLowerCase()) ?? null
+      : null;
   const titleMl = mainSection?.titleMl || fallbackTitleMl;
   const titleEn = mainSection?.title || fallbackTitleEn;
   const emoji = mainSection?.emoji || "📞";
@@ -207,6 +225,91 @@ export default async function DirectorySectionPage({
         </button>
       </form>
 
+      {selectedSub !== "all" ? (
+        <div
+          className="fixed inset-0 z-50 flex flex-col bg-slate-950/60 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="mx-auto flex h-full w-full max-w-2xl flex-col bg-white shadow-2xl sm:my-4 sm:h-[calc(100vh-2rem)] sm:rounded-3xl">
+            <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-slate-200 bg-white px-4 py-3 sm:rounded-t-3xl">
+              <div className="min-w-0">
+                <div className="truncate text-base font-extrabold text-slate-900">
+                  {activeSubSection?.emoji ? `${activeSubSection.emoji} ` : ""}
+                  {activeSubSection?.titleMl || activeSubSection?.title || selectedSub}
+                </div>
+                <div className="text-[11px] font-semibold text-slate-500">
+                  {filteredListings.length} numbers
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <Link
+                  href={selectedTown ? `/?town=${encodeURIComponent(selectedTown.slug)}` : "/"}
+                  className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-extrabold text-slate-800 hover:bg-slate-100"
+                >
+                  Home
+                </Link>
+                <Link
+                  href={baseHref}
+                  aria-label="Close"
+                  className="rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-extrabold text-white hover:bg-rose-700"
+                >
+                  Close ✕
+                </Link>
+              </div>
+            </div>
+
+            <div className="flex-1 space-y-3 overflow-y-auto p-4">
+              {filteredListings.length === 0 ? (
+                <EmptyState
+                  title="നമ്പറുകൾ ഒന്നും കണ്ടെത്തിയില്ല"
+                  description="ഈ വിഭാഗത്തിൽ നിലവിൽ നമ്പറുകൾ ചേർത്തിട്ടില്ല."
+                />
+              ) : (
+                filteredListings.map((item) => {
+                  const townName = item.townId ? townMap.get(item.townId)?.name : "Common";
+                  const cleanNotes = (item.notes || "")
+                    .replace(/\[SUB:[^\]]*\]/gi, "")
+                    .replace(/\[PHOTO:[^\]]*\]/gi, "")
+                    .replace(/\[MAP:[^\]]*\]/gi, "")
+                    .replace(/\[POPUP:[\s\S]*?\]/gi, "")
+                    .trim();
+                  return (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs"
+                    >
+                      <div className="min-w-0">
+                        <div className="mb-1 flex flex-wrap gap-1.5">
+                          {townName ? (
+                            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">
+                              {townName}
+                            </span>
+                          ) : null}
+                          <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+                            {activeSubSection?.title || selectedSub}
+                          </span>
+                        </div>
+                        <div className="text-sm font-extrabold text-slate-900">{item.name}</div>
+                        {item.address ? (
+                          <div className="text-xs text-slate-600">{item.address}</div>
+                        ) : null}
+                        {cleanNotes ? (
+                          <div className="mt-0.5 text-xs text-sky-700">{cleanNotes}</div>
+                        ) : null}
+                        <div className="mt-1 text-sm font-extrabold text-slate-900">
+                          {displayPhone(item.phone)}
+                        </div>
+                      </div>
+                      {item.phone ? <CallButton phone={item.phone} /> : null}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </div>
+      ) : null}
       {subSections.length > 0 ? (
         <div className="mb-4">
           <p className="mb-2 text-xs font-extrabold text-slate-700">
