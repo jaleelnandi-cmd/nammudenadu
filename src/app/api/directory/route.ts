@@ -1,4 +1,4 @@
-﻿import { sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
 
 import { db } from "@/db";
@@ -135,34 +135,106 @@ export async function POST(req: Request) {
       `)
       .catch(() => null);
 
-    const vehicleSlugs = new Set(["auto", "car", "goods", "goods-vehicle", "traveller", "bus", "vehicle", "vehicles", "taxi", "lorry", "three-wheeler", "two-wheeler"]);
-    const isVehicleCategory = vehicleSlugs.has(data.category.toLowerCase());
-    const dbCategory = isVehicleCategory ? "vehicles" : data.category;
-    const resolvedServiceType =
-      data.serviceType ?? (isVehicleCategory ? data.category : dbCategory === "service" ? "general" : null);
-    const subTag = isVehicleCategory ? `[SUB:${data.category}]` : "";
-    const existingNotes = data.notes ?? "";
-    const resolvedNotes =
-      subTag && !existingNotes.includes(subTag)
-        ? [subTag, existingNotes].filter(Boolean).join(" ").trim()
-        : existingNotes || null;
+    const vehicleSlugs = new Set([
+      "auto",
+      "car",
+      "goods",
+      "goods-vehicle",
+      "traveller",
+      "bus",
+      "vehicle",
+      "vehicles",
+      "taxi",
+      "lorry",
+      "three-wheeler",
+      "two-wheeler",
+    ]);
+    const rawCat = data.category.trim().toLowerCase();
+    const isVehicleCategory = vehicleSlugs.has(rawCat);
+    const knownDbCategories = new Set([
+      "vehicles",
+      "shop",
+      "shops",
+      "service",
+      "services",
+      "emergency",
+      "hospital",
+      "school",
+      "office",
+      "transport",
+      "other",
+      "general",
+    ]);
 
-    const [created] = await db
-      .insert(directoryListings)
-      .values({
-        townId: isGlobal ? null : town!.id,
-        isGlobal,
-        category: dbCategory,
-        subCategory: resolvedServiceType,
-        serviceType: resolvedServiceType,
-        name: data.name,
-        address: data.address || "Nandi Bazar",
-        phone: data.phone,
-        notes: resolvedNotes,
-        // Pending admin approval by default so admin can approve or remove
-        isActive: false,
-      })
-      .returning();
+    const primaryDbCategory = isVehicleCategory
+      ? "vehicles"
+      : knownDbCategories.has(rawCat)
+        ? rawCat
+        : "service";
+
+    const resolvedServiceType =
+      data.serviceType ??
+      (isVehicleCategory
+        ? data.category
+        : primaryDbCategory === "service" || !knownDbCategories.has(rawCat)
+          ? data.category
+          : null);
+
+    const tags = [
+      isVehicleCategory ? `[SUB:${data.category}]` : "",
+      !isVehicleCategory && !knownDbCategories.has(rawCat) ? `[CAT:${data.category}]` : "",
+    ].filter(Boolean);
+
+    const existingNotes = data.notes ?? "";
+    const mergedTags = tags.filter((t) => !existingNotes.includes(t));
+    const resolvedNotes =
+      [...mergedTags, existingNotes].filter(Boolean).join(" ").trim() || null;
+
+    const fallbackCandidates = [
+      primaryDbCategory,
+      "service",
+      "shop",
+      "vehicles",
+      "other",
+    ].filter((v, i, arr) => arr.indexOf(v) === i);
+
+    let created: typeof directoryListings.$inferSelect | null = null;
+    let lastEnumErr: unknown = null;
+
+    for (const candidateCat of fallbackCandidates) {
+      try {
+        const [row] = await db
+          .insert(directoryListings)
+          .values({
+            townId: isGlobal ? null : town!.id,
+            isGlobal,
+            category: candidateCat,
+            subCategory: resolvedServiceType,
+            serviceType: resolvedServiceType,
+            name: data.name,
+            address: data.address || "Nandi Bazar",
+            phone: data.phone,
+            notes: resolvedNotes,
+            // Pending admin approval by default so admin can approve or remove
+            isActive: false,
+          })
+          .returning();
+        created = row;
+        break;
+      } catch (insertErr) {
+        const pgInsertErr = insertErr as { code?: string; cause?: { code?: string } };
+        const insertCode = pgInsertErr?.code || pgInsertErr?.cause?.code || "";
+        if (insertCode === "22P02") {
+          lastEnumErr = insertErr;
+          continue;
+        }
+        throw insertErr;
+      }
+    }
+
+    if (!created) {
+      throw lastEnumErr ?? new ApiError(400, "Could not save listing category.");
+    }
 
     let dto: ReturnType<typeof toDirectoryListingDTO> | null = null;
     try {
