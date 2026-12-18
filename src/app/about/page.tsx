@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AppShell, buttonClass } from "@/components/ui";
@@ -26,18 +26,12 @@ export default function AboutPage() {
       </div>
 
       <section className="mt-5">
-        <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-slate-500">
-          മലയാളം
-        </h3>
         <p className="leading-relaxed text-slate-800" lang="ml">
           {ABOUT.ml}
         </p>
       </section>
 
       <section className="mt-6">
-        <h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-slate-500">
-          English
-        </h3>
         <p className="leading-relaxed text-slate-800" lang="en">
           {ABOUT.en}
         </p>
