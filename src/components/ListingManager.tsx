@@ -31,28 +31,44 @@ type ListingFormState = {
   isActive: boolean;
 };
 
+function normalizeLooseText(raw: string | null | undefined): string {
+  return (raw ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\u200B-\u200D\uFEFF]/g, "")
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ");
+}
+
 function slugKey(raw: string | null | undefined): string {
-  const s = (raw ?? "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
-  if (!s) return "";
-  const singular = s.endsWith("ies")
-    ? `${s.slice(0, -3)}y`
-    : s.endsWith("es")
-      ? s.slice(0, -2)
-      : s.endsWith("s")
-        ? s.slice(0, -1)
-        : s;
+  const compact = normalizeLooseText(raw).replace(/[^a-z0-9\u0D00-\u0D7F]/g, "");
+  if (!compact) return "";
+  const latinOnly = compact.replace(/[^\x00-\x7F]/g, "");
+  const base = latinOnly.length >= 3 ? latinOnly : compact;
+  const singular = base.endsWith("ies")
+    ? `${base.slice(0, -3)}y`
+    : base.endsWith("es")
+      ? base.slice(0, -2)
+      : base.endsWith("s")
+        ? base.slice(0, -1)
+        : base;
   return singular.length >= 4 ? singular.slice(0, 4) : singular;
 }
 
 function slugMatches(a: string | null | undefined, b: string | null | undefined): boolean {
-  const ka = slugKey(a);
-  const kb = slugKey(b);
+  const rawA = normalizeLooseText(a);
+  const rawB = normalizeLooseText(b);
+  if (!rawA || !rawB) return false;
+  if (rawA === rawB || rawA.includes(rawB) || rawB.includes(rawA)) return true;
+
+  const ka = slugKey(rawA);
+  const kb = slugKey(rawB);
   if (!ka || !kb) return false;
   if (ka === kb) return true;
-  const minLen = Math.min(ka.length, kb.length);
-  return minLen >= 3 && ka.slice(0, minLen) === kb.slice(0, minLen);
-}
 
+  const prefixLen = Math.min(3, ka.length, kb.length);
+  return prefixLen >= 3 && ka.slice(0, prefixLen) === kb.slice(0, prefixLen);
+}
 const emptyListingForm = (defaultCategory: string, defaultTownId: string, isTownSpecific: boolean): ListingFormState => ({
   townId: isTownSpecific ? defaultTownId : "",
   isGlobal: !isTownSpecific,
@@ -193,7 +209,7 @@ export function ListingManager({
       if (!hasActiveFilter) {
         return !item.isActive;
       }
-      if (selectedSection !== "all" && item.category !== selectedSection) return false;
+      if (selectedSection !== "all" && !slugMatches(item.category, selectedSection)) return false;
       if (selectedSubSection !== "all") {
         const noteTagMatch = (item.notes || "").match(/\[SUB:([^\]]+)\]/i);
         const noteSub = noteTagMatch ? noteTagMatch[1].trim() : "";
@@ -767,7 +783,7 @@ export function ListingManager({
                 (s) => s.parentSlug === form.category && s.slug !== form.category,
               );
               const hasCurrentInList =
-                !form.subCategory || sectionSubs.some((s) => s.slug === form.subCategory);
+                !form.subCategory || sectionSubs.some((s) => slugMatches(s.slug, form.subCategory));
               return (
                 <Select
                   value={form.subCategory}
