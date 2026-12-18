@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Modal } from "@/components/Modal";
@@ -506,6 +506,18 @@ export function ListingManager({
                 Delete Section
               </Button>
             </>
+          ) : mainSections[0] ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setSelectedSection(mainSections[0].slug);
+                setSelectedSubSection("all");
+              }}
+            >
+              Manage Sections
+            </Button>
           ) : null}
           <Button type="button" size="sm" variant="outline" onClick={openAddSubSection}>
             + Add Sub-Section
@@ -713,12 +725,31 @@ export function ListingManager({
             </Select>
           </Field>
 
-          <Field label="Sub-Section (Optional)">
-            <Input
-              value={form.subCategory}
-              onChange={(e) => setForm((prev) => ({ ...prev, subCategory: e.target.value }))}
-              placeholder="Sub-section slug or name"
-            />
+          <Field label="Move to Sub-Section (Optional)">
+            {(() => {
+              const sectionSubs = sections.filter(
+                (s) => s.parentSlug === form.category && s.slug !== form.category,
+              );
+              const hasCurrentInList =
+                !form.subCategory || sectionSubs.some((s) => s.slug === form.subCategory);
+              return (
+                <Select
+                  value={form.subCategory}
+                  onChange={(e) => setForm((prev) => ({ ...prev, subCategory: e.target.value }))}
+                >
+                  <option value="">None (Main Section)</option>
+                  {!hasCurrentInList ? (
+                    <option value={form.subCategory}>{form.subCategory} (Current)</option>
+                  ) : null}
+                  {sectionSubs.map((sub) => (
+                    <option key={sub.slug} value={sub.slug}>
+                      {sub.emoji ? `${sub.emoji} ` : ""}
+                      {sub.titleMl || sub.title}
+                    </option>
+                  ))}
+                </Select>
+              );
+            })()}
           </Field>
 
           {!form.isGlobal ? (
