@@ -152,21 +152,13 @@ export default async function HomePage({
       </header>
 
       <main className="relative z-10 flex-1 px-3.5 pb-6 pt-3">
-        <div className="mb-3 rounded-2xl border-2 border-amber-500 bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 px-3 py-2 text-center shadow-sm">
-          <p className="whitespace-nowrap text-[16px] font-black leading-tight text-red-950 sm:text-[18px]">
+        <div className="mb-2.5 rounded-2xl border-2 border-amber-500 bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 px-2.5 py-1.5 text-center shadow-sm">
+          <p className="whitespace-nowrap text-[16px] font-black leading-none text-red-950 sm:text-[18px]">
             അത്യാവശ്യ ഫോൺ നമ്പറുകൾ
           </p>
-          <div className="mt-1.5 flex flex-col items-center gap-0.5">
-            <span className="inline-flex items-center gap-1 rounded-full bg-red-950 px-2.5 py-0.5 text-[10px] font-black italic tracking-wider text-amber-200 shadow-xs">
-              CREATED BY
-            </span>
-            <p className="text-[11px] font-extrabold leading-tight text-slate-950">
-              വിവരശേഖരണം: കേരള വ്യാപാരി വ്യവസായി ഏകോപന സമിതി · നന്ദി യൂണിറ്റ്
-            </p>
-            <p className="mt-0.5 rounded-lg bg-slate-900/90 px-2.5 py-0.5 text-[9.5px] font-semibold tracking-wide text-emerald-200">
-              Kerala Vyapari Vyavasayi Ekopana Samithi · Nandi Unit
-            </p>
-          </div>
+          <p className="mt-1 rounded-lg bg-slate-950 px-2 py-0.5 text-[10.5px] font-black leading-tight tracking-tight text-amber-200 shadow-xs sm:text-[11.5px]">
+            Kerala Vyapari Vyavasayi Ekopana Samithi · Nandi Unit
+          </p>
         </div>
         <div className="mb-3">
           <GlobalHomeSearch />
