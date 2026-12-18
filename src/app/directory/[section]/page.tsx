@@ -262,8 +262,9 @@ export default async function DirectorySectionPage({
             <div className="flex-1 space-y-3 overflow-y-auto p-4">
               {filteredListings.length === 0 ? (
                 <EmptyState
+                  emoji="📞"
                   title="നമ്പറുകൾ ഒന്നും കണ്ടെത്തിയില്ല"
-                  description="ഈ വിഭാഗത്തിൽ നിലവിൽ നമ്പറുകൾ ചേർത്തിട്ടില്ല."
+                  text="ഈ വിഭാഗത്തിൽ നിലവിൽ നമ്പറുകൾ ചേർത്തിട്ടില്ല."
                 />
               ) : (
                 filteredListings.map((item) => {
@@ -301,7 +302,7 @@ export default async function DirectorySectionPage({
                           {displayPhone(item.phone)}
                         </div>
                       </div>
-                      {item.phone ? <CallButton phone={item.phone} /> : null}
+                      {item.phone ? <CallButton mobile={item.phone} /> : null}
                     </div>
                   );
                 })
