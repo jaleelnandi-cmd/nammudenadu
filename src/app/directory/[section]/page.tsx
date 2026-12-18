@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { asc, eq } from "drizzle-orm";
 
 import { TownBar } from "@/components/TownSelector";
@@ -170,7 +170,7 @@ export default async function DirectorySectionPage({
 
   return (
     <AppShell
-      title={`${titleMl} · ${titleEn}`}
+      title={titleMl && titleEn && titleMl.trim().toLowerCase() !== titleEn.trim().toLowerCase() ? `${titleMl} · ${titleEn}` : (titleMl || titleEn)}
       subtitle={`${emoji} Telephone Directory`}
       back={selectedTown ? `/?town=${encodeURIComponent(selectedTown.slug)}` : "/"}
     >
