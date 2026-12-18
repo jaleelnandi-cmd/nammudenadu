@@ -1,8 +1,7 @@
-﻿import { eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { directoryListings, towns } from "@/db/schema";
-import { ensureSeeded } from "@/db/seed";
+import { directoryListings } from "@/db/schema";
 import { handleApiError, ok, parseJson } from "@/lib/api";
 import { requireAdmin } from "@/lib/guards";
 import {
@@ -33,41 +32,21 @@ const saveNoticesSchema = z.object({
   notices: z.array(noticeItemSchema).max(50),
 });
 
-async function getOrCreateHolderRow() {
+async function findHolderRow() {
   const existing = await db
     .select()
     .from(directoryListings)
     .where(eq(directoryListings.phone, NOTICE_HOLDER_PHONE))
     .limit(1);
 
-  if (existing[0]) return existing[0];
-
-  const [firstTown] = await db.select().from(towns).limit(1);
-  const [inserted] = await db
-    .insert(directoryListings)
-    .values({
-      townId: firstTown?.id ?? null,
-      category: "service",
-      subCategory: "general",
-      name: "System Scrolling Notices",
-      phone: NOTICE_HOLDER_PHONE,
-      address: "System Config",
-      serviceType: "notice_config",
-      notes: embedNoticesInNotes("", []),
-      isGlobal: true,
-      isActive: false,
-    })
-    .returning();
-
-  return inserted;
+  return existing[0] ?? null;
 }
 
 export async function GET() {
   try {
-    await ensureSeeded().catch(() => null);
     await requireAdmin();
-    const row = await getOrCreateHolderRow();
-    return ok({ notices: parseNoticesFromNotes(row.notes) });
+    const row = await findHolderRow();
+    return ok({ notices: row ? parseNoticesFromNotes(row.notes) : [] });
   } catch (err) {
     return handleApiError(err);
   }
@@ -75,10 +54,8 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    await ensureSeeded().catch(() => null);
     await requireAdmin();
     const body = await parseJson(req, saveNoticesSchema);
-    const holder = await getOrCreateHolderRow();
 
     const normalized: ScrollingNoticeItem[] = body.notices.map((n) => ({
       ...n,
@@ -88,11 +65,14 @@ export async function POST(req: Request) {
       updatedAt: new Date().toISOString(),
     }));
 
-    const nextNotes = embedNoticesInNotes(holder.notes, normalized);
-    await db
-      .update(directoryListings)
-      .set({ notes: nextNotes, updatedAt: new Date() })
-      .where(eq(directoryListings.id, holder.id));
+    const holder = await findHolderRow();
+    if (holder) {
+      const nextNotes = embedNoticesInNotes(holder.notes, normalized);
+      await db
+        .update(directoryListings)
+        .set({ notes: nextNotes, updatedAt: new Date() })
+        .where(eq(directoryListings.id, holder.id));
+    }
 
     return ok({ notices: normalized });
   } catch (err) {
