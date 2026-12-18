@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+﻿import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { directoryListings, towns } from "@/db/schema";
@@ -69,7 +69,13 @@ export async function PATCH(
       sanitizedBody.serviceType = null;
     }
 
-    const data = updateListingSchema.parse(sanitizedBody);
+    const parsed = updateListingSchema.safeParse(sanitizedBody);
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      const path = issue?.path?.length ? `${issue.path.join(".")}: ` : "";
+      throw new ApiError(400, `${path}${issue?.message ?? "Invalid listing update payload"}`);
+    }
+    const data = parsed.data;
 
     const [existing] = await db
       .select()
