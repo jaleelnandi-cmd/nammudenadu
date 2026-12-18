@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+﻿import { sql } from "drizzle-orm";
 import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
 
 import { db } from "@/db";
@@ -168,9 +168,7 @@ export async function POST(req: Request) {
 
     const primaryDbCategory = isVehicleCategory
       ? "vehicles"
-      : knownDbCategories.has(rawCat)
-        ? rawCat
-        : "service";
+      : rawCat || "other";
 
     const resolvedServiceType =
       data.serviceType ??
