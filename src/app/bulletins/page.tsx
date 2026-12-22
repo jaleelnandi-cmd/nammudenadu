@@ -1,12 +1,11 @@
-import PublicBulletinsView from "@/components/PublicBulletinsView";
-import { DEFAULT_BULLETIN_SECTIONS } from "@/lib/bulletins";
+import BulletinsPageClient from "@/components/BulletinsPageClient";
 
-export default function BulletinsPage() {
-  return (
-    <main className="mx-auto max-w-4xl space-y-8 p-4">
-      {DEFAULT_BULLETIN_SECTIONS.map((sec) => (
-        <PublicBulletinsView key={sec.slug} section={sec} items={[]} />
-      ))}
-    </main>
-  );
+export default async function BulletinsPage({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = searchParams ? await searchParams : {};
+  const rawSection = typeof params?.section === "string" ? params.section : undefined;
+  return <BulletinsPageClient initialSection={rawSection} items={[]} />;
 }
