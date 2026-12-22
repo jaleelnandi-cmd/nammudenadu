@@ -2,6 +2,7 @@ import Link from "next/link";
 import { and, asc, eq, isNull, or, sql } from "drizzle-orm";
 
 import { GlobalHomeSearch } from "@/components/GlobalHomeSearch";
+import { HomeBulletinsBar } from "@/components/HomeBulletinsBar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TownBar } from "@/components/TownSelector";
 import { db } from "@/db";
@@ -165,6 +166,7 @@ export default async function HomePage({
         </div>
         <div className="mb-3">
           <GlobalHomeSearch />
+      <HomeBulletinsBar />
         </div>
 
         <TownBar
