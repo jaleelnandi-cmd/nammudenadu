@@ -8,6 +8,32 @@ import {
   type BulletinSubSection,
 } from "@/lib/bulletins";
 
+async function compressImageToDataUrl(file: File, maxWidth = 1000, quality = 0.78): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("File read failed"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Image load failed"));
+      img.onload = () => {
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(String(reader.result || ""));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function AdminBulletinsPanel() {
   const [sections, setSections] = useState<BulletinSectionMeta[]>(DEFAULT_BULLETIN_SECTIONS);
   const [activeSection, setActiveSection] = useState<BulletinKind>("notice-board");
@@ -16,6 +42,9 @@ export default function AdminBulletinsPanel() {
   const [items, setItems] = useState<BulletinItem[]>([]);
   const [title, setTitle] = useState("");
   const [imageUrl, setImageUrl] = useState("");
+  const [fileName, setFileName] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState("");
   const [externalUrl, setExternalUrl] = useState("");
 
   const [newSubMl, setNewSubMl] = useState("");
@@ -84,6 +113,32 @@ export default function AdminBulletinsPanel() {
     setNewSubEn("");
   }
 
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    setUploadStatus("");
+    try {
+      const compressedDataUrl = await compressImageToDataUrl(file);
+      setImageUrl(compressedDataUrl);
+      setFileName(file.name);
+
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/bulletins/upload", { method: "POST", body: formData }).catch(() => null);
+      if (res?.ok) {
+        setUploadStatus("ഫോട്ടോ സെലക്ട് ചെയ്തു (പ്രിവ്യൂ തയാർ). Storage കണക്ട് ചെയ്യുമ്പോൾ സ്ഥിര ലിങ്ക് സേവ് ആകും.");
+      } else {
+        setUploadStatus("ഫോട്ടോ പ്രിവ്യൂ തയാർ.");
+      }
+    } catch {
+      setUploadStatus("ഫോട്ടോ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല. മറ്റൊരു ഫോട്ടോ ശ്രമിക്കുക.");
+    } finally {
+      setUploading(false);
+    }
+  }
+
   function addItem(e: React.FormEvent) {
     e.preventDefault();
     if (!title.trim()) return;
@@ -99,6 +154,8 @@ export default function AdminBulletinsPanel() {
     setItems((prev) => [next, ...prev]);
     setTitle("");
     setImageUrl("");
+    setFileName("");
+    setUploadStatus("");
     setExternalUrl("");
   }
 
@@ -221,12 +278,64 @@ export default function AdminBulletinsPanel() {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
-        <input
-          className="rounded border px-3 py-2 text-sm"
-          placeholder="JPG / ഫോട്ടോ URL (അല്ലെങ്കിൽ Storage ലിങ്ക്)"
-          value={imageUrl}
-          onChange={(e) => setImageUrl(e.target.value)}
-        />
+
+        <div className="space-y-2 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800">
+              <span>Choose File (ഫോണിൽ നിന്ന് ഫോട്ടോ)</span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFileChange}
+                className="hidden"
+              />
+            </label>
+            {fileName ? (
+              <span className="text-xs text-slate-600">{fileName}</span>
+            ) : (
+              <span className="text-xs text-slate-500">JPG / PNG / WebP</span>
+            )}
+          </div>
+
+          <input
+            className="w-full rounded border bg-white px-3 py-2 text-sm"
+            placeholder="അല്ലെങ്കിൽ JPG / ഫോട്ടോ URL (optional)"
+            value={imageUrl.startsWith("data:") ? "" : imageUrl}
+            onChange={(e) => {
+              setImageUrl(e.target.value);
+              setFileName("");
+              setUploadStatus("");
+            }}
+          />
+
+          {uploading ? (
+            <div className="text-xs text-slate-600">ഫോട്ടോ തയാറാക്കുന്നു...</div>
+          ) : null}
+          {uploadStatus ? (
+            <div className="text-xs text-emerald-700">{uploadStatus}</div>
+          ) : null}
+          {imageUrl ? (
+            <div className="flex items-center gap-3 pt-1">
+              <img
+                src={imageUrl}
+                alt="Preview"
+                className="h-20 w-28 rounded-lg border object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setImageUrl("");
+                  setFileName("");
+                  setUploadStatus("");
+                }}
+                className="rounded border border-red-300 bg-white px-2.5 py-1 text-xs text-red-700"
+              >
+                ഫോട്ടോ മാറ്റുക
+              </button>
+            </div>
+          ) : null}
+        </div>
+
         <input
           className="rounded border px-3 py-2 text-sm"
           placeholder="സൈറ്റ് / ഗ്രൂപ്പ് ലിങ്ക് (URL - optional)"
@@ -249,10 +358,19 @@ export default function AdminBulletinsPanel() {
               (!currentSub || x.subSectionSlug === currentSub.slug)
           )
           .map((item) => (
-            <div key={item.id} className="flex items-center justify-between rounded-lg border p-3">
-              <div>
-                <div className="font-medium">{item.title}</div>
-                <div className="text-xs text-slate-500">{item.createdAt}</div>
+            <div key={item.id} className="flex items-center justify-between gap-3 rounded-lg border p-3">
+              <div className="flex items-center gap-3">
+                {item.imageUrl ? (
+                  <img
+                    src={item.imageUrl}
+                    alt={item.title}
+                    className="h-14 w-20 rounded border object-cover"
+                  />
+                ) : null}
+                <div>
+                  <div className="font-medium">{item.title}</div>
+                  <div className="text-xs text-slate-500">{item.createdAt}</div>
+                </div>
               </div>
               <button
                 type="button"
