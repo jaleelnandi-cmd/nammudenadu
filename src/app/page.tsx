@@ -166,7 +166,6 @@ export default async function HomePage({
         </div>
         <div className="mb-3">
           <GlobalHomeSearch />
-      <HomeBulletinsBar />
         </div>
 
         <TownBar
@@ -249,7 +248,8 @@ export default async function HomePage({
       </main>
 
       <div className="relative z-10">
-        <SiteFooter showAdmin />
+        <HomeBulletinsBar />
+      <SiteFooter showAdmin />
       </div>
     </div>
   );
