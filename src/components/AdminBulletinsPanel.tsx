@@ -1,5 +1,5 @@
 "use client";
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   DEFAULT_BULLETIN_SECTIONS,
   type BulletinItem,
@@ -8,7 +8,7 @@ import {
   type BulletinSubSection,
 } from "@/lib/bulletins";
 
-async function compressImageToDataUrl(file: File, maxWidth = 1000, quality = 0.78): Promise<string> {
+async function compressImageToDataUrl(file: File, maxWidth = 900, quality = 0.72): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error("File read failed"));
@@ -40,6 +40,10 @@ export default function AdminBulletinsPanel() {
   const [activeSubSlug, setActiveSubSlug] = useState<string>("festivals-events");
 
   const [items, setItems] = useState<BulletinItem[]>([]);
+  const [loadingItems, setLoadingItems] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
+
   const [title, setTitle] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [fileName, setFileName] = useState("");
@@ -61,6 +65,25 @@ export default function AdminBulletinsPanel() {
       currentSection.subSections[0],
     [currentSection, activeSubSlug]
   );
+
+  async function loadItems() {
+    setLoadingItems(true);
+    try {
+      const res = await fetch("/api/bulletins", { cache: "no-store" });
+      const data = await res.json().catch(() => null);
+      if (res.ok && Array.isArray(data?.items)) {
+        setItems(data.items);
+      }
+    } catch {
+      // ignore transient network errors
+    } finally {
+      setLoadingItems(false);
+    }
+  }
+
+  useEffect(() => {
+    loadItems();
+  }, []);
 
   function selectSection(slug: BulletinKind) {
     setActiveSection(slug);
@@ -123,15 +146,7 @@ export default function AdminBulletinsPanel() {
       const compressedDataUrl = await compressImageToDataUrl(file);
       setImageUrl(compressedDataUrl);
       setFileName(file.name);
-
-      const formData = new FormData();
-      formData.append("file", file);
-      const res = await fetch("/api/bulletins/upload", { method: "POST", body: formData }).catch(() => null);
-      if (res?.ok) {
-        setUploadStatus("ഫോട്ടോ സെലക്ട് ചെയ്തു (പ്രിവ്യൂ തയാർ). Storage കണക്ട് ചെയ്യുമ്പോൾ സ്ഥിര ലിങ്ക് സേവ് ആകും.");
-      } else {
-        setUploadStatus("ഫോട്ടോ പ്രിവ്യൂ തയാർ.");
-      }
+      setUploadStatus("ഫോട്ടോ സെലക്ട് ചെയ്തു (പ്രിവ്യൂ തയാർ). സേവ് ചെയ്യുമ്പോൾ DB-യിൽ ചേരും.");
     } catch {
       setUploadStatus("ഫോട്ടോ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല. മറ്റൊരു ഫോട്ടോ ശ്രമിക്കുക.");
     } finally {
@@ -139,28 +154,55 @@ export default function AdminBulletinsPanel() {
     }
   }
 
-  function addItem(e: React.FormEvent) {
+  async function addItem(e: React.FormEvent) {
     e.preventDefault();
-    if (!title.trim()) return;
-    const next: BulletinItem = {
-      id: String(Date.now()),
-      section: activeSection,
-      subSectionSlug: currentSub?.slug,
-      title: title.trim(),
-      imageUrl: imageUrl.trim() || undefined,
-      externalUrl: externalUrl.trim() || undefined,
-      createdAt: new Date().toISOString().slice(0, 10),
-    };
-    setItems((prev) => [next, ...prev]);
-    setTitle("");
-    setImageUrl("");
-    setFileName("");
-    setUploadStatus("");
-    setExternalUrl("");
+    if (!title.trim() || saving) return;
+
+    setSaving(true);
+    setSaveMessage("");
+    try {
+      const res = await fetch("/api/bulletins", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          section: activeSection,
+          subSectionSlug: currentSub?.slug,
+          title: title.trim(),
+          imageUrl: imageUrl.trim() || undefined,
+          externalUrl: externalUrl.trim() || undefined,
+        }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.item) {
+        setSaveMessage(data?.error || "DB-യിൽ സേവ് ചെയ്യാൻ കഴിഞ്ഞില്ല. bulletin_items ടേബിൾ ഉണ്ടോ എന്ന് ചെക്ക് ചെയ്യുക.");
+        return;
+      }
+
+      setItems((prev) => [data.item as BulletinItem, ...prev]);
+      setTitle("");
+      setImageUrl("");
+      setFileName("");
+      setUploadStatus("");
+      setExternalUrl("");
+      setSaveMessage("സേവ് ആയി! /bulletins പേജിൽ ഇപ്പോൾ എല്ലാവർക്കും കാണാം.");
+    } catch {
+      setSaveMessage("നെറ്റ്‌വർക്ക് പിശക്. വീണ്ടും ശ്രമിക്കുക.");
+    } finally {
+      setSaving(false);
+    }
   }
 
-  function removeItem(id: string) {
-    setItems((prev) => prev.filter((x) => x.id !== id));
+  async function removeItem(id: string) {
+    try {
+      const res = await fetch(`/api/bulletins?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        setItems((prev) => prev.filter((x) => x.id !== id));
+      }
+    } catch {
+      // ignore transient errors
+    }
   }
 
   return (
@@ -342,45 +384,58 @@ export default function AdminBulletinsPanel() {
           value={externalUrl}
           onChange={(e) => setExternalUrl(e.target.value)}
         />
-        <button
-          type="submit"
-          className="w-fit rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white"
-        >
-          Admin Only: ചേർക്കുക
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="submit"
+            disabled={saving}
+            className="w-fit rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
+          >
+            {saving ? "സേവ് ചെയ്യുന്നു..." : "Admin Only: ചേർക്കുക"}
+          </button>
+          {saveMessage ? (
+            <span className="text-xs font-medium text-slate-700">{saveMessage}</span>
+          ) : null}
+        </div>
       </form>
 
       <div className="space-y-2">
-        {items
-          .filter(
-            (x) =>
-              x.section === activeSection &&
-              (!currentSub || x.subSectionSlug === currentSub.slug)
-          )
-          .map((item) => (
-            <div key={item.id} className="flex items-center justify-between gap-3 rounded-lg border p-3">
-              <div className="flex items-center gap-3">
-                {item.imageUrl ? (
-                  <img
-                    src={item.imageUrl}
-                    alt={item.title}
-                    className="h-14 w-20 rounded border object-cover"
-                  />
-                ) : null}
-                <div>
-                  <div className="font-medium">{item.title}</div>
-                  <div className="text-xs text-slate-500">{item.createdAt}</div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => removeItem(item.id)}
-                className="rounded border border-red-300 px-2.5 py-1 text-xs text-red-700"
+        {loadingItems ? (
+          <div className="text-xs text-slate-500">ലോഡ് ചെയ്യുന്നു...</div>
+        ) : (
+          items
+            .filter(
+              (x) =>
+                x.section === activeSection &&
+                (!currentSub || x.subSectionSlug === currentSub.slug)
+            )
+            .map((item) => (
+              <div
+                key={item.id}
+                className="flex items-center justify-between gap-3 rounded-lg border p-3"
               >
-                Delete
-              </button>
-            </div>
-          ))}
+                <div className="flex items-center gap-3">
+                  {item.imageUrl ? (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      className="h-14 w-20 rounded border object-cover"
+                    />
+                  ) : null}
+                  <div>
+                    <div className="font-medium">{item.title}</div>
+                    <div className="text-xs text-slate-500">{item.createdAt}</div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => removeItem(item.id)}
+                  className="rounded border border-red-300 px-2.5 py-1 text-xs text-red-700"
+                >
+                  Delete
+                </button>
+              </div>
+            ))
+        )}
       </div>
     </div>
   );
