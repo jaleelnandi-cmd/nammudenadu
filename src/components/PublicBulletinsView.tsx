@@ -1,52 +1,41 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import type { BulletinItem, BulletinSectionMeta } from "@/lib/bulletins";
 
 const SECTION_THEMES: Record<
   string,
   {
-    card: string;
     headerBar: string;
-    badge: string;
-    activeChip: string;
-    chip: string;
-    accentText: string;
+    cardBorder: string;
+    pillActive: string;
+    pillIdle: string;
+    emptyBox: string;
   }
 > = {
   "notice-board": {
-    card: "border-amber-200 bg-amber-50/60",
-    headerBar: "bg-gradient-to-r from-amber-500 to-orange-500 text-white",
-    badge: "bg-white/20 text-white",
-    activeChip: "border-amber-600 bg-amber-600 text-white",
-    chip: "border-amber-200 bg-white text-amber-950 hover:bg-amber-100/70",
-    accentText: "text-amber-800",
+    headerBar: "bg-amber-500 text-white",
+    cardBorder: "border-amber-200 bg-amber-50/40",
+    pillActive: "border-amber-600 bg-amber-600 text-white",
+    pillIdle: "border-amber-200 bg-white text-amber-950 hover:bg-amber-50",
+    emptyBox: "border-amber-200 bg-amber-50/50 text-amber-900",
   },
   "education-news": {
-    card: "border-sky-200 bg-sky-50/60",
-    headerBar: "bg-gradient-to-r from-sky-600 to-indigo-600 text-white",
-    badge: "bg-white/20 text-white",
-    activeChip: "border-sky-700 bg-sky-700 text-white",
-    chip: "border-sky-200 bg-white text-sky-950 hover:bg-sky-100/70",
-    accentText: "text-sky-800",
+    headerBar: "bg-sky-600 text-white",
+    cardBorder: "border-sky-200 bg-sky-50/40",
+    pillActive: "border-sky-700 bg-sky-700 text-white",
+    pillIdle: "border-sky-200 bg-white text-sky-950 hover:bg-sky-50",
+    emptyBox: "border-sky-200 bg-sky-50/50 text-sky-900",
   },
   "job-vacancy": {
-    card: "border-emerald-200 bg-emerald-50/60",
-    headerBar: "bg-gradient-to-r from-emerald-600 to-teal-600 text-white",
-    badge: "bg-white/20 text-white",
-    activeChip: "border-emerald-700 bg-emerald-700 text-white",
-    chip: "border-emerald-200 bg-white text-emerald-950 hover:bg-emerald-100/70",
-    accentText: "text-emerald-800",
+    headerBar: "bg-emerald-600 text-white",
+    cardBorder: "border-emerald-200 bg-emerald-50/40",
+    pillActive: "border-emerald-700 bg-emerald-700 text-white",
+    pillIdle: "border-emerald-200 bg-white text-emerald-950 hover:bg-emerald-50",
+    emptyBox: "border-emerald-200 bg-emerald-50/50 text-emerald-900",
   },
 };
 
-const FALLBACK_THEME = {
-  card: "border-slate-200 bg-slate-50/70",
-  headerBar: "bg-gradient-to-r from-slate-800 to-slate-700 text-white",
-  badge: "bg-white/20 text-white",
-  activeChip: "border-slate-900 bg-slate-900 text-white",
-  chip: "border-slate-200 bg-white text-slate-800 hover:bg-slate-100",
-  accentText: "text-slate-800",
-};
+const FALLBACK_THEME = SECTION_THEMES["notice-board"];
 
 export default function PublicBulletinsView({
   section,
@@ -56,7 +45,24 @@ export default function PublicBulletinsView({
   items: BulletinItem[];
 }) {
   const [selectedSub, setSelectedSub] = useState<string>("all");
+  const [activeItem, setActiveItem] = useState<BulletinItem | null>(null);
+  const [zoom, setZoom] = useState<number>(1);
+
   const theme = SECTION_THEMES[section.slug] ?? FALLBACK_THEME;
+
+  useEffect(() => {
+    setSelectedSub("all");
+  }, [section.slug]);
+
+  useEffect(() => {
+    if (!activeItem) return;
+    setZoom(1);
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveItem(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeItem]);
 
   const filtered =
     selectedSub === "all"
@@ -66,82 +72,194 @@ export default function PublicBulletinsView({
   return (
     <section
       id={section.slug}
-      className={`scroll-mt-20 overflow-hidden rounded-2xl border shadow-sm ${theme.card}`}
+      className={`overflow-hidden rounded-2xl border shadow-sm ${theme.cardBorder}`}
     >
       <header className={`flex items-center justify-between gap-3 px-4 py-3.5 ${theme.headerBar}`}>
-        <div className="min-w-0">
+        <div>
           <h2 className="break-words text-lg font-bold leading-tight">{section.titleMl}</h2>
           <p className="text-xs opacity-90">{section.subtitleEn}</p>
         </div>
-        <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${theme.badge}`}>
+        <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-semibold">
           View Only
         </span>
       </header>
 
       <div className="space-y-4 p-4">
         {section.subSections.length > 0 ? (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => setSelectedSub("all")}
-              className={`rounded-xl border px-3 py-2 text-left transition ${
-                selectedSub === "all" ? theme.activeChip : theme.chip
+              className={`rounded-xl border px-3.5 py-2 text-left transition ${
+                selectedSub === "all" ? theme.pillActive : theme.pillIdle
               }`}
             >
               <div className="text-xs font-bold">എല്ലാം</div>
-              <div className="text-[10px] opacity-80">All Items</div>
+              <div className="text-[10px] opacity-80">All Items ({items.length})</div>
             </button>
-            {section.subSections.map((sub) => (
-              <button
-                key={sub.slug}
-                type="button"
-                onClick={() => setSelectedSub(sub.slug)}
-                className={`rounded-xl border px-3 py-2 text-left transition ${
-                  selectedSub === sub.slug ? theme.activeChip : theme.chip
-                }`}
-              >
-                <div className="break-words text-xs font-bold leading-snug">{sub.titleMl}</div>
-                <div className="text-[10px] opacity-80">{sub.subtitleEn}</div>
-              </button>
-            ))}
+
+            {section.subSections.map((sub) => {
+              const count = items.filter((i) => i.subSectionSlug === sub.slug).length;
+              const isActive = selectedSub === sub.slug;
+              return (
+                <button
+                  key={sub.slug}
+                  type="button"
+                  onClick={() => setSelectedSub(sub.slug)}
+                  className={`rounded-xl border px-3.5 py-2 text-left transition ${
+                    isActive ? theme.pillActive : theme.pillIdle
+                  }`}
+                >
+                  <div className="text-xs font-bold">{sub.titleMl}</div>
+                  <div className="text-[10px] opacity-80">
+                    {sub.subtitleEn} ({count})
+                  </div>
+                </button>
+              );
+            })}
           </div>
         ) : null}
 
         {filtered.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-white/80 px-4 py-5 text-center text-sm text-slate-600">
+          <div className={`rounded-xl border p-6 text-center text-sm ${theme.emptyBox}`}>
             നിലവിൽ അറിയിപ്പുകൾ ലഭ്യമല്ല.
           </div>
         ) : (
-          <div className="grid gap-3.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {filtered.map((item) => (
               <article
                 key={item.id}
-                className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs"
+                role="button"
+                tabIndex={0}
+                onClick={() => setActiveItem(item)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setActiveItem(item);
+                  }
+                }}
+                className="group cursor-pointer overflow-hidden rounded-xl border bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
               >
                 {item.imageUrl ? (
-                  <img src={item.imageUrl} alt={item.title} className="h-48 w-full object-cover" />
-                ) : null}
-                <div className="space-y-2 p-3">
-                  <h3 className="font-semibold text-slate-900">{item.title}</h3>
-                  <div className="flex items-center justify-between text-xs text-slate-500">
-                    <span>{item.createdAt}</span>
-                    {item.externalUrl ? (
-                      <a
-                        href={item.externalUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`font-semibold underline ${theme.accentText}`}
-                      >
-                        ലിങ്ക് തുറക്കുക
-                      </a>
-                    ) : null}
+                  <div className="relative bg-slate-100">
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      className="max-h-64 w-full object-contain"
+                    />
+                    <span className="absolute bottom-2 right-2 rounded-lg bg-slate-900/80 px-2.5 py-1 text-[11px] font-semibold text-white">
+                      വലുതാക്കി കാണുക
+                    </span>
                   </div>
+                ) : null}
+
+                <div className="space-y-1.5 p-3.5">
+                  <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
+                    <span>{item.createdAt}</span>
+                    <span className="font-semibold text-slate-700 group-hover:underline">
+                      Open →
+                    </span>
+                  </div>
+                  <h3 className="text-base font-bold text-slate-900">{item.title}</h3>
+                  {item.externalUrl ? (
+                    <a
+                      href={item.externalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-block text-xs font-semibold text-sky-700 underline"
+                    >
+                      ലിങ്ക് തുറക്കുക
+                    </a>
+                  ) : null}
                 </div>
               </article>
             ))}
           </div>
         )}
       </div>
+
+      {activeItem ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 p-3 sm:p-6"
+          onClick={() => setActiveItem(null)}
+        >
+          <div
+            className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-slate-50 px-4 py-3">
+              <div className="min-w-0 flex-1">
+                <h3 className="truncate text-sm font-bold text-slate-900 sm:text-base">
+                  {activeItem.title}
+                </h3>
+                <p className="text-[11px] text-slate-500">{activeItem.createdAt}</p>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setZoom((z) => Math.max(1, Number((z - 0.5).toFixed(1))))}
+                  className="rounded-lg border bg-white px-2.5 py-1 text-xs font-bold text-slate-800 hover:bg-slate-100"
+                >
+                  -
+                </button>
+                <span className="min-w-11 text-center text-xs font-semibold text-slate-700">
+                  {Math.round(zoom * 100)}%
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setZoom((z) => Math.min(2.5, Number((z + 0.5).toFixed(1))))}
+                  className="rounded-lg border bg-white px-2.5 py-1 text-xs font-bold text-slate-800 hover:bg-slate-100"
+                >
+                  +
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveItem(null)}
+                  className="ml-1 rounded-lg bg-slate-900 px-3 py-1 text-xs font-bold text-white hover:bg-slate-800"
+                >
+                  ✕ Close
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-auto bg-slate-900 p-3 sm:p-5">
+              {activeItem.imageUrl ? (
+                <div className="flex min-h-full items-center justify-center">
+                  <img
+                    src={activeItem.imageUrl}
+                    alt={activeItem.title}
+                    style={{
+                      width: zoom === 1 ? "100%" : `${zoom * 100}%`,
+                      maxWidth: zoom === 1 ? "100%" : "none",
+                    }}
+                    className="h-auto rounded-lg object-contain transition-all"
+                  />
+                </div>
+              ) : (
+                <div className="rounded-xl bg-white p-6 text-center text-sm text-slate-700">
+                  ഫോട്ടോ ലഭ്യമല്ല.
+                </div>
+              )}
+            </div>
+
+            {activeItem.externalUrl ? (
+              <div className="flex items-center justify-between border-t bg-slate-50 px-4 py-3">
+                <span className="text-xs text-slate-600">ബന്ധപ്പെട്ട ലിങ്ക്:</span>
+                <a
+                  href={activeItem.externalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-lg bg-sky-700 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-sky-800"
+                >
+                  ലിങ്ക് തുറക്കുക →
+                </a>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }
