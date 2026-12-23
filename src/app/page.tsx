@@ -161,7 +161,7 @@ export default async function HomePage({
             <span className="rounded bg-amber-400/20 px-1.5 py-0.2 text-[9px] uppercase tracking-wider text-amber-300">
               Designed by
             </span>
-            <span>Kerala Vyapari Vyavasayi Ekopana Samithi · Nandi Unit</span>
+            <span></span>
           </p>
         </div>
         <div className="mb-3">
