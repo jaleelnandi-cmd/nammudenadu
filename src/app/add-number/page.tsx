@@ -221,12 +221,24 @@ function AddNumberInner() {
       });
     }
 
-        const seenLabels = new Set<string>();
-    const uniqueSections = [];
+        const seenKeys = new Set<string>();
+    const uniqueSections: SubCategoryMeta[] = [];
+    const normSlug = (v: string) =>
+      String(v || "")
+        .trim()
+        .toLowerCase()
+        .replace(/^nattu[-_]?vandi[-_]?/, "")
+        .replace(/traveler/g, "traveller")
+        .replace(/schools?$/, "school");
     for (const item of map.values()) {
-      const key = `${(item.malayalam || "").trim().toLowerCase()}|${(item.title || "").trim().toLowerCase()}`;
-      if (seenLabels.has(key)) continue;
-      seenLabels.add(key);
+      const sKey = normSlug(item.slug);
+      const mlKey = String(item.malayalam || "").trim().toLowerCase().replace(/\s+/g, " ");
+      const enKey = String(item.name || "").trim().toLowerCase().replace(/\s+/g, " ");
+      const labelKey = mlKey || enKey;
+      if (seenKeys.has("slug:" + sKey)) continue;
+      if (labelKey && seenKeys.has("lbl:" + labelKey)) continue;
+      seenKeys.add("slug:" + sKey);
+      if (labelKey) seenKeys.add("lbl:" + labelKey);
       uniqueSections.push(item);
     }
     return uniqueSections;
@@ -318,8 +330,14 @@ function AddNumberInner() {
       });
     }
 
-    // kept libSubs merged with cmsSubSections
+    // kept libSubs merged with cmsSubSections (strictly scoped to resolvedCategory)
+    const isVehicleCtx = ["vehicle", "vehicles", "nattu-vandi", "nattu_vandi"].includes(String(resolvedCategory || "").toLowerCase());
     for (const s of cmsSubSections) {
+      const cmsParent = String(s?.parentSlug || "").toLowerCase();
+      const parentMatches = cmsParent
+        ? (cmsParent === String(resolvedCategory || "").toLowerCase() || (isVehicleCtx && ["vehicle", "vehicles", "nattu-vandi", "nattu_vandi"].includes(cmsParent)))
+        : isVehicleCtx;
+      if (!parentMatches) continue;
       if (!s?.slug || hiddenSlugs.includes(s.slug)) continue;
       const isSchoolItem = s.slug === "school" || s.slug === "schools" || /\bschool\b|വിദ്യാലയം/i.test(`${s.slug} ${s.title ?? ""} ${s.titleMl ?? ""}`); if (resolvedCategory === "shop" && isSchoolItem) continue;
       const ov = overrides[s.slug];
@@ -566,40 +584,49 @@ function AddNumberInner() {
                   className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900"
                 >
                   {(() => {
-  const seen = new Set<string>();
+  const seenSlugs = new Set<string>();
+  const seenLabels = new Set<string>();
   const opts: Array<{ value: string; label: string }> = [];
+  const norm = (v: string) =>
+    String(v || "")
+      .trim()
+      .toLowerCase()
+      .replace(/traveler/g, "traveller")
+      .replace(/taxi/g, "car");
+  const addOpt = (rawSlug: string, label: string) => {
+    const slug = String(rawSlug || "").trim();
+    if (!slug) return;
+    const kSlug = norm(slug);
+    const kLbl = String(label || "").trim().toLowerCase().replace(/\s+/g, " ");
+    if (seenSlugs.has(kSlug) || (kLbl && seenLabels.has(kLbl))) return;
+    seenSlugs.add(kSlug);
+    if (kLbl) seenLabels.add(kLbl);
+    opts.push({ value: slug, label });
+  };
   for (const cat of CATEGORIES) {
-    const key = String(cat.slug || "").toLowerCase();
-    if (!seen.has(key)) {
-      seen.add(key);
-      opts.push({ value: cat.slug, label: `${cat.name} (${cat.malayalam})` });
-    }
+    addOpt(cat.slug, `${cat.name} (${cat.malayalam})`);
   }
-    for (const cms of cmsSubSections) {
+  for (const cms of cmsSubSections) {
     const slug = String(cms?.slug || "").toLowerCase();
     const parent = String(cms?.parentSlug || "").toLowerCase();
-    const isDefault = ["auto", "car", "taxi", "goods", "traveler", "traveller", "bus"].includes(slug);
-    const isVehicleCms =
-      parent === "vehicle" ||
-      parent === "vehicles" ||
-      parent === "nattu-vandi" ||
-      parent === "nattu_vandi" ||
+    const isVehCms =
+      ["vehicle", "vehicles", "nattu-vandi", "nattu_vandi"].includes(parent) ||
       slug.includes("driving-school") ||
       slug.includes("other-heavy");
-    if (!slug || isDefault || !isVehicleCms || seen.has(slug)) continue;
+    if (!isVehCms) continue;
     const labelMl = cms?.titleMl || cms?.title || cms?.slug;
     const labelEn = cms?.title || cms?.slug;
-    seen.add(slug);
-    opts.push({ value: cms.slug, label: `${labelMl} (${labelEn})` });
+    addOpt(cms.slug, `${labelMl} (${labelEn})`);
   }
   for (const sub of availableSubs) {
     const slug = String(sub.slug || "").toLowerCase();
     const parent = String(sub.parentCategory || "").toLowerCase();
-    const isVeh = parent === "vehicle" || parent === "vehicles" || parent === "nattu-vandi" || slug.includes("driving-school") || slug.includes("other-heavy");
-    if (isVeh && !seen.has(slug)) {
-      seen.add(slug);
-      opts.push({ value: sub.slug, label: `${sub.malayalam || sub.name} (${sub.name})` });
-    }
+    const isVeh =
+      ["vehicle", "vehicles", "nattu-vandi", "nattu_vandi"].includes(parent) ||
+      slug.includes("driving-school") ||
+      slug.includes("other-heavy");
+    if (!isVeh) continue;
+    addOpt(sub.slug, `${sub.malayalam || sub.name} (${sub.name})`);
   }
   return opts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>);
 })()}
