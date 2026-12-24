@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -318,9 +318,7 @@ function AddNumberInner() {
       });
     }
 
-    if (cmsSubSections.length > 0 && resolvedCategory !== "shop" && resolvedCategory !== "service") {
-      map.clear();
-    }
+    // Keep default/lib sub-sections and merge CMS sub-sections
     for (const s of cmsSubSections) {
       if (!s?.slug || hiddenSlugs.includes(s.slug)) continue;
       const isSchoolItem = s.slug === "school" || s.slug === "schools" || /\bschool\b|വിദ്യാലയം/i.test(`${s.slug} ${s.title ?? ""} ${s.titleMl ?? ""}`); if (resolvedCategory === "shop" && isSchoolItem) continue;
@@ -493,7 +491,7 @@ function AddNumberInner() {
                 ? "bg-emerald-700 text-white shadow-xs"
                 : "text-slate-700 hover:bg-slate-100"
             }`}
-          >വാഹനം / നാട്ടുവണ്ടി</button>
+          >പൊതു നമ്പർ / സ്ഥാപനം</button>
           <button
             type="button"
             onClick={() => setEntryMode("vehicle")}
@@ -502,7 +500,7 @@ function AddNumberInner() {
                 ? "bg-emerald-700 text-white shadow-xs"
                 : "text-slate-700 hover:bg-slate-100"
             }`}
-          >പൊതു നമ്പർ / സ്ഥാപനം</button>
+          >വാഹനം / നാട്ടുവണ്ടി</button>
         </div>
 
         <form
