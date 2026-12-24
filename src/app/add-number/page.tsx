@@ -221,25 +221,13 @@ function AddNumberInner() {
       });
     }
 
-        const seenKeys = new Set<string>();
-    const uniqueSections: SubCategoryMeta[] = [];
-    const normSlug = (v: string) =>
-      String(v || "")
-        .trim()
-        .toLowerCase()
-        .replace(/^nattu[-_]?vandi[-_]?/, "")
-        .replace(/traveler/g, "traveller")
-        .replace(/schools?$/, "school");
-    for (const item of map.values()) {
-      const sKey = normSlug(item.slug);
-      const mlKey = String(item.malayalam || "").trim().toLowerCase().replace(/\s+/g, " ");
-      const enKey = String(item.name || "").trim().toLowerCase().replace(/\s+/g, " ");
-      const labelKey = mlKey || enKey;
-      if (seenKeys.has("slug:" + sKey)) continue;
-      if (labelKey && seenKeys.has("lbl:" + labelKey)) continue;
-      seenKeys.add("slug:" + sKey);
-      if (labelKey) seenKeys.add("lbl:" + labelKey);
-      uniqueSections.push(item);
+    const seen = new Set<string>();
+    const uniqueSections: Array<{ slug: string; title: string; malayalam: string; emoji: string; categories: string[] }> = [];
+    for (const sec of sections) {
+      const key = `${sec.slug}|${sec.title}|${sec.malayalam}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      uniqueSections.push(sec);
     }
     return uniqueSections;
   }, [customSections, dbSections, hiddenSlugs, overrides]);
