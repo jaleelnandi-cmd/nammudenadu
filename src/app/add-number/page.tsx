@@ -487,7 +487,7 @@ function AddNumberInner() {
         <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
           <button
             type="button"
-            onClick={() => setEntryMode("directory")}
+            onClick={() => setEntryMode("vehicle")}
             className={`rounded-xl px-3 py-2 text-xs font-extrabold transition ${
               entryMode === "directory"
                 ? "bg-emerald-700 text-white shadow-xs"
@@ -496,7 +496,7 @@ function AddNumberInner() {
           >വാഹനം / നാട്ടുവണ്ടി</button>
           <button
             type="button"
-            onClick={() => setEntryMode("vehicle")}
+            onClick={() => setEntryMode("directory")}
             className={`rounded-xl px-3 py-2 text-xs font-extrabold transition ${
               entryMode === "vehicle"
                 ? "bg-emerald-700 text-white shadow-xs"
@@ -567,7 +567,24 @@ function AddNumberInner() {
                   onChange={(e) => setVehicleCategory(e.target.value)}
                   className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900"
                 >
-                  {CATEGORIES.map((cat) => (
+                  {availableSubs
+  .filter((sub) => {
+    const slug = String(sub.slug || "").toLowerCase();
+    const parent = String(sub.parentCategory || "").toLowerCase();
+    const isDefault = ["auto", "car", "taxi", "goods", "traveler", "traveller", "bus"].includes(slug);
+    const isVehicleSub =
+      parent === "vehicle" ||
+      parent === "vehicles" ||
+      slug.includes("driving-school") ||
+      slug.includes("other-heavy");
+    return !isDefault && isVehicleSub;
+  })
+  .map((sub) => (
+    <option key={sub.slug} value={sub.slug}>
+      {sub.malayalam || sub.name} ({sub.name})
+    </option>
+  ))}
+{CATEGORIES.map((cat) => (
                     <option key={cat.slug} value={cat.slug}>
                       {cat.name} ({cat.malayalam})
                     </option>
