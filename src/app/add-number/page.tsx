@@ -575,6 +575,14 @@ function AddNumberInner() {
       opts.push({ value: cat.slug, label: `${cat.name} (${cat.malayalam})` });
     }
   }
+  for (const cms of cmsSubSections) {
+    const slug = String(cms?.slug || "").toLowerCase();
+    if (!slug || seen.has(slug)) continue;
+    const labelMl = cms?.titleMl || cms?.title || cms?.slug;
+    const labelEn = cms?.title || cms?.slug;
+    seen.add(slug);
+    opts.push({ value: cms.slug, label: `${labelMl} (${labelEn})` });
+  }
   for (const sub of availableSubs) {
     const slug = String(sub.slug || "").toLowerCase();
     const parent = String(sub.parentCategory || "").toLowerCase();
