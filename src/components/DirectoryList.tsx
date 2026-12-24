@@ -389,6 +389,20 @@ export function DirectoryList({
     }
 
     const knownMap = new Map<string, SubCategoryMeta>();
+
+    if (section.slug === "vehicles" || section.slug === "nattu-vandi") {
+      const defaultVehicles: SubCategoryMeta[] = [
+        { slug: "auto", parentCategory: section.slug, name: "Auto", malayalam: "ഓട്ടോ", emoji: "", badgeClass: "bg-amber-100 text-amber-800 ring-amber-200" },
+        { slug: "car", parentCategory: section.slug, name: "Car / Taxi", malayalam: "കാർ / ടാക്സി", emoji: "", badgeClass: "bg-sky-100 text-sky-800 ring-sky-200" },
+        { slug: "goods", parentCategory: section.slug, name: "Goods Vehicle", malayalam: "ഗുഡ്സ് വാഹനം", emoji: "", badgeClass: "bg-emerald-100 text-emerald-800 ring-emerald-200" },
+        { slug: "traveller", parentCategory: section.slug, name: "Traveller", malayalam: "ട്രാവലർ", emoji: "", badgeClass: "bg-violet-100 text-violet-800 ring-violet-200" },
+        { slug: "bus", parentCategory: section.slug, name: "Tourist Bus", malayalam: "ടൂറിസ്റ്റ് ബസ്", emoji: "", badgeClass: "bg-rose-100 text-rose-800 ring-rose-200" },
+      ];
+      for (const dv of defaultVehicles) {
+        knownMap.set(dv.slug, dv);
+      }
+    }
+
     for (const s of subCategories) {
       knownMap.set(s.slug, s);
     }
