@@ -540,7 +540,7 @@ function AddNumberInner() {
                 >
                   {mergedSections.map((sec) => (
                     <option key={sec.slug} value={sec.slug}>
-                      {sec.malayalam} ({(sec as { title?: string; name?: string }).title || (sec as { name?: string }).name || ""})
+                      {(sec as { titleMl?: string; malayalam?: string; title?: string }).titleMl || (sec as { malayalam?: string }).malayalam || (sec as { title?: string }).title || sec.slug} ({(sec as { title?: string; name?: string }).title || (sec as { name?: string }).name || ""})
                     </option>
                   ))}
                 </select>
