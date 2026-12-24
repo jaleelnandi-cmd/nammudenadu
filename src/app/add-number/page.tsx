@@ -318,9 +318,7 @@ function AddNumberInner() {
       });
     }
 
-    if (cmsSubSections.length > 0 && resolvedCategory !== "shop" && resolvedCategory !== "service") {
-      map.clear();
-    }
+    // kept libSubs merged with cmsSubSections
     for (const s of cmsSubSections) {
       if (!s?.slug || hiddenSlugs.includes(s.slug)) continue;
       const isSchoolItem = s.slug === "school" || s.slug === "schools" || /\bschool\b|വിദ്യാലയം/i.test(`${s.slug} ${s.title ?? ""} ${s.titleMl ?? ""}`); if (resolvedCategory === "shop" && isSchoolItem) continue;
@@ -567,24 +565,7 @@ function AddNumberInner() {
                   onChange={(e) => setVehicleCategory(e.target.value)}
                   className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900"
                 >
-                  {availableSubs
-  .filter((sub) => {
-    const slug = String(sub.slug || "").toLowerCase();
-    const parent = String(sub.parentCategory || "").toLowerCase();
-    const isDefault = ["auto", "car", "taxi", "goods", "traveler", "traveller", "bus"].includes(slug);
-    const isVehicleSub =
-      parent === "vehicle" ||
-      parent === "vehicles" ||
-      slug.includes("driving-school") ||
-      slug.includes("other-heavy");
-    return !isDefault && isVehicleSub;
-  })
-  .map((sub) => (
-    <option key={sub.slug} value={sub.slug}>
-      {sub.malayalam || sub.name} ({sub.name})
-    </option>
-  ))}
-{(() => {
+                  {(() => {
   const seen = new Set<string>();
   const opts: Array<{ value: string; label: string }> = [];
   for (const cat of CATEGORIES) {

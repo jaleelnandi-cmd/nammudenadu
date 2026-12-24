@@ -184,13 +184,31 @@ export function ListingManager({
 
   const subSectionsForSelected = useMemo(() => {
     if (selectedSection === "all") return [];
-    return sections.filter(
-      (s) =>
-        Boolean(s.parentSlug) &&
-        slugMatches(s.parentSlug, selectedSection) &&
-        s.slug !== selectedSection &&
-        s.isActive !== false,
+    const dbSubs = sections.filter(
+      (sec) =>
+        Boolean(sec.parentSlug) &&
+        slugMatches(sec.parentSlug, selectedSection) &&
+        sec.slug !== selectedSection &&
+        sec.isActive !== false,
     );
+
+    const isVehicleSelected = ["vehicles", "vehicle", "nattu-vandi", "nattu_vandi"].includes(
+      String(selectedSection || "").toLowerCase(),
+    );
+    if (!isVehicleSelected) return dbSubs;
+
+    const fallbackVehicles: SectionRecord[] = [
+      { id: -101, slug: "auto", parentSlug: selectedSection, title: "Auto", titleMl: "ഓട്ടോ", emoji: "", isTownSpecific: true, sortOrder: 1, isActive: true },
+      { id: -102, slug: "car", parentSlug: selectedSection, title: "Car", titleMl: "കാർ", emoji: "", isTownSpecific: true, sortOrder: 2, isActive: true },
+      { id: -103, slug: "goods", parentSlug: selectedSection, title: "Goods Vehicle", titleMl: "ഗുഡ്സ് വെഹിക്കിൾ", emoji: "", isTownSpecific: true, sortOrder: 3, isActive: true },
+      { id: -104, slug: "traveller", parentSlug: selectedSection, title: "Traveller", titleMl: "ട്രാവലർ", emoji: "", isTownSpecific: true, sortOrder: 4, isActive: true },
+      { id: -105, slug: "bus", parentSlug: selectedSection, title: "Bus", titleMl: "ബസ്", emoji: "", isTownSpecific: true, sortOrder: 5, isActive: true },
+    ];
+
+    const map = new Map<string, SectionRecord>();
+    for (const fv of fallbackVehicles) map.set(fv.slug.toLowerCase(), fv);
+    for (const ds of dbSubs) map.set(ds.slug.toLowerCase(), ds);
+    return Array.from(map.values());
   }, [sections, selectedSection]);
 
   const allItems = listings ?? [];
