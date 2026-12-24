@@ -489,7 +489,7 @@ function AddNumberInner() {
             type="button"
             onClick={() => setEntryMode("vehicle")}
             className={`rounded-xl px-3 py-2 text-xs font-extrabold transition ${
-              entryMode === "directory"
+              entryMode === "vehicle"
                 ? "bg-emerald-700 text-white shadow-xs"
                 : "text-slate-700 hover:bg-slate-100"
             }`}
@@ -498,7 +498,7 @@ function AddNumberInner() {
             type="button"
             onClick={() => setEntryMode("directory")}
             className={`rounded-xl px-3 py-2 text-xs font-extrabold transition ${
-              entryMode === "vehicle"
+              entryMode === "directory"
                 ? "bg-emerald-700 text-white shadow-xs"
                 : "text-slate-700 hover:bg-slate-100"
             }`}
@@ -584,11 +584,27 @@ function AddNumberInner() {
       {sub.malayalam || sub.name} ({sub.name})
     </option>
   ))}
-{CATEGORIES.map((cat) => (
-                    <option key={cat.slug} value={cat.slug}>
-                      {cat.name} ({cat.malayalam})
-                    </option>
-                  ))}
+{(() => {
+  const seen = new Set<string>();
+  const opts: Array<{ value: string; label: string }> = [];
+  for (const cat of CATEGORIES) {
+    const key = String(cat.slug || "").toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      opts.push({ value: cat.slug, label: `${cat.name} (${cat.malayalam})` });
+    }
+  }
+  for (const sub of availableSubs) {
+    const slug = String(sub.slug || "").toLowerCase();
+    const parent = String(sub.parentCategory || "").toLowerCase();
+    const isVeh = parent === "vehicle" || parent === "vehicles" || parent === "nattu-vandi" || slug.includes("driving-school") || slug.includes("other-heavy");
+    if (isVeh && !seen.has(slug)) {
+      seen.add(slug);
+      opts.push({ value: sub.slug, label: `${sub.malayalam || sub.name} (${sub.name})` });
+    }
+  }
+  return opts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>);
+})()}
                 </select>
               </div>
 

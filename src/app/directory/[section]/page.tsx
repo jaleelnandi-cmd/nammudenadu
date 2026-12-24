@@ -92,12 +92,17 @@ export default async function DirectorySectionPage({
     (s) => s.parentSlug && parentSet.has(s.parentSlug.trim().toLowerCase()),
   );
 
-  const subSections: SubSectionItem[] =
-    dbSubSections.length > 0
-      ? dbSubSections
-      : isVehicleSection
-        ? VEHICLE_FALLBACK_SUBSECTIONS
-        : [];
+  const subSections: SubSectionItem[] = (() => {
+    if (!isVehicleSection) return dbSubSections;
+    const map = new Map<string, SubSectionItem>();
+    for (const item of VEHICLE_FALLBACK_SUBSECTIONS) {
+      map.set(item.slug.toLowerCase(), item);
+    }
+    for (const item of dbSubSections) {
+      map.set(item.slug.toLowerCase(), item);
+    }
+    return Array.from(map.values());
+  })();
 
   const allActive = await db
     .select()
