@@ -575,9 +575,18 @@ function AddNumberInner() {
       opts.push({ value: cat.slug, label: `${cat.name} (${cat.malayalam})` });
     }
   }
-  for (const cms of cmsSubSections) {
+    for (const cms of cmsSubSections) {
     const slug = String(cms?.slug || "").toLowerCase();
-    if (!slug || seen.has(slug)) continue;
+    const parent = String(cms?.parentSlug || cms?.parentCategory || "").toLowerCase();
+    const isDefault = ["auto", "car", "taxi", "goods", "traveler", "traveller", "bus"].includes(slug);
+    const isVehicleCms =
+      parent === "vehicle" ||
+      parent === "vehicles" ||
+      parent === "nattu-vandi" ||
+      parent === "nattu_vandi" ||
+      slug.includes("driving-school") ||
+      slug.includes("other-heavy");
+    if (!slug || isDefault || !isVehicleCms || seen.has(slug)) continue;
     const labelMl = cms?.titleMl || cms?.title || cms?.slug;
     const labelEn = cms?.title || cms?.slug;
     seen.add(slug);
