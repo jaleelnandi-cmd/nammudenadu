@@ -222,9 +222,9 @@ function AddNumberInner() {
     }
 
     const seen = new Set<string>();
-    const uniqueSections: Array<{ slug: string; title: string; malayalam: string; emoji: string; categories: string[] }> = [];
-    for (const sec of sections) {
-      const key = `${sec.slug}|${sec.title}|${sec.malayalam}`;
+    const uniqueSections: DbSectionRow[] = [];
+    for (const sec of dbSections) {
+      const key = `${sec.slug}|${sec.title ?? ""}|${sec.titleMl ?? ""}`;
       if (seen.has(key)) continue;
       seen.add(key);
       uniqueSections.push(sec);
