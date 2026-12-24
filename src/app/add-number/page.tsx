@@ -577,7 +577,7 @@ function AddNumberInner() {
   }
     for (const cms of cmsSubSections) {
     const slug = String(cms?.slug || "").toLowerCase();
-    const parent = String(cms?.parentSlug || cms?.parentCategory || "").toLowerCase();
+    const parent = String(cms?.parentSlug || "").toLowerCase();
     const isDefault = ["auto", "car", "taxi", "goods", "traveler", "traveller", "bus"].includes(slug);
     const isVehicleCms =
       parent === "vehicle" ||
