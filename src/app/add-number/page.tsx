@@ -263,7 +263,7 @@ function AddNumberInner() {
     if (secSlug === "services") return "service";
     if (secSlug === "hotels") return "hotel";
     if (secSlug === "hospitals") return "hospital";
-    return activeSection?.categories?.[0] || secSlug;
+    return (activeSection as { categories?: string[] } | undefined)?.categories?.[0] || secSlug;
   }, [activeSection, sectionSlug]);
 
   const [cmsSubSections, setCmsSubSections] = useState<
@@ -552,7 +552,7 @@ function AddNumberInner() {
                 >
                   {mergedSections.map((sec) => (
                     <option key={sec.slug} value={sec.slug}>
-                      {sec.malayalam} ({sec.title})
+                      {sec.malayalam} ({(sec as { title?: string; name?: string }).title || (sec as { name?: string }).name || ""})
                     </option>
                   ))}
                 </select>
