@@ -487,14 +487,13 @@ function AddNumberInner() {
             type="button"
             onClick={() => setEntryMode("directory")}
             className={`rounded-xl px-3 py-2 text-xs font-extrabold transition ${
-              entryMode === "directory"
-                ? "bg-emerald-700 text-white shadow-xs"
+              entryMode === "vehicle" ? "bg-emerald-700 text-white shadow-xs"
                 : "text-slate-700 hover:bg-slate-100"
             }`}
           >പൊതു നമ്പർ / സ്ഥാപനം</button>
           <button
             type="button"
-            onClick={() => setEntryMode("vehicle")}
+            onClick={() => setEntryMode("directory")}
             className={`rounded-xl px-3 py-2 text-xs font-extrabold transition ${
               entryMode === "vehicle"
                 ? "bg-emerald-700 text-white shadow-xs"
@@ -519,7 +518,7 @@ function AddNumberInner() {
             </div>
           ) : null}
 
-          {entryMode === "directory" ? (
+          {entryMode === "vehicle" ? (
             <>
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">വിഭാഗം (Section)</label>
@@ -570,7 +569,7 @@ function AddNumberInner() {
                       {cat.name} ({cat.malayalam})
                     </option>
                   ))}
-                </select>
+                {availableSubs.filter((s) => !["auto","goods","traveler","bus","car"].includes(s.slug)).map((s) => (<option key={s.slug} value={s.slug}>{s.malayalam || s.name} ({s.name})</option>))}</select>
               </div>
 
               <div>
@@ -631,7 +630,7 @@ function AddNumberInner() {
             </select>
           </div>
 
-          {entryMode === "directory" ? (
+          {entryMode === "vehicle" ? (
             <>
               <label className="flex items-center gap-2 text-xs font-bold text-slate-700">
                 <input
