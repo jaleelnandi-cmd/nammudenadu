@@ -523,7 +523,7 @@ function AddNumberInner() {
                   }}
                   className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900"
                 >
-                  {mergedSections.map((sec) => (
+                  {(cmsMainSections.length > 0 ? cmsMainSections.map((m, i) => ({ id: i + 1, slug: m.slug, title: m.title, titleMl: m.titleMl || m.title, parentSlug: null, emoji: m.emoji || "", isTownSpecific: Boolean(m.isTownSpecific), sortOrder: i + 1, isActive: true })) : mergedSections).map((sec) => (
                     <option key={sec.slug} value={sec.slug}>
                       {(sec as { titleMl?: string; malayalam?: string; title?: string }).titleMl || (sec as { malayalam?: string }).malayalam || (sec as { title?: string }).title || sec.slug} ({(sec as { title?: string; name?: string }).title || (sec as { name?: string }).name || ""})
                     </option>
@@ -600,6 +600,14 @@ function AddNumberInner() {
       slug.includes("other-heavy");
     if (!isVeh) continue;
     addOpt(sub.slug, `${sub.malayalam || sub.name} (${sub.name})`);
+  }
+  
+  for (const cms of cmsSubSections) {
+    const slug = String(cms?.slug || "").trim();
+    if (!slug || ["vehicles", "vehicle", "nattu-vandi", "nattu_vandi"].includes(slug.toLowerCase())) continue;
+    const key = slug.toLowerCase().replace(/_/g, "-");
+    if (opts.some((o) => o.value.toLowerCase().replace(/_/g, "-") === key)) continue;
+    opts.push({ value: slug, label: `${cms.titleMl || cms.title || slug} (${cms.title || slug})` });
   }
   return opts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>);
 })()}
