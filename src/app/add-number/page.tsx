@@ -514,52 +514,8 @@ function AddNumberInner() {
 
           {entryMode === "directory" ? (
             <>
-              <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">വിഭാഗം (Section)</label>
-                <select
-                  value={activeSection?.slug || sectionSlug}
-                  onChange={(e) => {
-                    const nextSec = e.target.value;
-                    setSectionSlug(nextSec);
-                    setSubCategory("");
-                  }}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900"
-                >
-                  {mergedSections.map((sec) => (
-                    <option key={sec.slug} value={sec.slug}>
-                      {(sec as { titleMl?: string; malayalam?: string; title?: string }).titleMl || (sec as { malayalam?: string }).malayalam || (sec as { title?: string }).title || sec.slug} ({(sec as { title?: string; name?: string }).title || (sec as { name?: string }).name || ""})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">ഉപവിഭാഗം (Sub-Section)</label>
-                <select
-                  value={subCategory}
-                  onChange={(e) => setSubCategory(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900"
-                >
-                  <option value="">-- ഉപവിഭാഗം തിരഞ്ഞെടുക്കുക --</option>
-                  {availableSubs.map((sub) => (
-                    <option key={sub.slug} value={sub.slug}>
-                      {sub.malayalam} ({sub.name})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </>
-          ) : (
-            <>
-              <div id="suggestedVehicleType-input">
-  <label className="mb-1 block text-xs font-bold text-slate-700">Suggested Vehicle Section (??? ???? ????????????????)</label>
-  <input
-    type="text"
-    value={suggestedVehicleType}
-    onChange={(e) => setSuggestedVehicleType(e.target.value)}
-    placeholder="Auto, Car/Taxi, Goods, Bus, Driving School"
-    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900"
-  />
+              <div id="hidden-legacy-sec-subs" className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-slate-700">
+  <span className="font-bold text-emerald-900">Section Routing:</span> ????????? ??????? ??? ?????????? / ???-???????? ????????????? ?????? ???????; ?????? ?????? ????????????? ?????? ??????? ???????.
 </div>
 
               <div>
@@ -640,11 +596,11 @@ function AddNumberInner() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">കുറിപ്പുകൾ (Section / Sub-Section to add)</label>
+                <label className="mb-1 block text-xs font-bold text-slate-700">കുറിപ്പുകൾ (ഏത് വിഭാഗത്തിലേക്ക് ചേർക്കണം?)</label>
                 <Input
                   value={suggestedSection || notes}
   onChange={(e) => { setSuggestedSection(e.target.value); setNotes(e.target.value); }}
-                  placeholder="സ്ഥലം / ലാൻഡ്‌മാർക്ക്"
+                  placeholder="ഉദാ: കടകൾ, ഹോസ്പിറ്റർ, സർവീസ് / Sub-Section"
                 />
               </div>
             </>
