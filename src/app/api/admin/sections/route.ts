@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { db } from "@/db";
 import { directorySections } from "@/db/schema";
+import { CATEGORIES } from "@/lib/categories";
 import { ApiError, handleApiError, ok, parseJson } from "@/lib/api";
 import { requireAdmin } from "@/lib/guards";
 
@@ -51,7 +52,32 @@ function toSlug(raw: string): string {
   return cleaned || "sec_" + Date.now().toString(36);
 }
 
+
+async function ensureDefaultVehicleSections() {
+  const existing = await db
+    .select({ slug: directorySections.slug })
+    .from(directorySections)
+    .where(eq(directorySections.parentSlug, "vehicles"));
+  const have = new Set(existing.map((r) => r.slug.toLowerCase()));
+  for (let i = 0; i < CATEGORIES.length; i++) {
+    const c = CATEGORIES[i];
+    const slug = c.slug === "goods" ? "goods-vehicle" : c.slug;
+    if (have.has(slug) || have.has(c.slug)) continue;
+    await db.insert(directorySections).values({
+      slug,
+      title: c.name,
+      titleMl: c.malayalam,
+      parentSlug: "vehicles",
+      emoji: "",
+      isTownSpecific: false,
+      sortOrder: i + 1,
+      isActive: true,
+    }).onConflictDoNothing();
+  }
+}
+
 export async function GET() {
+    await ensureDefaultVehicleSections();
   try {
     await requireAdmin();
     const rows = await db
