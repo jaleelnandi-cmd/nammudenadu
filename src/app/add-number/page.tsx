@@ -167,57 +167,69 @@ function AddNumberInner() {
   }, [initialTown]);
 
   const mergedSections = useMemo(() => {
-
-  
-      const EXCLUDED_MAIN_SLUGS = new Set(["school","bakery","garments","hardware","stationery","supermarket","medical","hair_salon_beauty_parlor","flour_mill","fish_meat_chicken","other_shop","workshop","places_of_worship","places-of-worship"]);
-    const map = new Map<
-      string,
-      {
-        slug: string;
-        title: string;
-        malayalam: string;
-        emoji: string;
-        categories: string[];
-      }
-    >();
-
-    for (const s of DIRECTORY_SECTIONS) {
-      if (hiddenSlugs.includes(s.slug)) continue; if (EXCLUDED_MAIN_SLUGS.has(s.slug)) continue;
-      const ov = overrides[s.slug];
-      map.set(s.slug, {
-        slug: s.slug,
-        title: ov?.name || s.title,
-        malayalam: ov?.malayalam ?? s.malayalam,
-        emoji: ov?.emoji || s.emoji,
-        categories: s.categories,
-      });
-    }
-
+    const MAIN_SLUGS = new Set([
+      "shop", "shops",
+      "vehicles", "vehicle", "nattu-vandi", "nattu_vandi",
+      "service", "services",
+      "emergency",
+      "hospital", "hospitals",
+      "government",
+      "school", "schools",
+      "hotel", "hotels",
+      "palliative-care", "palliative_care",
+      "places-of-worship", "places_of_worship",
+      "homemade-products", "homemade_products",
+      "community-group", "community_group",
+      "public-representatives", "public_representatives",
+      "institutions-banks-finance", "institutions_banks_finance",
+      "art-sports-entertainment", "art_sports_entertainment",
+    ]);
+    const SUB_LIKE_SLUGS = new Set([
+      "bakery", "garments", "hardware", "stationery", "supermarket",
+      "medical", "hair_salon_beauty_parlor", "flour_mill", "fish_meat_chicken",
+      "other_shop", "workshop", "madrasa", "private_hospital", "govt_hospital",
+      "pharmacy", "lab", "generic_medicine", "other_heavy", "other-heavy",
+      "driving-school", "driving_schools", "computer_printer", "restaurants",
+      "financial_services", "college", "tuition", "anganwadi", "nursery",
+    ]);
+    const map = new Map<string, DbSectionRow>();
+    const normSlug = (raw: string) => {
+      const k = String(raw || "").trim().toLowerCase().replace(/_/g, "-");
+      if (k === "shops") return "shop";
+      if (k === "services") return "service";
+      if (k === "hospitals") return "hospital";
+      if (k === "schools") return "school";
+      if (k === "hotels") return "hotel";
+      if (k === "vehicle" || k === "nattu-vandi") return "vehicles";
+      return k;
+    };
     for (const row of dbSections) {
-      if (row.parentSlug) continue;
-      if (hiddenSlugs.includes(row.slug)) continue; if (EXCLUDED_MAIN_SLUGS.has(row.slug)) continue;
+      if (!row?.slug || row.parentSlug) continue;
+      const rawSlug = String(row.slug).trim().toLowerCase();
+      if (hiddenSlugs.includes(rawSlug)) continue;
+      if (SUB_LIKE_SLUGS.has(rawSlug)) continue;
+      const key = normSlug(rawSlug);
+      if (!MAIN_SLUGS.has(key) && !MAIN_SLUGS.has(rawSlug)) continue;
       const ov = overrides[row.slug];
-      const existing = map.get(row.slug);
-      map.set(row.slug, {
-        slug: row.slug,
-        title: ov?.name || row.title || existing?.title || row.slug,
-        malayalam: ov?.malayalam ?? row.titleMl ?? existing?.malayalam ?? row.title ?? row.slug,
-        emoji: "",
-        categories: existing?.categories?.length ? existing.categories : [row.slug],
-      });
+      const existing = map.get(key);
+      if (!existing || key === rawSlug) {
+        map.set(key, {
+          ...row,
+          title: ov?.name || row.title,
+          titleMl: ov?.malayalam ?? row.titleMl,
+          emoji: ov?.emoji || row.emoji,
+        });
+      }
     }
-
-    // skipped local customSections in favor of unified DB/CMS
-
-    const seen = new Set<string>();
-    const uniqueSections: DbSectionRow[] = [];
-    for (const sec of dbSections) {
-      const key = `${sec.slug}|${sec.title ?? ""}|${sec.titleMl ?? ""}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      uniqueSections.push(sec);
+    const seenTitles = new Set<string>();
+    const out: DbSectionRow[] = [];
+    for (const item of map.values()) {
+      const tKey = String(item.titleMl || item.title || "").trim().toLowerCase().replace(/\s+/g, " ");
+      if (tKey && seenTitles.has(tKey)) continue;
+      if (tKey) seenTitles.add(tKey);
+      out.push(item);
     }
-    return uniqueSections;
+    return out;
   }, [customSections, dbSections, hiddenSlugs, overrides]);
 
   const activeSection = useMemo(() => {
