@@ -254,6 +254,9 @@ function AddNumberInner() {
     return (activeSection as { categories?: string[] } | undefined)?.categories?.[0] || secSlug;
   }, [activeSection, sectionSlug]);
 
+  const [cmsMainSections, setCmsMainSections] = useState<
+    Array<{ slug: string; title: string; titleMl: string; emoji?: string; isTownSpecific?: boolean; addHref?: string }>
+  >([]);
   const [cmsSubSections, setCmsSubSections] = useState<
     Array<{
       slug: string;
@@ -273,6 +276,9 @@ function AddNumberInner() {
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!active) return;
+        if (data?.ok && Array.isArray(data.mainSections)) {
+          setCmsMainSections(data.mainSections);
+        }
         if (data?.ok && Array.isArray(data.subSections)) {
           setCmsSubSections(data.subSections);
         } else {
