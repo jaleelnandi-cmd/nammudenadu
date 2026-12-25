@@ -512,8 +512,20 @@ function AddNumberInner() {
             </div>
           ) : null}
 
-          {entryMode === "directory" && (
+          {entryMode === "vehicle" && (
             <>
+              <div id="vehicle-section-question">
+                <label className="mb-1 block text-xs font-bold text-slate-700">
+                  ഏത് വാഹന വിഭാഗത്തിലേക്ക്? (Vehicle Section)
+                </label>
+                <input
+                  type="text"
+                  value={suggestedVehicleType}
+                  onChange={(e) => setSuggestedVehicleType(e.target.value)}
+                  placeholder="ഉദാ: ഓട്ടോ, കാർ/ടാക്സി, ഗുഡ്സ്, ബസ്"
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900"
+                />
+              </div>
               <div id="hidden-legacy-sec-subs" className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-slate-700"><span className="font-bold text-emerald-900">Section Routing:</span> താഴെയുള്ള ബോക്സിൽ ഏത് വിഭാഗത്തിൽ / സബ്-സെക്ഷനിൽ ചേർക്കണമെന്ന് ടൈപ്പ് ചെയ്യുക; അഡ്മിൻ ശരിയായ സെക്ഷനിലേക്ക് മാറ്റി അപ്രൂവ് ചെയ്യും.</div>
 
               <div>
