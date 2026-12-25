@@ -595,6 +595,19 @@ function AddNumberInner() {
     if (!isVeh) continue;
     addOpt(sub.slug, `${sub.malayalam || sub.name} (${sub.name})`);
   }
+  // append-vehicle-cms-subs
+  const vehParents = new Set(["vehicle", "vehicles", "nattu-vandi", "nattu_vandi"]);
+  for (const cms of cmsSubSections) {
+    const parent = String(cms?.parentSlug || "").trim().toLowerCase();
+    if (!vehParents.has(parent)) continue;
+    const slug = String(cms?.slug || "").trim();
+    if (!slug || vehParents.has(slug.toLowerCase())) continue;
+    const normSlug = slug.toLowerCase().replace(/_/g, "-").replace(/traveler/g, "traveller").replace(/taxi/g, "car");
+    if (opts.some((o) => o.value.toLowerCase().replace(/_/g, "-").replace(/traveler/g, "traveller").replace(/taxi/g, "car") === normSlug)) continue;
+    const labelMl = cms?.titleMl || cms?.title || slug;
+    const labelEn = cms?.title || slug;
+    opts.push({ value: slug, label: `${labelMl} (${labelEn})` });
+  }
   return opts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>);
 })()}
                 </select>
