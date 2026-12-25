@@ -33,6 +33,7 @@ function revalidateCmsRoutes(slug?: string) {
   try {
     revalidatePath("/");
     revalidatePath("/services");
+    revalidatePath("/add-number");
     revalidatePath("/directory/[section]", "page");
     if (slug) {
       revalidatePath(`/directory/${slug}`);
