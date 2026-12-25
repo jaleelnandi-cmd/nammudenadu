@@ -512,7 +512,7 @@ function AddNumberInner() {
             </div>
           ) : null}
 
-          {entryMode === "directory" ? (
+          {entryMode === "directory" && (
             <>
               <div id="hidden-legacy-sec-subs" className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-slate-700"><span className="font-bold text-emerald-900">Section Routing:</span> താഴെയുള്ള ബോക്സിൽ ഏത് വിഭാഗത്തിൽ / സബ്-സെക്ഷനിൽ ചേർക്കണമെന്ന് ടൈപ്പ് ചെയ്യുക; അഡ്മിൻ ശരിയായ സെക്ഷനിലേക്ക് മാറ്റി അപ്രൂവ് ചെയ്യും.</div>
 
@@ -534,7 +534,6 @@ function AddNumberInner() {
                 />
               </div>
             </>
-            : null
           )}
 
           <div>
