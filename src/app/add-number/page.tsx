@@ -105,6 +105,7 @@ function AddNumberInner() {
   const [phone, setPhone] = useState<string>("");
   const [address, setAddress] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
+  const [suggestedSection, setSuggestedSection] = useState<string>("");
 
   const [vehicleCategory, setVehicleCategory] = useState<string>(initialCategory);
   const [vehicleNumber, setVehicleNumber] = useState<string>("KL 56 ");
@@ -427,7 +428,10 @@ function AddNumberInner() {
             subCategory: chosenSub,
             serviceType: chosenSub,
             address: address.trim() || "Nandi Bazar",
-            notes: finalNotes || undefined,
+            notes: [
+            suggestedSection.trim() ? `[SUGGESTED_SECTION: ${suggestedSection.trim()}]` : "",
+            finalNotes || "",
+          ].filter(Boolean).join(" | ") || undefined,
             townId: isGlobal
               ? null
               : townId && !Number.isNaN(Number(townId))
@@ -447,6 +451,7 @@ function AddNumberInner() {
       setPhone("");
       setAddress("");
       setNotes("");
+      setSuggestedSection("");
       setVehicleNumber("KL 56 ");
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "പിശക് സംഭവിച്ചു.");
