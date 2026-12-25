@@ -106,6 +106,7 @@ function AddNumberInner() {
   const [address, setAddress] = useState<string>("");
   const [notes, setNotes] = useState<string>("");
   const [suggestedSection, setSuggestedSection] = useState<string>("");
+  const [suggestedVehicleType, setSuggestedVehicleType] = useState<string>("");
 
   const [vehicleCategory, setVehicleCategory] = useState<string>(initialCategory);
   const [vehicleNumber, setVehicleNumber] = useState<string>("KL 56 ");
@@ -382,7 +383,7 @@ function AddNumberInner() {
       if (entryMode === "vehicle") {
         const vNotes = [
           vehicleCategory ? `[SUB:${vehicleCategory}]` : "",
-          vehicleNotes.trim() || "Available",
+          [suggestedVehicleType.trim() ? `[SUGGESTED_VEHICLE: ${suggestedVehicleType.trim()}]` : "", vehicleNotes.trim() || "Available"].filter(Boolean).join(" | "),
         ]
           .filter(Boolean)
           .join(" ")
@@ -451,6 +452,8 @@ function AddNumberInner() {
       setPhone("");
       setAddress("");
       setNotes("");
+      setSuggestedSection("");
+      setSuggestedVehicleType("");
       setSuggestedSection("");
       setVehicleNumber("KL 56 ");
     } catch (err) {
@@ -548,75 +551,16 @@ function AddNumberInner() {
             </>
           ) : (
             <>
-              <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">വാഹന തരം (Vehicle Type)</label>
-                <select
-                  value={vehicleCategory}
-                  onChange={(e) => setVehicleCategory(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900"
-                >
-                  {(() => {
-  const seenSlugs = new Set<string>();
-  const seenLabels = new Set<string>();
-  const opts: Array<{ value: string; label: string }> = [];
-  const norm = (v: string) =>
-    String(v || "")
-      .trim()
-      .toLowerCase()
-      .replace(/traveler/g, "traveller")
-      .replace(/taxi/g, "car");
-  const addOpt = (rawSlug: string, label: string) => {
-    const slug = String(rawSlug || "").trim();
-    if (!slug) return;
-    const kSlug = norm(slug);
-    const kLbl = String(label || "").trim().toLowerCase().replace(/\s+/g, " ");
-    if (seenSlugs.has(kSlug) || (kLbl && seenLabels.has(kLbl))) return;
-    seenSlugs.add(kSlug);
-    if (kLbl) seenLabels.add(kLbl);
-    opts.push({ value: slug, label });
-  };
-  for (const cat of CATEGORIES) {
-    addOpt(cat.slug, `${cat.name} (${cat.malayalam})`);
-  }
-  for (const cms of cmsSubSections) {
-    const slug = String(cms?.slug || "").toLowerCase();
-    const parent = String(cms?.parentSlug || "").toLowerCase();
-    const isVehCms =
-      ["vehicle", "vehicles", "nattu-vandi", "nattu_vandi"].includes(parent) ||
-      slug.includes("driving-school") ||
-      slug.includes("other-heavy");
-    if (!isVehCms) continue;
-    const labelMl = cms?.titleMl || cms?.title || cms?.slug;
-    const labelEn = cms?.title || cms?.slug;
-    addOpt(cms.slug, `${labelMl} (${labelEn})`);
-  }
-  for (const sub of availableSubs) {
-    const slug = String(sub.slug || "").toLowerCase();
-    const parent = String(sub.parentCategory || "").toLowerCase();
-    const isVeh =
-      ["vehicle", "vehicles", "nattu-vandi", "nattu_vandi"].includes(parent) ||
-      slug.includes("driving-school") ||
-      slug.includes("other-heavy");
-    if (!isVeh) continue;
-    addOpt(sub.slug, `${sub.malayalam || sub.name} (${sub.name})`);
-  }
-  // append-vehicle-cms-subs
-  const vehParents = new Set(["vehicle", "vehicles", "nattu-vandi", "nattu_vandi"]);
-  for (const cms of cmsSubSections) {
-    const parent = String(cms?.parentSlug || "").trim().toLowerCase();
-    if (!vehParents.has(parent)) continue;
-    const slug = String(cms?.slug || "").trim();
-    if (!slug || vehParents.has(slug.toLowerCase())) continue;
-    const normSlug = slug.toLowerCase().replace(/_/g, "-").replace(/traveler/g, "traveller").replace(/taxi/g, "car");
-    if (opts.some((o) => o.value.toLowerCase().replace(/_/g, "-").replace(/traveler/g, "traveller").replace(/taxi/g, "car") === normSlug)) continue;
-    const labelMl = cms?.titleMl || cms?.title || slug;
-    const labelEn = cms?.title || slug;
-    opts.push({ value: slug, label: `${labelMl} (${labelEn})` });
-  }
-  return opts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>);
-})()}
-                </select>
-              </div>
+              <div id="suggestedVehicleType-input">
+  <label className="mb-1 block text-xs font-bold text-slate-700">Suggested Vehicle Section (??? ???? ????????????????)</label>
+  <input
+    type="text"
+    value={suggestedVehicleType}
+    onChange={(e) => setSuggestedVehicleType(e.target.value)}
+    placeholder="Auto, Car/Taxi, Goods, Bus, Driving School"
+    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900"
+  />
+</div>
 
               <div>
                 <label className="mb-1 block text-xs font-bold text-slate-700">വാഹന നമ്പർ (Vehicle Reg. No.)</label>
@@ -696,10 +640,10 @@ function AddNumberInner() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-bold text-slate-700">കുറിപ്പുകൾ (Notes)</label>
+                <label className="mb-1 block text-xs font-bold text-slate-700">കുറിപ്പുകൾ (Section / Sub-Section to add)</label>
                 <Input
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
+                  value={suggestedSection || notes}
+  onChange={(e) => { setSuggestedSection(e.target.value); setNotes(e.target.value); }}
                   placeholder="സ്ഥലം / ലാൻഡ്‌മാർക്ക്"
                 />
               </div>
