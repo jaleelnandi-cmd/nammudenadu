@@ -207,19 +207,7 @@ function AddNumberInner() {
       });
     }
 
-    for (const c of customSections) {
-      if (c.parentSlug) continue;
-      if (hiddenSlugs.includes(c.slug)) continue; if (EXCLUDED_MAIN_SLUGS.has(c.slug)) continue;
-      if (map.has(c.slug)) continue;
-      const ov = overrides[c.slug];
-      map.set(c.slug, {
-        slug: c.slug,
-        title: ov?.name || c.name,
-        malayalam: ov?.malayalam ?? c.malayalam ?? c.name,
-        emoji: "",
-        categories: [c.slug],
-      });
-    }
+    // skipped local customSections in favor of unified DB/CMS
 
     const seen = new Set<string>();
     const uniqueSections: DbSectionRow[] = [];
@@ -295,11 +283,7 @@ function AddNumberInner() {
       }
     }
     const customBySlug = new Map<string, CustomSectionItem>();
-    for (const c of customSections) {
-      if (c?.slug) {
-        customBySlug.set(c.slug, c);
-      }
-    }
+    // skipped local customSections in favor of unified DB/CMS
 
     const map = new Map<string, SubCategoryMeta>();
     const libSubs = getSubCategoriesForCategory(resolvedCategory, dbSections as never) || [];
@@ -342,24 +326,7 @@ function AddNumberInner() {
       });
     }
 
-    for (const c of customSections) {
-      if (!c?.slug || hiddenSlugs.includes(c.slug) || map.has(c.slug)) continue;
-      const isCustomSchool = c.slug === "school" || c.slug === "schools" || /\bschool\b|വിദ്യാലയം/i.test(`${c.slug} ${c.name ?? ""} ${c.malayalam ?? ""}`); if (resolvedCategory === "shop" && isCustomSchool) continue;
-      const matchesParent =
-        (c.parentSlug === "shop" && resolvedCategory === "shop") ||
-        c.parentSlug === activeSection?.slug ||
-        c.parentSlug === resolvedCategory;
-      if (!matchesParent) continue;
-      const ov = overrides[c.slug];
-      map.set(c.slug, {
-        slug: c.slug,
-        name: ov?.name || c.name,
-        malayalam: ov?.malayalam ?? c.malayalam ?? c.name,
-        emoji: "",
-        parentCategory: resolvedCategory,
-        badgeClass: "bg-slate-100 text-slate-700",
-      });
-    }
+    // skipped local customSections in favor of unified DB/CMS
 
         const seenLabels = new Set<string>();
     const uniqueSections = [];
