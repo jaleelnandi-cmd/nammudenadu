@@ -233,7 +233,8 @@ function resolveStandardBilingualSub(meta: SubCategoryMeta): { ml: string; en: s
     preset?.ml ||
     en;
 
-  return { ml, en };
+  const cleanLabel = (v) => v.replace(/^[\s??\-??]+/u, "").replace(/\uFE0F/g, "").trim();
+  return { ml: cleanLabel(ml), en: cleanLabel(en) };
 }
 function getSubLabelSizeClass(text: string | undefined | null, kind: "primary" | "secondary"): string {
   const len = (text ?? "").trim().length;
@@ -383,8 +384,14 @@ export function DirectoryList({
 
   const subSectionItems = useMemo(() => {
     const counts = new Map<string, number>();
+    const normCountSlug = (raw) => {
+      const k = (raw || "").toLowerCase().trim().replace(/[_-]+/g, "-");
+      if (k === "goods-vehicle" || k === "goods-vehicles") return "goods";
+      if (k === "driving-school") return "driving-schools";
+      return k;
+    };
     for (const item of effectiveListings) {
-      const sub = resolveItemSubCategory(item);
+      const sub = normCountSlug(resolveItemSubCategory(item));
       counts.set(sub, (counts.get(sub) ?? 0) + 1);
     }
 
@@ -403,8 +410,29 @@ export function DirectoryList({
       }
     }
 
+    const normalizeSubKey = (slug) => {
+      const k = (slug || "").toLowerCase().trim().replace(/[_-]+/g, "-");
+      if (k === "goods-vehicle" || k === "goods-vehicles" || k === "goods_vehicle") return "goods";
+      if (k === "driving-school" || k === "driving_schools") return "driving-schools";
+      return k;
+    };
+    const dedupedSubs = new Map();
     for (const s of subCategories) {
-      knownMap.set(s.slug, s);
+      const nk = normalizeSubKey(s.slug);
+      const existing = dedupedSubs.get(nk);
+      if (!existing) {
+        dedupedSubs.set(nk, { ...s, slug: nk });
+      } else {
+        dedupedSubs.set(nk, {
+          ...existing,
+          name: existing.name || s.name,
+          malayalam: existing.malayalam || s.malayalam,
+        });
+      }
+    }
+    for (const [nk, meta] of dedupedSubs.entries()) {
+      const prev = knownMap.get(nk);
+      knownMap.set(nk, prev ? { ...prev, ...meta, slug: nk } : meta);
     }
 
     for (const subMeta of subCategories) {
@@ -655,9 +683,7 @@ export function DirectoryList({
                         >
                           {pair.ml}
                         </span>
-                        <span className="break-words text-[10px] font-bold leading-tight text-slate-800">
-                          {pair.en}
-                        </span>
+                        <span className={`line-clamp-2 break-words text-slate-800 ${getSubLabelSizeClass(pair.en, "secondary")}`}>{pair.en}</span>
 
                       </button>
                     );
