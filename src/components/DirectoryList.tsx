@@ -233,7 +233,7 @@ function resolveStandardBilingualSub(meta: SubCategoryMeta): { ml: string; en: s
     preset?.ml ||
     en;
 
-  const cleanLabel = (v) => v.replace(/^[\s??\-??]+/u, "").replace(/\uFE0F/g, "").trim();
+  const cleanLabel = (v: string) => v.replace(/^[\s??\-??]+/u, "").replace(/\uFE0F/g, "").trim();
   return { ml: cleanLabel(ml), en: cleanLabel(en) };
 }
 function getSubLabelSizeClass(text: string | undefined | null, kind: "primary" | "secondary"): string {
@@ -384,7 +384,7 @@ export function DirectoryList({
 
   const subSectionItems = useMemo(() => {
     const counts = new Map<string, number>();
-    const normCountSlug = (raw) => {
+    const normCountSlug = (raw: string) => {
       const k = (raw || "").toLowerCase().trim().replace(/[_-]+/g, "-");
       if (k === "goods-vehicle" || k === "goods-vehicles") return "goods";
       if (k === "driving-school") return "driving-schools";
@@ -410,7 +410,7 @@ export function DirectoryList({
       }
     }
 
-    const normalizeSubKey = (slug) => {
+    const normalizeSubKey = (slug: string) => {
       const k = (slug || "").toLowerCase().trim().replace(/[_-]+/g, "-");
       if (k === "goods-vehicle" || k === "goods-vehicles" || k === "goods_vehicle") return "goods";
       if (k === "driving-school" || k === "driving_schools") return "driving-schools";
