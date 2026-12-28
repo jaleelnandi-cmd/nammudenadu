@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { and, asc, eq, isNull, or, sql } from "drizzle-orm";
 
 import { GlobalHomeSearch } from "@/components/GlobalHomeSearch";
@@ -13,18 +13,18 @@ import { resolveServerTown } from "@/lib/towns";
 export const revalidate = 60;
 
 const DEFAULT_COMMON_SECTIONS = [
-  { slug: "government", title: "Government Offices", titleMl: "à´¸àµ¼à´•àµà´•à´¾àµ¼ à´“à´«àµ€à´¸àµ", emoji: "ðŸ›ï¸", sortOrder: 1 },
-  { slug: "school", title: "Education", titleMl: "à´¸àµà´•àµ‚àµ¾ / à´µà´¿à´¦àµà´¯à´¾à´­àµà´¯à´¾à´¸à´‚", emoji: "ðŸ«", sortOrder: 2 },
-  { slug: "emergency", title: "Emergency Numbers", titleMl: "à´…à´¤àµà´¯à´¾à´¹à´¿à´¤ à´¨à´®àµà´ªàµ¼", emoji: "ðŸš¨", sortOrder: 3 },
-  { slug: "hospital", title: "Hospitals", titleMl: "à´†à´¶àµà´ªà´¤àµà´°à´¿", emoji: "ðŸ¥", sortOrder: 4 },
-  { slug: "hotel", title: "Hotels", titleMl: "à´¹àµ‹à´Ÿàµà´Ÿàµ½", emoji: "ðŸ½ï¸", sortOrder: 5 },
-  { slug: "service", title: "Services", titleMl: "à´¸àµ¼à´µàµ€à´¸àµà´•àµ¾", emoji: "ðŸ› ï¸", sortOrder: 6 },
-  { slug: "representatives", title: "Public Representatives", titleMl: "à´œà´¨à´ªàµà´°à´¤à´¿à´¨à´¿à´§à´¿à´•àµ¾", emoji: "ðŸ§‘â€ðŸ’¼", sortOrder: 7 },
-  { slug: "home_products", title: "Home Products", titleMl: "à´µàµ€à´Ÿàµà´Ÿà´¿à´²àµ† à´‰àµ½à´ªàµà´ªà´¨àµà´¨à´‚", emoji: "ðŸ¡", sortOrder: 8 },
-  { slug: "institutions_finance", title: "Banks & Institutions", titleMl: "à´¬à´¾à´™àµà´•àµ & à´ªàµŠà´¤àµà´¸àµà´¥à´¾à´ªà´¨à´™àµà´™àµ¾", emoji: "ðŸ¦", sortOrder: 9 },
-  { slug: "places_of_worship", title: "Places of Worship", titleMl: "à´†à´°à´¾à´§à´¨à´¾à´²à´¯à´™àµà´™àµ¾", emoji: "ðŸ•Œ", sortOrder: 10 },
-  { slug: "entertainment", title: "Entertainment", titleMl: "à´µà´¿à´¨àµ‹à´¦ à´•àµ‡à´¨àµà´¦àµà´°à´™àµà´™àµ¾", emoji: "ðŸŽ­", sortOrder: 11 },
-  { slug: "palliative_care", title: "Palliative Care", titleMl: "à´ªà´¾à´²à´¿à´¯àµ‡à´±àµà´±àµ€à´µàµ à´•àµ†à´¯àµ¼", emoji: "ðŸ’š", sortOrder: 12 },
+  { slug: "government", title: "Government Offices", titleMl: "സർക്കാർ ഓഫീസ്", emoji: "🏛️", sortOrder: 1 },
+  { slug: "school", title: "Education", titleMl: "സ്കൂൾ / വിദ്യാഭ്യാസം", emoji: "🏫", sortOrder: 2 },
+  { slug: "emergency", title: "Emergency Numbers", titleMl: "അത്യാഹിത നമ്പർ", emoji: "🚨", sortOrder: 3 },
+  { slug: "hospital", title: "Hospitals", titleMl: "ആശുപത്രി", emoji: "🏥", sortOrder: 4 },
+  { slug: "hotel", title: "Hotels", titleMl: "ഹോട്ടൽ", emoji: "🍽️", sortOrder: 5 },
+  { slug: "service", title: "Services", titleMl: "സർവീസുകൾ", emoji: "🛠️", sortOrder: 6 },
+  { slug: "representatives", title: "Public Representatives", titleMl: "ജനപ്രതിനിധികൾ", emoji: "🧑‍💼", sortOrder: 7 },
+  { slug: "home_products", title: "Home Products", titleMl: "വീട്ടിലെ ഉൽപ്പന്നം", emoji: "🏡", sortOrder: 8 },
+  { slug: "institutions_finance", title: "Banks & Institutions", titleMl: "ബാങ്ക് & പൊതുസ്ഥാപനങ്ങൾ", emoji: "🏦", sortOrder: 9 },
+  { slug: "places_of_worship", title: "Places of Worship", titleMl: "ആരാധനാലയങ്ങൾ", emoji: "🕌", sortOrder: 10 },
+  { slug: "entertainment", title: "Entertainment", titleMl: "വിനോദ കേന്ദ്രങ്ങൾ", emoji: "🎭", sortOrder: 11 },
+  { slug: "palliative_care", title: "Palliative Care", titleMl: "പാലിയേറ്റീവ് കെയർ", emoji: "💚", sortOrder: 12 },
 ];
 
 export default async function HomePage({
@@ -82,7 +82,7 @@ export default async function HomePage({
             slug: "vehicles",
             title: VEHICLE_HUB_NAME_EN,
             titleMl: VEHICLE_HUB_NAME,
-            emoji: "ðŸš—",
+            emoji: "🚗",
           },
         ]
       : []),
@@ -91,8 +91,8 @@ export default async function HomePage({
           {
             slug: "shop",
             title: "Shops",
-            titleMl: "à´•à´Ÿà´•àµ¾",
-            emoji: "ðŸ›ï¸",
+            titleMl: "കടകൾ",
+            emoji: "🛍️",
           },
         ]
       : []),
@@ -100,7 +100,7 @@ export default async function HomePage({
       slug: s.slug,
       title: s.title,
       titleMl: s.titleMl || s.title,
-      emoji: s.emoji || "ðŸ“",
+      emoji: s.emoji || "📍",
     })),
   ].filter((card) => {
     if (usedSlugs.has(card.slug)) return false;
@@ -116,7 +116,7 @@ export default async function HomePage({
         slug: s.slug,
         title: s.title,
         titleMl: s.titleMl || s.title,
-        emoji: s.emoji || "ðŸ“ž",
+        emoji: s.emoji || "📞",
       };
     });
 
@@ -142,11 +142,11 @@ export default async function HomePage({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/publiclogo-banner.png.png"
-          alt={`${APP_NAME} Â· ${APP_NAME_EN}`}
+          alt={`${APP_NAME} · ${APP_NAME_EN}`}
           className="block h-auto w-full object-cover"
         />
         <span className="absolute left-2.5 top-2.5 rounded-lg bg-white/95 px-2.5 py-1 text-[11px] font-extrabold tracking-tight text-blue-900 shadow-xs ring-1 ring-blue-200">
-          à´¨à´¾à´Ÿàµà´Ÿà´¿à´²àµ† à´¨à´®àµà´ªàµ¼
+          നാട്ടിലെ നമ്പർ
         </span>
         <span className="absolute right-2.5 top-2.5 rounded-lg bg-white/95 px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-indigo-900 shadow-xs ring-1 ring-indigo-200">
           LOCAL DIRECTORY
@@ -156,7 +156,7 @@ export default async function HomePage({
       <main className="relative z-10 flex-1 px-3.5 pb-6 pt-3">
         <div className="mb-2.5 rounded-2xl border-2 border-amber-500 bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 px-2.5 py-1.5 text-center shadow-sm">
           <p className="whitespace-nowrap text-[16px] font-black leading-none text-red-950 sm:text-[18px]">
-            à´…à´¤àµà´¯à´¾à´µà´¶àµà´¯ à´«àµ‹àµº à´¨à´®àµà´ªà´±àµà´•àµ¾
+            അത്യാവശ്യ ഫോൺ നമ്പറുകൾ
           </p>
           <p className="mt-1 inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-lg bg-slate-950 px-2.5 py-0.5 text-[10px] font-black leading-tight tracking-tight text-amber-200 shadow-xs sm:text-[11px]">
             <span className="rounded bg-amber-400/20 px-1.5 py-0.2 text-[9px] uppercase tracking-wider text-amber-300">
@@ -204,7 +204,7 @@ export default async function HomePage({
                       {sec.titleMl}
                     </span>
                     <span className="mt-0.5 block truncate text-[10px] font-semibold leading-tight text-slate-700">
-                      {sec.title} Â· {total}
+                      {sec.title} · {total}
                     </span>
                   </div>
                 </div>
@@ -255,4 +255,3 @@ export default async function HomePage({
     </div>
   );
 }
-
