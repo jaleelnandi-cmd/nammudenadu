@@ -220,7 +220,8 @@ function formatEnglishFromSlugOrLabel(raw: string | undefined | null, fallbackSl
 }
 
 function resolveStandardBilingualSub(meta: SubCategoryMeta): { ml: string; en: string } {
-  const key = (meta.slug || "").toLowerCase().trim();
+  const rawKey = (meta.slug || "").toLowerCase().trim().replace(/[_-]+/g, "-");
+  const key = rawKey === "goods-vehicle" || rawKey === "goods-vehicles" ? "goods" : rawKey;
   const preset = UNIVERSAL_ML_LABELS[key];
 
   const en =
@@ -463,8 +464,17 @@ export function DirectoryList({
       count: counts.get(meta.slug) ?? 0,
     }));
 
+    const seenLabels = new Set<string>();
+    const dedupedList = list.filter((item) => {
+      const pair = resolveStandardBilingualSub(item);
+      const labelKey = `${pair.ml.toLowerCase()}|${pair.en.toLowerCase()}`;
+      if (seenLabels.has(labelKey)) return false;
+      seenLabels.add(labelKey);
+      return true;
+    });
+
     return {
-      list,
+      list: dedupedList,
       totalCount: effectiveListings.length,
     };
   }, [effectiveListings, subCategories, section.slug]);
@@ -477,7 +487,7 @@ export function DirectoryList({
       selectedSub === "all"
         ? effectiveListings
         : effectiveListings.filter(
-            (item) => resolveItemSubCategory(item) === selectedSub,
+            (item) => { const a = resolveItemSubCategory(item).replace(/[_-]+/g, "-"); const b = selectedSub.replace(/[_-]+/g, "-"); return (a === "goods-vehicle" ? "goods" : a) === (b === "goods-vehicle" ? "goods" : b); },
           );
 
     let sortMode: ListingSortMode = "manual";
