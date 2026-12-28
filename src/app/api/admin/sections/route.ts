@@ -36,6 +36,8 @@ function revalidateCmsRoutes(slug?: string) {
     revalidatePath("/services");
     revalidatePath("/add-number");
     revalidatePath("/directory/[section]", "page");
+  revalidatePath("/directory/vehicles");
+  revalidatePath("/directory/nattu-vandi");
     if (slug) {
       revalidatePath(`/directory/${slug}`);
     }
@@ -61,7 +63,7 @@ async function ensureDefaultVehicleSections() {
   const have = new Set(existing.map((r) => r.slug.toLowerCase()));
   for (let i = 0; i < CATEGORIES.length; i++) {
     const c = CATEGORIES[i];
-    const slug = c.slug === "goods" ? "goods-vehicle" : c.slug;
+    const slug = c.slug === "goods-vehicle" ? "goods" : c.slug;
     if (have.has(slug) || have.has(c.slug)) continue;
     await db.insert(directorySections).values({
       slug,

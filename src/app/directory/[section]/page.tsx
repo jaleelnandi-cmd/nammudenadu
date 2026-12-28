@@ -95,7 +95,9 @@ export default async function DirectorySectionPage({
   const subSections: SubSectionItem[] = (() => {
     if (!isVehicleSection) return dbSubSections;
     const map = new Map<string, SubSectionItem>();
+    const hasDbGoodsSub = dbSubSections.some((x) => /goods/i.test(String(x.slug || "")));
     for (const item of VEHICLE_FALLBACK_SUBSECTIONS) {
+      if (item.slug === "goods" && hasDbGoodsSub) continue;
       map.set(item.slug.toLowerCase(), item);
     }
     for (const item of dbSubSections) {
