@@ -2,6 +2,7 @@ import "server-only";
 
 import { asc, eq } from "drizzle-orm";
 import { cookies } from "next/headers";
+import { unstable_cache } from "next/cache";
 
 import { db } from "@/db";
 import { towns } from "@/db/schema";
@@ -11,14 +12,35 @@ import type { TownDTO } from "@/lib/types";
 
 export const TOWN_COOKIE = "nn_town_slug";
 
+const globalForSeed = globalThis as typeof globalThis & {
+  __nnSeededPromise?: Promise<void>;
+};
+
+async function runSeedOnce(): Promise<void> {
+  if (!globalForSeed.__nnSeededPromise) {
+    globalForSeed.__nnSeededPromise = ensureSeeded()
+      .then(() => undefined)
+      .catch(() => undefined);
+  }
+  await globalForSeed.__nnSeededPromise;
+}
+
+const getCachedActiveTowns = unstable_cache(
+  async (): Promise<TownDTO[]> => {
+    await runSeedOnce();
+    const rows = await db
+      .select()
+      .from(towns)
+      .where(eq(towns.isActive, true))
+      .orderBy(asc(towns.name));
+    return rows.map(toTownDTO);
+  },
+  ["active-towns"],
+  { revalidate: 60 },
+);
+
 export async function getActiveTowns(): Promise<TownDTO[]> {
-  await ensureSeeded().catch(() => undefined);
-  const rows = await db
-    .select()
-    .from(towns)
-    .where(eq(towns.isActive, true))
-    .orderBy(asc(towns.name));
-  return rows.map(toTownDTO);
+  return getCachedActiveTowns();
 }
 
 /**
