@@ -63,7 +63,7 @@ async function ensureDefaultVehicleSections() {
   const have = new Set(existing.map((r) => r.slug.toLowerCase()));
   for (let i = 0; i < CATEGORIES.length; i++) {
     const c = CATEGORIES[i];
-    const slug = c.slug === "goods-vehicle" ? "goods" : c.slug;
+    const slug = String(c.slug) === "goods-vehicle" ? "goods" : c.slug;
     if (have.has(slug) || have.has(c.slug)) continue;
     await db.insert(directorySections).values({
       slug,
