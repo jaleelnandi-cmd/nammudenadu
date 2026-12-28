@@ -219,6 +219,26 @@ function formatEnglishFromSlugOrLabel(raw: string | undefined | null, fallbackSl
   return base.replace(/[-_]+/g, " ").trim().replace(/\b\w/g, (ch) => ch.toUpperCase());
 }
 
+function canonicalSubGroup(slug: string, ml: string, en: string): string {
+  const k = (slug || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-");
+  if (
+    k.includes("goods") ||
+    k.includes("cargo") ||
+    k.includes("lorry") ||
+    ml.includes("??????") ||
+    /goods|cargo|lorry/i.test(en)
+  ) {
+    return "group:goods";
+  }
+  if (k.includes("driving") || ml.includes("?????????") || /driving/i.test(en)) {
+    return "group:driving-schools";
+  }
+  if (k.includes("heavy") || ml.includes("???????") || /heavy/i.test(en)) {
+    return "group:heavy-vehicles";
+  }
+  return "slug:" + k;
+}
+
 function resolveStandardBilingualSub(meta: SubCategoryMeta): { ml: string; en: string } {
   const rawKey = (meta.slug || "").toLowerCase().trim().replace(/[_-]+/g, "-");
   const key = rawKey === "goods-vehicle" || rawKey === "goods-vehicles" ? "goods" : rawKey;
@@ -387,7 +407,7 @@ export function DirectoryList({
     const counts = new Map<string, number>();
     const normCountSlug = (raw: string) => {
       const k = (raw || "").toLowerCase().trim().replace(/[_-]+/g, "-");
-      if (k === "goods-vehicle" || k === "goods-vehicles") return "goods";
+      if (k === "goods-vehicle" || k === "goods-vehicles" || k === "goods_vehicle") return "goods";
       if (k === "driving-school") return "driving-schools";
       return k;
     };
@@ -453,7 +473,7 @@ export function DirectoryList({
           malayalam: slug
             .replace(/[-_]+/g, " ")
             .replace(/\b\w/g, (ch) => ch.toUpperCase()),
-          emoji: "️",
+          emoji: "",
           badgeClass: "bg-emerald-100 text-emerald-800 ring-emerald-200",
         });
       }
@@ -464,17 +484,24 @@ export function DirectoryList({
       count: counts.get(meta.slug) ?? 0,
     }));
 
-    const seenLabels = new Set<string>();
-    const dedupedList = list.filter((item) => {
-      const pair = resolveStandardBilingualSub(item);
-      const labelKey = `${pair.ml.toLowerCase()}|${pair.en.toLowerCase()}`;
-      if (seenLabels.has(labelKey)) return false;
-      seenLabels.add(labelKey);
-      return true;
-    });
+    const grouped = new Map<string, (typeof list)[number]>();
+    for (const entry of list) {
+      const pair = resolveStandardBilingualSub(entry);
+      const gk = canonicalSubGroup(entry.slug, pair.ml, pair.en);
+      const prev = grouped.get(gk);
+      if (!prev) {
+        grouped.set(gk, entry);
+      } else {
+        grouped.set(gk, {
+          ...prev,
+          count: Math.max(prev.count ?? 0, entry.count ?? 0),
+          emoji: prev.emoji || entry.emoji,
+        });
+      }
+    }
 
     return {
-      list: dedupedList,
+      list: Array.from(grouped.values()),
       totalCount: effectiveListings.length,
     };
   }, [effectiveListings, subCategories, section.slug]);
