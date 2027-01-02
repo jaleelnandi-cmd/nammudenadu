@@ -238,35 +238,30 @@ export default async function HomePage({
         </div>
 
         {/* 12 Cards Grid: Light Blue with subtle background telephone watermark */}
-        <div className="mt-2.5 rounded-2xl border border-sky-200 bg-sky-50/80 p-1.5">
+        <div className="mt-2.5 rounded-2xl border border-amber-300/80 bg-amber-50/60 p-1.5">
           <div className="grid grid-cols-3 gap-1.5">
-            {commonCards.map((sec) => {
-              const total = countByCategory.get(sec.slug) ?? 0;
-              return (
-                <Link
-                  key={sec.slug}
-                  href={`/directory/${sec.slug}${townParam}`}
-                  className="relative flex min-h-[72px] flex-col items-center justify-center overflow-hidden rounded-xl border border-sky-200/90 bg-white/85 px-1.5 py-1.5 text-center text-slate-900 transition hover:border-sky-400 hover:bg-sky-100/80"
+            {commonCards.map((sec) => (
+              <Link
+                key={sec.slug}
+                href={`/directory/${sec.slug}${townParam}`}
+                className="group relative flex min-h-[68px] items-center justify-center overflow-hidden rounded-xl border border-amber-300/90 bg-gradient-to-b from-[#fff7d6] to-[#fde68a] px-2 py-2 text-center shadow-xs transition duration-150 hover:border-amber-600 hover:from-[#f5c84c] hover:to-[#e0a81c] active:scale-[0.98] active:border-amber-700 active:from-[#eab308] active:to-[#ca8a04]"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-1.5 right-0.5 select-none text-[32px] leading-none text-[#4a0e17]/12 transition group-hover:text-[#4a0e17]/20"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-1 right-1 text-[28px] opacity-10 select-none"
-                  >
-                    📞
-                  </span>
-                  <span className="relative z-10 text-[13px] leading-none">{sec.emoji}</span>
-                  <span className="relative z-10 mt-1 line-clamp-2 text-[10px] font-extrabold leading-[1.12] text-slate-900">
-                    {sec.titleMl}
-                  </span>
-                  {total > 0 ? (
-                    <span className="relative z-10 mt-0.5 text-[8.5px] font-semibold text-sky-900/75">
-                      {total}
-                    </span>
-                  ) : null}
-                </Link>
-              );
-            })}
+                  📞
+                </span>
+                <span
+                  style={{ fontFamily: "var(--font-baloo-chettan), 'Noto Sans Malayalam', sans-serif" }}
+                  className="relative z-10 line-clamp-2 break-words text-[11.5px] font-extrabold leading-[1.18] text-[#4a0e17]"
+                >
+                  {sec.titleMl}
+                </span>
+              </Link>
+            ))}
           </div>
+        </div>
         </div>
 
         {/* Single-row Add & Quick Links */}
@@ -298,6 +293,7 @@ export default async function HomePage({
     </div>
   );
 }
+
 
 
 
