@@ -141,19 +141,18 @@ export default async function HomePage({
   return (
     <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden bg-white sm:my-4 sm:min-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:shadow-lg sm:ring-1 sm:ring-slate-200">
       {/* Compact Hero Banner */}
-      <header className="relative z-10 max-h-[124px] w-full overflow-hidden border-b border-sky-200 bg-[#d8eeff] sm:rounded-t-2xl">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/publiclogo-banner.png.png"
-          alt={`${APP_NAME} · ${APP_NAME_EN}`}
-          className="block h-[124px] w-full object-cover object-center"
-        />
-        <span className="absolute left-2 top-2 rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-extrabold text-blue-900 ring-1 ring-blue-200">
-          നാട്ടിലെ നമ്പർ
-        </span>
-        <span className="absolute right-2 top-2 rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-extrabold text-indigo-900 ring-1 ring-indigo-200">
-          LOCAL
-        </span>
+      <header className="relative z-10 flex w-full flex-col items-center justify-center overflow-hidden border-b border-sky-200 bg-gradient-to-b from-[#cfe9ff] via-[#e4f3ff] to-[#f4faff] px-3 py-1.5 sm:rounded-t-2xl">
+        <div className="flex h-[68px] w-full items-center justify-center overflow-hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/publiclogo-banner.png.png"
+            alt={`${APP_NAME} · ${APP_NAME_EN}`}
+            className="max-h-full w-auto max-w-[72%] object-contain"
+          />
+        </div>
+        <h1 className="mt-0.5 text-[15px] font-black leading-none tracking-tight text-blue-950">
+          {APP_NAME}
+        </h1>
       </header>
 
       <main className="relative z-10 flex-1 px-2.5 pb-3 pt-2">
@@ -269,3 +268,4 @@ export default async function HomePage({
     </div>
   );
 }
+
