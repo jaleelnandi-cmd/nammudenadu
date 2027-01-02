@@ -142,46 +142,26 @@ export default async function HomePage({
     <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden bg-white sm:my-4 sm:min-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:shadow-lg sm:ring-1 sm:ring-slate-200">
       {/* Uniform Header: Centered Bold Rounded Malayalam Title + Thick Green Directory | Right Logo */}
       <header className="relative z-10 overflow-hidden border-b border-sky-200/90 bg-gradient-to-b from-[#b7dcff] via-[#dcefff] to-[#eef8ff] sm:rounded-t-2xl">
-        <div className="flex items-center justify-between gap-2 px-3 py-2">
-          {/* Left: 2-line 3D/embossed blue Malayalam title + green directory */}
-          <div className="flex min-h-[76px] min-w-0 flex-1 flex-col items-center justify-center text-center">
-            <h1
-              style={{
-                fontFamily: "var(--font-baloo-chettan), 'Noto Sans Malayalam', sans-serif",
-                textShadow:
-                  "0 1px 0 rgba(255,255,255,0.95), 0 2px 4px rgba(15,76,156,0.28)",
-              }}
-              className="font-extrabold tracking-tight text-[#12489a]"
-            >
-              <span className="block whitespace-nowrap text-[17px] leading-[1.02]">
-                അത്യാവശ്യ
-              </span>
-              <span className="block whitespace-nowrap text-[15px] leading-[1.06]">
-                ഫോൺ നമ്പറുകൾ
-              </span>
-            </h1>
-            <p
-              style={{
-                fontFamily: "var(--font-baloo-chettan), sans-serif",
-                textShadow: "0 1px 0 rgba(255,255,255,0.9)",
-              }}
-              className="mt-1 whitespace-nowrap text-[9.5px] font-extrabold uppercase tracking-[0.1em] text-[#15803d]"
-            >
-              TELEPHONE DIRECTORY
-            </p>
+        <div className="flex flex-col items-center px-3 pt-2 pb-1.5">
+          <div className="relative flex w-full max-w-[330px] items-center justify-center overflow-hidden rounded-[26px] border border-white/85 bg-gradient-to-b from-[#cfe9ff] via-[#e8f5ff] to-white/80 px-3 py-1.5 shadow-[0_6px_16px_rgba(15,76,156,0.16),inset_0_1px_2px_rgba(255,255,255,0.95)] ring-1 ring-sky-300/70">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/publiclogo-banner.png.png"
+              alt={APP_NAME}
+              className="block max-h-[82px] w-auto max-w-full object-contain"
+            />
           </div>
 
-          {/* Right: Oval/curved 3D projected logo (no sticker edge) */}
-          <div className="relative flex h-[78px] w-[52%] shrink-0 items-center justify-center">
-            <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[999px] border border-white/80 bg-gradient-to-b from-sky-200/70 via-[#dff1ff]/80 to-white/70 px-2 shadow-[0_6px_14px_rgba(15,76,156,0.18),inset_0_1px_2px_rgba(255,255,255,0.95)] ring-1 ring-sky-300/70">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/publiclogo-banner.png.png"
-                alt={`${APP_NAME} · ${APP_NAME_EN}`}
-                className="h-[68px] w-full scale-[1.12] rounded-[999px] object-cover object-center contrast-105"
-              />
-            </div>
-          </div>
+          <h1
+            style={{
+              fontFamily: "var(--font-baloo-chettan), 'Noto Sans Malayalam', sans-serif",
+              textShadow:
+                "0 1px 0 rgba(255,255,255,0.95), 0 2px 4px rgba(15,76,156,0.22)",
+            }}
+            className="mt-1.5 text-center text-[17px] font-extrabold leading-tight tracking-tight text-[#12489a]"
+          >
+            അത്യാവശ്യ ഫോൺ നമ്പറുകൾ
+          </h1>
         </div>
 
         <div className="flex items-center justify-center gap-1 bg-slate-950 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-amber-200">
@@ -293,6 +273,7 @@ export default async function HomePage({
     </div>
   );
 }
+
 
 
 
