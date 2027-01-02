@@ -140,19 +140,25 @@ export default async function HomePage({
 
   return (
     <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden bg-white sm:my-4 sm:min-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:shadow-lg sm:ring-1 sm:ring-slate-200">
-      {/* Uniform Header: Left (2-line title + green directory) | Right (Logo) */}
+      {/* Uniform Header: Centered Bold Rounded Malayalam Title + Thick Green Directory | Right Logo */}
       <header className="relative z-10 overflow-hidden border-b border-sky-200 bg-gradient-to-b from-[#b9dfff] via-[#dff1ff] to-[#f2f9ff] sm:rounded-t-2xl">
         <div className="flex items-center justify-between gap-2 px-3 py-2">
-          <div className="min-w-0 flex-1">
-            <h1 className="text-[16px] font-black leading-[1.08] tracking-tight text-[#143d8f]">
+          <div className="flex min-h-[74px] min-w-0 flex-1 flex-col items-center justify-center text-center">
+            <h1
+              style={{ fontFamily: "var(--font-baloo-chettan), 'Noto Sans Malayalam', sans-serif" }}
+              className="text-[19px] font-extrabold leading-[1.02] tracking-normal text-[#0f4c9c] drop-shadow-[0_1px_0_rgba(255,255,255,0.85)]"
+            >
               <span className="block">അത്യാവശ്യ</span>
               <span className="block">ഫോൺ നമ്പറുകൾ</span>
             </h1>
-            <p className="mt-0.5 text-[9.5px] font-extrabold uppercase tracking-[0.08em] text-[#15803d]">
+            <p
+              style={{ fontFamily: "var(--font-baloo-chettan), sans-serif" }}
+              className="mt-1 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-[#15803d]"
+            >
               TELEPHONE DIRECTORY
             </p>
           </div>
-          <div className="flex h-[74px] w-[52%] shrink-0 items-center justify-end overflow-hidden">
+          <div className="flex h-[74px] w-[48%] shrink-0 items-center justify-end overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/publiclogo-banner.png.png"
@@ -270,5 +276,6 @@ export default async function HomePage({
     </div>
   );
 }
+
 
 
