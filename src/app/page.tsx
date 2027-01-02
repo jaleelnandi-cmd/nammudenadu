@@ -143,7 +143,7 @@ export default async function HomePage({
       {/* Uniform Header: Centered Bold Rounded Malayalam Title + Thick Green Directory | Right Logo */}
       <header className="relative z-10 overflow-hidden border-b border-sky-200/90 bg-[#d8eeff] sm:rounded-t-2xl">
         {/* Layer 1: Full-bleed flag wave stretching edge to edge */}
-        <div className="relative flex h-[112px] w-full flex-col items-center justify-center overflow-hidden py-1.5">
+        <div className="relative flex h-[118px] w-full flex-col items-center justify-between overflow-hidden px-2 pt-1 pb-1.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/header-flag.png"
@@ -152,8 +152,8 @@ export default async function HomePage({
             className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
           />
 
-          {/* Layer 2: Central circular emblem (perfectly uncropped & scaled) */}
-          <div className="relative z-10 flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[#d8eeff]/60 p-0.5 shadow-[0_4px_10px_rgba(15,76,156,0.22)]">
+          {/* Layer 2: Central circular emblem raised slightly & gap-filled */}
+          <div className="relative z-10 -mt-0.5 flex h-[50px] w-[50px] items-center justify-center rounded-full bg-[#dff2ff]/90 p-0.5 shadow-[0_4px_10px_rgba(15,76,156,0.24)] ring-1 ring-white/80">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/header-emblem.png"
@@ -162,13 +162,13 @@ export default async function HomePage({
             />
           </div>
 
-          {/* Layer 3: Central "നമ്മുടെ നാട്" wordmark */}
-          <div className="relative z-10 mt-0.5 h-[28px] max-w-[150px]">
+          {/* Layer 3: Wordmark shifted down clear of the green wave */}
+          <div className="relative z-10 mt-2 flex h-[28px] max-w-[162px] items-center justify-center rounded-full bg-white/75 px-2.5 py-0.5 backdrop-blur-[1px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/header-wordmark.png"
               alt={`${APP_NAME} · ${APP_NAME_EN}`}
-              className="h-full w-auto object-contain drop-shadow-[0_1.5px_2px_rgba(255,255,255,0.95)]"
+              className="h-full w-auto object-contain drop-shadow-[0_1px_1.5px_rgba(255,255,255,0.95)]"
             />
           </div>
         </div>
@@ -298,6 +298,7 @@ export default async function HomePage({
     </div>
   );
 }
+
 
 
 
