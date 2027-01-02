@@ -163,7 +163,7 @@ export default async function HomePage({
           </div>
 
           {/* Layer 3: Wordmark shifted down clear of the green wave */}
-          <div className="relative z-10 mt-2 flex h-[28px] max-w-[162px] items-center justify-center rounded-full bg-white/75 px-2.5 py-0.5 backdrop-blur-[1px]">
+          <div className="relative z-10 mt-2 flex h-[28px] max-w-[162px] items-center justify-center bg-transparent px-1 py-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/header-wordmark.png"
@@ -254,7 +254,7 @@ export default async function HomePage({
                 </span>
                 <span
                   style={{ fontFamily: "var(--font-baloo-chettan), 'Noto Sans Malayalam', sans-serif" }}
-                  className="relative z-10 line-clamp-2 break-words text-[11.5px] font-extrabold leading-[1.18] text-[#4a0e17]"
+                  className="relative z-10 line-clamp-2 break-normal text-[10.5px] font-extrabold leading-[1.18] text-[#4a0e17]"
                 >
                   {sec.titleMl}
                 </span>
@@ -292,6 +292,7 @@ export default async function HomePage({
     </div>
   );
 }
+
 
 
 
