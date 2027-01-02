@@ -140,32 +140,34 @@ export default async function HomePage({
 
   return (
     <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden bg-white sm:my-4 sm:min-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:shadow-lg sm:ring-1 sm:ring-slate-200">
-      {/* Compact Hero Banner */}
-      <header className="relative z-10 flex w-full flex-col items-center justify-center overflow-hidden border-b border-sky-200 bg-gradient-to-b from-[#cfe9ff] via-[#e4f3ff] to-[#f4faff] px-3 py-1.5 sm:rounded-t-2xl">
-        <div className="flex h-[68px] w-full items-center justify-center overflow-hidden">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/publiclogo-banner.png.png"
-            alt={`${APP_NAME} · ${APP_NAME_EN}`}
-            className="max-h-full w-auto max-w-[72%] object-contain"
-          />
+      {/* Uniform Header: Left (2-line title + green directory) | Right (Logo) */}
+      <header className="relative z-10 overflow-hidden border-b border-sky-200 bg-gradient-to-b from-[#b9dfff] via-[#dff1ff] to-[#f2f9ff] sm:rounded-t-2xl">
+        <div className="flex items-center justify-between gap-2 px-3 py-2">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-[16px] font-black leading-[1.08] tracking-tight text-[#143d8f]">
+              <span className="block">അത്യാവശ്യ</span>
+              <span className="block">ഫോൺ നമ്പറുകൾ</span>
+            </h1>
+            <p className="mt-0.5 text-[9.5px] font-extrabold uppercase tracking-[0.08em] text-[#15803d]">
+              TELEPHONE DIRECTORY
+            </p>
+          </div>
+          <div className="flex h-[74px] w-[52%] shrink-0 items-center justify-end overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/publiclogo-banner.png.png"
+              alt={`${APP_NAME} · ${APP_NAME_EN}`}
+              className="max-h-full w-auto max-w-full object-contain object-right"
+            />
+          </div>
         </div>
-        <h1 className="mt-0.5 text-[15px] font-black leading-none tracking-tight text-blue-950">
-          {APP_NAME}
-        </h1>
+        <div className="flex items-center justify-center gap-1 bg-slate-950 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-amber-200">
+          <span className="uppercase text-amber-300">Designed by</span>
+          <span className="min-w-[48px]"></span>
+        </div>
       </header>
 
       <main className="relative z-10 flex-1 px-2.5 pb-3 pt-2">
-        {/* Merged Title + DESIGNED BY (no gap) */}
-        <div className="mb-2 overflow-hidden rounded-xl border border-amber-500 bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 text-center shadow-xs">
-          <p className="px-2 py-1 text-[15px] font-black leading-tight text-red-950">
-            അത്യാവശ്യ ഫോൺ നമ്പറുകൾ
-          </p>
-          <p className="flex items-center justify-center gap-1 bg-slate-950 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-amber-200">
-            <span className="uppercase text-amber-300">Designed by</span>
-            <span className="min-w-[48px]"></span>
-          </p>
-        </div>
 
         {/* Compact Search */}
         <div className="mb-2">
@@ -268,4 +270,5 @@ export default async function HomePage({
     </div>
   );
 }
+
 
