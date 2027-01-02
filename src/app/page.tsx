@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { and, asc, eq, isNull, or, sql } from "drizzle-orm";
 
 import { GlobalHomeSearch } from "@/components/GlobalHomeSearch";
@@ -14,13 +14,13 @@ export const revalidate = 60;
 
 const DEFAULT_COMMON_SECTIONS = [
   { slug: "government", title: "Government Offices", titleMl: "സർക്കാർ ഓഫീസ്", emoji: "🏛️", sortOrder: 1 },
-  { slug: "school", title: "Education", titleMl: "സ്കൂൾ / വിദ്യാഭ്യാസം", emoji: "🏫", sortOrder: 2 },
+  { slug: "school", title: "Education", titleMl: "സ്കൂൾ / വിദ്യാഭ്യാസം", emoji: "🎓", sortOrder: 2 },
   { slug: "emergency", title: "Emergency Numbers", titleMl: "അത്യാഹിത നമ്പർ", emoji: "🚨", sortOrder: 3 },
   { slug: "hospital", title: "Hospitals", titleMl: "ആശുപത്രി", emoji: "🏥", sortOrder: 4 },
   { slug: "hotel", title: "Hotels", titleMl: "ഹോട്ടൽ", emoji: "🍽️", sortOrder: 5 },
   { slug: "service", title: "Services", titleMl: "സർവീസുകൾ", emoji: "🛠️", sortOrder: 6 },
-  { slug: "representatives", title: "Public Representatives", titleMl: "ജനപ്രതിനിധികൾ", emoji: "🧑‍💼", sortOrder: 7 },
-  { slug: "home_products", title: "Home Products", titleMl: "വീട്ടിലെ ഉൽപ്പന്നം", emoji: "🏡", sortOrder: 8 },
+  { slug: "representatives", title: "Public Representatives", titleMl: "ജനപ്രതിനിധികൾ", emoji: "👔", sortOrder: 7 },
+  { slug: "home_products", title: "Home Products", titleMl: "വീട്ടിലെ ഉൽപ്പന്നം", emoji: "🏠", sortOrder: 8 },
   { slug: "institutions_finance", title: "Banks & Institutions", titleMl: "ബാങ്ക് & പൊതുസ്ഥാപനങ്ങൾ", emoji: "🏦", sortOrder: 9 },
   { slug: "places_of_worship", title: "Places of Worship", titleMl: "ആരാധനാലയങ്ങൾ", emoji: "🕌", sortOrder: 10 },
   { slug: "entertainment", title: "Entertainment", titleMl: "വിനോദ കേന്ദ്രങ്ങൾ", emoji: "🎭", sortOrder: 11 },
@@ -102,11 +102,13 @@ export default async function HomePage({
       titleMl: s.titleMl || s.title,
       emoji: s.emoji || "📍",
     })),
-  ].filter((card) => {
-    if (usedSlugs.has(card.slug)) return false;
-    usedSlugs.add(card.slug);
-    return true;
-  });
+  ]
+    .filter((card) => {
+      if (usedSlugs.has(card.slug)) return false;
+      usedSlugs.add(card.slug);
+      return true;
+    })
+    .slice(0, 2);
 
   const dbCommonSections = dbSections
     .filter((s) => !s.isTownSpecific && !usedSlugs.has(s.slug))
@@ -132,43 +134,46 @@ export default async function HomePage({
       };
     });
 
-  const commonCards = [...dbCommonSections, ...fallbackCommonSections];
+  const commonCards = [...dbCommonSections, ...fallbackCommonSections].slice(0, 12);
 
   const townParam = selectedTown ? `?town=${encodeURIComponent(selectedTown.slug)}` : "";
 
   return (
-    <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden bg-white sm:my-6 sm:min-h-[calc(100dvh-3rem)] sm:rounded-3xl sm:shadow-xl sm:ring-1 sm:ring-slate-200">
-      <header className="relative z-10 w-full overflow-hidden border-b border-sky-200/80 bg-[#d8eeff] sm:rounded-t-3xl">
+    <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden bg-white sm:my-4 sm:min-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:shadow-lg sm:ring-1 sm:ring-slate-200">
+      {/* Compact Hero Banner */}
+      <header className="relative z-10 max-h-[124px] w-full overflow-hidden border-b border-sky-200 bg-[#d8eeff] sm:rounded-t-2xl">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/publiclogo-banner.png.png"
           alt={`${APP_NAME} · ${APP_NAME_EN}`}
-          className="block h-auto w-full object-cover"
+          className="block h-[124px] w-full object-cover object-center"
         />
-        <span className="absolute left-2.5 top-2.5 rounded-lg bg-white/95 px-2.5 py-1 text-[11px] font-extrabold tracking-tight text-blue-900 shadow-xs ring-1 ring-blue-200">
+        <span className="absolute left-2 top-2 rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-extrabold text-blue-900 ring-1 ring-blue-200">
           നാട്ടിലെ നമ്പർ
         </span>
-        <span className="absolute right-2.5 top-2.5 rounded-lg bg-white/95 px-2.5 py-1 text-[11px] font-extrabold tracking-wider text-indigo-900 shadow-xs ring-1 ring-indigo-200">
-          LOCAL DIRECTORY
+        <span className="absolute right-2 top-2 rounded-md bg-white/95 px-2 py-0.5 text-[10px] font-extrabold text-indigo-900 ring-1 ring-indigo-200">
+          LOCAL
         </span>
       </header>
 
-      <main className="relative z-10 flex-1 px-3.5 pb-6 pt-3">
-        <div className="mb-2.5 rounded-2xl border-2 border-amber-500 bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 px-2.5 py-1.5 text-center shadow-sm">
-          <p className="whitespace-nowrap text-[16px] font-black leading-none text-red-950 sm:text-[18px]">
+      <main className="relative z-10 flex-1 px-2.5 pb-3 pt-2">
+        {/* Merged Title + DESIGNED BY (no gap) */}
+        <div className="mb-2 overflow-hidden rounded-xl border border-amber-500 bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 text-center shadow-xs">
+          <p className="px-2 py-1 text-[15px] font-black leading-tight text-red-950">
             അത്യാവശ്യ ഫോൺ നമ്പറുകൾ
           </p>
-          <p className="mt-1 inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-lg bg-slate-950 px-2.5 py-0.5 text-[10px] font-black leading-tight tracking-tight text-amber-200 shadow-xs sm:text-[11px]">
-            <span className="rounded bg-amber-400/20 px-1.5 py-0.2 text-[9px] uppercase tracking-wider text-amber-300">
-              Designed by
-            </span>
-            <span></span>
+          <p className="flex items-center justify-center gap-1 bg-slate-950 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-amber-200">
+            <span className="uppercase text-amber-300">Designed by</span>
+            <span className="min-w-[48px]"></span>
           </p>
         </div>
-        <div className="mb-3">
+
+        {/* Compact Search */}
+        <div className="mb-2">
           <GlobalHomeSearch />
         </div>
 
+        {/* Town Selector */}
         <TownBar
           towns={townList}
           selectedTown={selectedTown}
@@ -177,80 +182,89 @@ export default async function HomePage({
           compact
         />
 
-        <div className="mb-2 mt-4 flex items-center justify-between">
-          <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">
-            {selectedTown ? `${selectedTown.name} Sections` : "Town Sections"}
-          </h2>
-          <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-800 ring-1 ring-emerald-200">
-            Town-specific
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2">
+        {/* Top 2 Cards: Light Green */}
+        <div className="mt-2.5 grid grid-cols-2 gap-1.5">
           {topTownCards.map((sec) => {
             const total = countByCategory.get(sec.slug) ?? 0;
             return (
               <Link
                 key={sec.slug}
                 href={`/directory/${sec.slug}${townParam}`}
-                className="flex h-full flex-col justify-between rounded-2xl border border-emerald-300 bg-emerald-50/90 px-3 py-2.5 text-slate-900 shadow-xs transition hover:border-emerald-600 hover:bg-emerald-100"
+                className="flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-2.5 py-2 text-slate-900 transition hover:border-emerald-500 hover:bg-emerald-100"
               >
-                <div className="flex items-center gap-2.5">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-xl shadow-xs">
-                    {sec.emoji}
-                  </span>
-                  <div className="min-w-0">
-                    <span className="block truncate text-sm font-extrabold leading-tight text-slate-900">
-                      {sec.titleMl}
-                    </span>
-                    <span className="mt-0.5 block truncate text-[10px] font-semibold leading-tight text-slate-700">
-                      {sec.title} · {total}
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-
-        <div className="mb-2 mt-4 flex items-center justify-between">
-          <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-slate-700">
-            Common Across All Towns
-          </h2>
-          <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-sky-800 ring-1 ring-sky-200">
-            All towns
-          </span>
-        </div>
-
-        <div className="grid grid-cols-3 gap-1.5">
-          {commonCards.map((sec) => {
-            const total = countByCategory.get(sec.slug) ?? 0;
-            return (
-              <Link
-                key={sec.slug}
-                href={`/directory/${sec.slug}${townParam}`}
-                className="flex min-h-[96px] flex-col items-center justify-center rounded-2xl border border-sky-200 bg-sky-50/70 px-2 py-2.5 text-center text-slate-900 shadow-xs transition hover:border-sky-500 hover:bg-sky-100"
-              >
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white text-base shadow-xs">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-base ring-1 ring-emerald-200">
                   {sec.emoji}
                 </span>
-                <div className="mt-1.5 w-full min-w-0">
-                  <span className="block break-words text-[10.5px] font-extrabold leading-[1.15] text-slate-900">
+                <div className="min-w-0 leading-tight">
+                  <span className="block truncate text-[12.5px] font-extrabold text-slate-900">
                     {sec.titleMl}
                   </span>
-                  <span className="mt-0.5 block truncate text-[8.5px] font-semibold leading-[1.1] text-slate-600">
-                    {sec.title} ({total})
+                  <span className="block truncate text-[9.5px] font-semibold text-emerald-900/80">
+                    {sec.title} · {total}
                   </span>
                 </div>
               </Link>
             );
           })}
+        </div>
+
+        {/* 12 Cards Grid: Light Blue with subtle background telephone watermark */}
+        <div className="mt-2.5 rounded-2xl border border-sky-200 bg-sky-50/80 p-1.5">
+          <div className="grid grid-cols-3 gap-1.5">
+            {commonCards.map((sec) => {
+              const total = countByCategory.get(sec.slug) ?? 0;
+              return (
+                <Link
+                  key={sec.slug}
+                  href={`/directory/${sec.slug}${townParam}`}
+                  className="relative flex min-h-[72px] flex-col items-center justify-center overflow-hidden rounded-xl border border-sky-200/90 bg-white/85 px-1.5 py-1.5 text-center text-slate-900 transition hover:border-sky-400 hover:bg-sky-100/80"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -bottom-1 right-1 text-[28px] opacity-10 select-none"
+                  >
+                    📞
+                  </span>
+                  <span className="relative z-10 text-[13px] leading-none">{sec.emoji}</span>
+                  <span className="relative z-10 mt-1 line-clamp-2 text-[10px] font-extrabold leading-[1.12] text-slate-900">
+                    {sec.titleMl}
+                  </span>
+                  {total > 0 ? (
+                    <span className="relative z-10 mt-0.5 text-[8.5px] font-semibold text-sky-900/75">
+                      {total}
+                    </span>
+                  ) : null}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Single-row Add & Quick Links */}
+        <div className="mt-2.5 flex items-center justify-between gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1.5 text-[10.5px] font-bold">
+          <Link
+            href={`/add-number${townParam}`}
+            className="rounded-lg bg-emerald-600 px-2.5 py-1 text-white hover:bg-emerald-700"
+          >
+            + Add Number
+          </Link>
+          <div className="flex items-center gap-2 text-slate-700">
+            <Link href="/bulletins" className="hover:text-slate-950">
+              Bulletins
+            </Link>
+            <Link href="/download" className="hover:text-slate-950">
+              App
+            </Link>
+            <Link href="/contact" className="hover:text-slate-950">
+              Contact
+            </Link>
+          </div>
         </div>
       </main>
 
-      <div className="relative z-10">
+      <div className="relative z-10 border-t border-slate-100">
         <HomeBulletinsBar />
-      <SiteFooter showAdmin />
+        <SiteFooter showAdmin />
       </div>
     </div>
   );
