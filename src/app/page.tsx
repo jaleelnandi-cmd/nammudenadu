@@ -21,7 +21,7 @@ const DEFAULT_COMMON_SECTIONS = [
   { slug: "service", title: "Services", titleMl: "സർവീസുകൾ", emoji: "🛠️", sortOrder: 6 },
   { slug: "representatives", title: "Public Representatives", titleMl: "ജനപ്രതിനിധികൾ", emoji: "👔", sortOrder: 7 },
   { slug: "home_products", title: "Home Products", titleMl: "വീട്ടിലെ ഉൽപ്പന്നം", emoji: "🏠", sortOrder: 8 },
-  { slug: "institutions_finance", title: "Banks & Institutions", titleMl: "ബാങ്ക് & പൊതുസ്ഥാപനങ്ങൾ", emoji: "🏦", sortOrder: 9 },
+  { slug: "institutions_finance", title: "Banks & Institutions", titleMl: "പൊതുസ്ഥാപനങ്ങൾ", emoji: "🏦", sortOrder: 9 },
   { slug: "places_of_worship", title: "Places of Worship", titleMl: "ആരാധനാലയങ്ങൾ", emoji: "🕌", sortOrder: 10 },
   { slug: "entertainment", title: "Entertainment", titleMl: "വിനോദ കേന്ദ്രങ്ങൾ", emoji: "🎭", sortOrder: 11 },
   { slug: "palliative_care", title: "Palliative Care", titleMl: "പാലിയേറ്റീവ് കെയർ", emoji: "💚", sortOrder: 12 },
@@ -248,7 +248,15 @@ export default async function HomePage({
                   style={{ fontFamily: "var(--font-baloo-chettan), 'Noto Sans Malayalam', sans-serif" }}
                   className="relative z-10 break-normal text-[11.5px] font-extrabold leading-[1.35] text-[#4a0e17]"
                 >
-                  {sec.titleMl}
+                  {sec.slug === "institutions_finance" ? (
+                    <>
+                      പൊതു
+                      <br />
+                      സ്ഥാപനങ്ങൾ
+                    </>
+                  ) : (
+                    sec.titleMl
+                  )}
                 </span>
               </Link>
             ))}
@@ -284,6 +292,7 @@ export default async function HomePage({
     </div>
   );
 }
+
 
 
 

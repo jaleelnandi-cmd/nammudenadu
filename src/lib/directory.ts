@@ -87,7 +87,7 @@ export const DIRECTORY_CATEGORIES: DirectoryCategoryMeta[] = [
   {
     slug: "institutions_finance",
     name: "Institutions, Banks & Finance",
-    malayalam: "പൊതുസ്ഥാപനങ്ങൾ · ബാങ്ക് & ഫിനാൻഷ്യൽ",
+    malayalam: "പൊതുസ്ഥാപനങ്ങൾ",
     emoji: "",
     scope: "global",
     badgeClass: "bg-cyan-100 text-cyan-800 ring-cyan-200",
@@ -599,7 +599,7 @@ export const DIRECTORY_SECTIONS: DirectorySectionMeta[] = [
     href: "/directory/institutions_finance",
     title: "Institutions, Banks & Finance",
     shortTitle: "Banks & Finance",
-    malayalam: "പൊതുസ്ഥാപനങ്ങൾ · ബാങ്ക് & ഫിനാൻഷ്യൽ",
+    malayalam: "പൊതുസ്ഥാപനങ്ങൾ",
     shortMl: "ബാങ്ക് & ഫിനാൻസ്",
     subtitle: "Public Institutions, Banks, Co-op & Financial Services",
     emoji: "",
@@ -670,4 +670,5 @@ export function mapCustomMainSections(
       categories: [s.slug],
     }));
 }
+
 

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Modal } from "@/components/Modal";
@@ -168,7 +168,7 @@ export function ListingManager({
       { id: -8, slug: "service", parentSlug: null, title: "Services", titleMl: "സർവീസുകൾ", emoji: "🛠️", isTownSpecific: false, sortOrder: 8, isActive: true },
       { id: -9, slug: "representatives", parentSlug: null, title: "Public Representatives", titleMl: "ജനപ്രതിനിധികൾ", emoji: "🧑‍💼", isTownSpecific: false, sortOrder: 9, isActive: true },
       { id: -10, slug: "home_products", parentSlug: null, title: "Home Products", titleMl: "വീട്ടിലെ ഉൽപ്പന്നം", emoji: "🏡", isTownSpecific: false, sortOrder: 10, isActive: true },
-      { id: -11, slug: "institutions_finance", parentSlug: null, title: "Banks & Institutions", titleMl: "ബാങ്ക് & പൊതുസ്ഥാപനങ്ങൾ", emoji: "🏦", isTownSpecific: false, sortOrder: 11, isActive: true },
+      { id: -11, slug: "institutions_finance", parentSlug: null, title: "Banks & Institutions", titleMl: "പൊതുസ്ഥാപനങ്ങൾ", emoji: "🏦", isTownSpecific: false, sortOrder: 11, isActive: true },
       { id: -12, slug: "places_of_worship", parentSlug: null, title: "Places of Worship", titleMl: "ആരാധനാലയങ്ങൾ", emoji: "🕌", isTownSpecific: false, sortOrder: 12, isActive: true },
       { id: -13, slug: "entertainment", parentSlug: null, title: "Entertainment", titleMl: "വിനോദ കേന്ദ്രങ്ങൾ", emoji: "🎭", isTownSpecific: false, sortOrder: 13, isActive: true },
       { id: -14, slug: "palliative_care", parentSlug: null, title: "Palliative Care", titleMl: "പാലിയേറ്റീവ് കെയർ", emoji: "💚", isTownSpecific: false, sortOrder: 14, isActive: true },
@@ -956,6 +956,7 @@ export function ListingManager({
     </div>
   );
 }
+
 
 
 
