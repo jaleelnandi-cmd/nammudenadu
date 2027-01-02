@@ -141,32 +141,49 @@ export default async function HomePage({
   return (
     <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden bg-white sm:my-4 sm:min-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:shadow-lg sm:ring-1 sm:ring-slate-200">
       {/* Uniform Header: Centered Bold Rounded Malayalam Title + Thick Green Directory | Right Logo */}
-      <header className="relative z-10 overflow-hidden border-b border-sky-200 bg-gradient-to-b from-[#b9dfff] via-[#dff1ff] to-[#f2f9ff] sm:rounded-t-2xl">
+      <header className="relative z-10 overflow-hidden border-b border-sky-200/90 bg-gradient-to-b from-[#b7dcff] via-[#dcefff] to-[#eef8ff] sm:rounded-t-2xl">
         <div className="flex items-center justify-between gap-2 px-3 py-2">
-          <div className="flex min-h-[74px] min-w-0 flex-1 flex-col items-center justify-center text-center">
+          {/* Left: 2-line 3D/embossed blue Malayalam title + green directory */}
+          <div className="flex min-h-[76px] min-w-0 flex-1 flex-col items-center justify-center text-center">
             <h1
-              style={{ fontFamily: "var(--font-baloo-chettan), 'Noto Sans Malayalam', sans-serif" }}
-              className="text-[19px] font-extrabold leading-[1.02] tracking-normal text-[#0f4c9c] drop-shadow-[0_1px_0_rgba(255,255,255,0.85)]"
+              style={{
+                fontFamily: "var(--font-baloo-chettan), 'Noto Sans Malayalam', sans-serif",
+                textShadow:
+                  "0 1px 0 rgba(255,255,255,0.95), 0 2px 4px rgba(15,76,156,0.28)",
+              }}
+              className="font-extrabold tracking-tight text-[#12489a]"
             >
-              <span className="block">അത്യാവശ്യ</span>
-              <span className="block">ഫോൺ നമ്പറുകൾ</span>
+              <span className="block whitespace-nowrap text-[17px] leading-[1.02]">
+                അത്യാവശ്യ
+              </span>
+              <span className="block whitespace-nowrap text-[15px] leading-[1.06]">
+                ഫോൺ നമ്പറുകൾ
+              </span>
             </h1>
             <p
-              style={{ fontFamily: "var(--font-baloo-chettan), sans-serif" }}
-              className="mt-1 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-[#15803d]"
+              style={{
+                fontFamily: "var(--font-baloo-chettan), sans-serif",
+                textShadow: "0 1px 0 rgba(255,255,255,0.9)",
+              }}
+              className="mt-1 whitespace-nowrap text-[9.5px] font-extrabold uppercase tracking-[0.1em] text-[#15803d]"
             >
               TELEPHONE DIRECTORY
             </p>
           </div>
-          <div className="flex h-[74px] w-[48%] shrink-0 items-center justify-end overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/publiclogo-banner.png.png"
-              alt={`${APP_NAME} · ${APP_NAME_EN}`}
-              className="max-h-full w-auto max-w-full object-contain object-right"
-            />
+
+          {/* Right: Oval/curved 3D projected logo (no sticker edge) */}
+          <div className="relative flex h-[78px] w-[52%] shrink-0 items-center justify-center">
+            <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[999px] border border-white/80 bg-gradient-to-b from-sky-200/70 via-[#dff1ff]/80 to-white/70 px-2 shadow-[0_6px_14px_rgba(15,76,156,0.18),inset_0_1px_2px_rgba(255,255,255,0.95)] ring-1 ring-sky-300/70">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/publiclogo-banner.png.png"
+                alt={`${APP_NAME} · ${APP_NAME_EN}`}
+                className="h-[68px] w-full scale-[1.12] rounded-[999px] object-cover object-center contrast-105"
+              />
+            </div>
           </div>
         </div>
+
         <div className="flex items-center justify-center gap-1 bg-slate-950 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-amber-200">
           <span className="uppercase text-amber-300">Designed by</span>
           <span className="min-w-[48px]"></span>
@@ -276,6 +293,7 @@ export default async function HomePage({
     </div>
   );
 }
+
 
 
 
