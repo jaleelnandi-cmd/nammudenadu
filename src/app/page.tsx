@@ -213,28 +213,20 @@ export default async function HomePage({
 
         {/* Top 2 Cards: Light Green */}
         <div className="mt-2.5 grid grid-cols-2 gap-1.5">
-          {topTownCards.map((sec) => {
-            const total = countByCategory.get(sec.slug) ?? 0;
-            return (
+          {topTownCards.map((sec) => (
               <Link
                 key={sec.slug}
                 href={`/directory/${sec.slug}${townParam}`}
-                className="flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-2.5 py-2 text-slate-900 transition hover:border-emerald-500 hover:bg-emerald-100"
+                className="group flex min-h-[54px] items-center justify-center rounded-xl border border-emerald-400/85 bg-gradient-to-b from-[#e9fbf2] to-[#c8f2dc] px-3 py-2 text-center shadow-xs transition duration-150 hover:border-emerald-600 hover:from-[#a7e6c5] hover:to-[#78d4a6] active:scale-[0.98] active:from-emerald-700 active:to-emerald-800"
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-base ring-1 ring-emerald-200">
-                  {sec.emoji}
+                <span
+                  style={{ fontFamily: "var(--font-baloo-chettan), 'Noto Sans Malayalam', sans-serif" }}
+                  className="text-[14.5px] font-extrabold leading-[1.3] text-[#4a0e17] group-active:text-white"
+                >
+                  {sec.titleMl}
                 </span>
-                <div className="min-w-0 leading-tight">
-                  <span className="block truncate text-[12.5px] font-extrabold text-slate-900">
-                    {sec.titleMl}
-                  </span>
-                  <span className="block truncate text-[9.5px] font-semibold text-emerald-900/80">
-                    {sec.title} · {total}
-                  </span>
-                </div>
               </Link>
-            );
-          })}
+            ))}
         </div>
 
         {/* 12 Cards Grid: Light Blue with subtle background telephone watermark */}
@@ -292,6 +284,7 @@ export default async function HomePage({
     </div>
   );
 }
+
 
 
 
