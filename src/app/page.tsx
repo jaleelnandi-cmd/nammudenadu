@@ -142,28 +142,26 @@ export default async function HomePage({
     <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden bg-white sm:my-4 sm:min-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:shadow-lg sm:ring-1 sm:ring-slate-200">
       {/* Uniform Header: Centered Bold Rounded Malayalam Title + Thick Green Directory | Right Logo */}
       <header className="relative z-10 overflow-hidden border-b border-sky-200/90 bg-[#d8eeff] sm:rounded-t-2xl">
-        {/* Full-width flag backdrop + uncropped centered emblem/text */}
-        <div className="relative h-[96px] w-full overflow-hidden">
+        {/* Full-width flag backdrop + unscaled, uncropped centered logo */}
+        <div className="relative flex h-[86px] w-full items-center justify-center overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/publiclogo-banner.png.png"
             alt=""
             aria-hidden="true"
-            className="h-full w-full scale-[1.08] object-cover object-center opacity-95"
+            className="absolute inset-0 h-full w-full object-cover object-center opacity-90"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#d8eeff]/35 via-transparent to-[#e8f5ff]/55"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#d8eeff]/30 via-transparent to-[#e8f5ff]/55"
           />
-          <div className="relative z-10 flex h-full w-full items-center justify-center px-3 py-1">
-            <div className="flex h-[84px] w-[196px] items-center justify-center overflow-hidden rounded-[22px] bg-gradient-to-b from-[#dcefff]/90 via-[#f2f9ff]/90 to-[#dcefff]/90 px-2 py-1 shadow-[0_6px_14px_rgba(15,76,156,0.16)] ring-1 ring-white/80">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/publiclogo-banner.png.png"
-                alt={APP_NAME}
-                className="max-h-full w-auto max-w-full object-contain"
-              />
-            </div>
+          <div className="relative z-10 flex h-[74px] max-w-[210px] items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-[#dcefff]/90 via-[#f2f9ff]/95 to-[#dcefff]/90 px-2.5 py-1 shadow-[0_4px_12px_rgba(15,76,156,0.16)] ring-1 ring-white/85">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/publiclogo-banner.png.png"
+              alt={APP_NAME}
+              className="block h-full w-auto max-w-full object-contain"
+            />
           </div>
         </div>
 
@@ -172,12 +170,12 @@ export default async function HomePage({
           <h1
             style={{
               fontFamily: "var(--font-baloo-chettan), 'Noto Sans Malayalam', sans-serif",
-              WebkitTextStroke: "0.45px #0b3b7d",
+              WebkitTextStroke: "0.4px #0b3b7d",
               paintOrder: "stroke fill",
               color: "#0f4c9c",
               textShadow: "0 1px 0 rgba(255,255,255,0.95), 0 2px 3px rgba(15,76,156,0.22)",
             }}
-            className="text-[16.5px] font-extrabold leading-tight tracking-tight"
+            className="text-[16px] font-extrabold leading-tight tracking-tight"
           >
             അത്യാവശ്യ ഫോൺ നമ്പറുകൾ
           </h1>
@@ -292,6 +290,7 @@ export default async function HomePage({
     </div>
   );
 }
+
 
 
 
