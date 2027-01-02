@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { GoldMeshMicIcon } from "@/components/GoldMeshMicIcon";
 import Link from "next/link";
 
 type SearchListingItem = {
@@ -352,43 +353,42 @@ export function GlobalHomeSearch() {
           </div>
 
           <button
-            type="button"
-            disabled={!canUseVoice}
-            onClick={handleToggleVoiceSearch}
-            aria-disabled={!canUseVoice}
-            aria-label={
-              unavailableReason ||
-              (isListening
-                ? "Stop voice search"
-                : `Voice search in ${voiceLang === "ml-IN" ? "Malayalam" : "English"}`)
-            }
-            title={
-              unavailableReason ||
-              `Speak in ${voiceLang === "ml-IN" ? "Malayalam (Default)" : "English"}`
-            }
-            className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border text-sm transition ${
-              !canUseVoice
-                ? "cursor-not-allowed border-rose-200 bg-rose-50/80 text-slate-400"
-                : isListening
-                  ? "animate-pulse border-rose-500 bg-rose-500 text-white shadow-sm"
-                  : "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-            }`}
-          >
-            {!canUseVoice ? (
-              <span className="inline-flex items-center justify-center leading-none">
-                ️
-                <span
-                  aria-hidden="true"
-                  className="-ml-1.5 -mt-2.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-rose-600 text-[9px] font-black text-white shadow-2xs"
-                >
+              type="button"
+              disabled={!canUseVoice}
+              onClick={handleToggleVoiceSearch}
+              aria-disabled={!canUseVoice}
+              aria-label={
+                unavailableReason ||
+                (isListening
+                  ? "Stop voice search"
+                  : `Voice search in ${voiceLang === "ml-IN" ? "Malayalam" : "English"}`)
+              }
+              title={
+                unavailableReason ||
+                `Speak in ${voiceLang === "ml-IN" ? "Malayalam (Default)" : "English"}`
+              }
+              className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition ${
+                !canUseVoice
+                  ? "cursor-not-allowed border-rose-200 bg-rose-50/80 opacity-65"
+                  : isListening
+                    ? "animate-pulse border-amber-300 bg-slate-950 ring-2 ring-amber-400/80"
+                    : "border-amber-400/85 bg-gradient-to-b from-slate-900 to-slate-950 shadow-xs hover:border-amber-300 active:scale-95"
+              }`}
+            >
+              {!canUseVoice ? (
+                <span className="relative inline-flex items-center justify-center leading-none">
+                  <GoldMeshMicIcon className="h-5 w-5 opacity-60" />
+                  <span
+                    aria-hidden="true"
+                    className="-ml-1.5 -mt-2.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-rose-600 text-[9px] font-black text-white shadow-2xs"
+                  >
+                    !
                   </span>
-              </span>
-            ) : isListening ? (
-              "⏹"
-            ) : (
-              "️"
-            )}
-          </button>
+                </span>
+              ) : (
+                <GoldMeshMicIcon className="h-5 w-5" />
+              )}
+            </button>
         </div>
 
         {query.trim().length > 0 && query.trim().length < 3 ? (
@@ -446,6 +446,7 @@ export function GlobalHomeSearch() {
     </section>
   );
 }
+
 
 
 
