@@ -142,29 +142,42 @@ export default async function HomePage({
     <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden bg-white sm:my-4 sm:min-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:shadow-lg sm:ring-1 sm:ring-slate-200">
       {/* Uniform Header: Centered Bold Rounded Malayalam Title + Thick Green Directory | Right Logo */}
       <header className="relative z-10 overflow-hidden border-b border-sky-200/90 bg-[#d8eeff] sm:rounded-t-2xl">
-        <div className="relative h-[88px] w-full overflow-hidden">
+        {/* Full-width flag backdrop + uncropped centered emblem/text */}
+        <div className="relative h-[96px] w-full overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/publiclogo-banner.png.png"
-            alt={APP_NAME}
-            className="h-full w-full object-cover object-center"
+            alt=""
+            aria-hidden="true"
+            className="h-full w-full scale-[1.08] object-cover object-center opacity-95"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#d8eeff]/40 via-transparent to-[#d8eeff]/40"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#d8eeff]/35 via-transparent to-[#e8f5ff]/55"
           />
+          <div className="relative z-10 flex h-full w-full items-center justify-center px-3 py-1">
+            <div className="flex h-[84px] w-[196px] items-center justify-center overflow-hidden rounded-[22px] bg-gradient-to-b from-[#dcefff]/90 via-[#f2f9ff]/90 to-[#dcefff]/90 px-2 py-1 shadow-[0_6px_14px_rgba(15,76,156,0.16)] ring-1 ring-white/80">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/publiclogo-banner.png.png"
+                alt={APP_NAME}
+                className="max-h-full w-auto max-w-full object-contain"
+              />
+            </div>
+          </div>
         </div>
 
-        <div className="border-t border-sky-200/80 bg-gradient-to-b from-[#e8f5ff] to-[#f4faff] px-2 py-1 text-center">
+        {/* Bold rounded Malayalam title */}
+        <div className="border-t border-sky-200/80 bg-gradient-to-b from-[#e6f4ff] to-[#f4faff] px-2 py-1 text-center">
           <h1
             style={{
               fontFamily: "var(--font-baloo-chettan), 'Noto Sans Malayalam', sans-serif",
-              background: "linear-gradient(180deg, #1d6fd8 0%, #0f4c9c 100%)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              filter: "drop-shadow(0 1px 0 rgba(255,255,255,0.95))",
+              WebkitTextStroke: "0.45px #0b3b7d",
+              paintOrder: "stroke fill",
+              color: "#0f4c9c",
+              textShadow: "0 1px 0 rgba(255,255,255,0.95), 0 2px 3px rgba(15,76,156,0.22)",
             }}
-            className="text-[15px] font-extrabold leading-tight tracking-tight"
+            className="text-[16.5px] font-extrabold leading-tight tracking-tight"
           >
             അത്യാവശ്യ ഫോൺ നമ്പറുകൾ
           </h1>
@@ -279,6 +292,7 @@ export default async function HomePage({
     </div>
   );
 }
+
 
 
 
