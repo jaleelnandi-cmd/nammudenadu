@@ -142,40 +142,48 @@ export default async function HomePage({
     <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden bg-white sm:my-4 sm:min-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:shadow-lg sm:ring-1 sm:ring-slate-200">
       {/* Uniform Header: Centered Bold Rounded Malayalam Title + Thick Green Directory | Right Logo */}
       <header className="relative z-10 overflow-hidden border-b border-sky-200/90 bg-[#d8eeff] sm:rounded-t-2xl">
-        {/* Full-width flag backdrop + unscaled, uncropped centered logo */}
-        <div className="relative flex h-[86px] w-full items-center justify-center overflow-hidden">
+        {/* Layer 1: Full-bleed flag wave stretching edge to edge */}
+        <div className="relative flex h-[112px] w-full flex-col items-center justify-center overflow-hidden py-1.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/publiclogo-banner.png.png"
+            src="/header-flag.png"
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover object-center opacity-90"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
           />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#d8eeff]/30 via-transparent to-[#e8f5ff]/55"
-          />
-          <div className="relative z-10 flex h-[74px] max-w-[210px] items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-[#dcefff]/90 via-[#f2f9ff]/95 to-[#dcefff]/90 px-2.5 py-1 shadow-[0_4px_12px_rgba(15,76,156,0.16)] ring-1 ring-white/85">
+
+          {/* Layer 2: Central circular emblem (perfectly uncropped & scaled) */}
+          <div className="relative z-10 flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[#d8eeff]/60 p-0.5 shadow-[0_4px_10px_rgba(15,76,156,0.22)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/publiclogo-banner.png.png"
+              src="/header-emblem.png"
               alt={APP_NAME}
-              className="block h-full w-auto max-w-full object-contain"
+              className="h-full w-full object-contain"
+            />
+          </div>
+
+          {/* Layer 3: Central "നമ്മുടെ നാട്" wordmark */}
+          <div className="relative z-10 mt-0.5 h-[28px] max-w-[150px]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/header-wordmark.png"
+              alt={`${APP_NAME} · ${APP_NAME_EN}`}
+              className="h-full w-auto object-contain drop-shadow-[0_1.5px_2px_rgba(255,255,255,0.95)]"
             />
           </div>
         </div>
 
-        {/* Bold rounded Malayalam title */}
-        <div className="border-t border-sky-200/80 bg-gradient-to-b from-[#e6f4ff] to-[#f4faff] px-2 py-1 text-center">
+        {/* Separator & Thick Rounded Bold Title */}
+        <div className="border-t border-sky-200/80 bg-gradient-to-b from-[#e6f4ff] to-[#f4faff] px-2 py-1.5 text-center shadow-inner">
           <h1
             style={{
               fontFamily: "var(--font-baloo-chettan), 'Noto Sans Malayalam', sans-serif",
-              WebkitTextStroke: "0.4px #0b3b7d",
+              WebkitTextStroke: "0.5px #0b3b7d",
               paintOrder: "stroke fill",
               color: "#0f4c9c",
-              textShadow: "0 1px 0 rgba(255,255,255,0.95), 0 2px 3px rgba(15,76,156,0.22)",
+              textShadow: "0 1px 0 rgba(255,255,255,0.95), 0 2px 4px rgba(15,76,156,0.25)",
             }}
-            className="text-[16px] font-extrabold leading-tight tracking-tight"
+            className="text-[16.5px] font-extrabold leading-tight tracking-tight"
           >
             അത്യാവശ്യ ഫോൺ നമ്പറുകൾ
           </h1>
@@ -290,6 +298,7 @@ export default async function HomePage({
     </div>
   );
 }
+
 
 
 
