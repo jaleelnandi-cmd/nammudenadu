@@ -262,7 +262,6 @@ export default async function HomePage({
             ))}
           </div>
         </div>
-        </div>
 
         {/* Single-row Add & Quick Links */}
         <div className="mt-2.5 flex items-center justify-between gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1.5 text-[10.5px] font-bold">
