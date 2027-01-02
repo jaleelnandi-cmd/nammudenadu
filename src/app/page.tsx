@@ -141,24 +141,36 @@ export default async function HomePage({
   return (
     <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col overflow-hidden bg-white sm:my-4 sm:min-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:shadow-lg sm:ring-1 sm:ring-slate-200">
       {/* Uniform Header: Centered Bold Rounded Malayalam Title + Thick Green Directory | Right Logo */}
-      <header className="relative z-10 overflow-hidden border-b border-sky-200/90 bg-gradient-to-b from-[#b7dcff] via-[#dcefff] to-[#eef8ff] sm:rounded-t-2xl">
-        <div className="flex flex-col items-center px-3 pt-2 pb-1.5">
-          <div className="relative flex w-full max-w-[330px] items-center justify-center overflow-hidden rounded-[26px] border border-white/85 bg-gradient-to-b from-[#cfe9ff] via-[#e8f5ff] to-white/80 px-3 py-1.5 shadow-[0_6px_16px_rgba(15,76,156,0.16),inset_0_1px_2px_rgba(255,255,255,0.95)] ring-1 ring-sky-300/70">
+      <header className="relative z-10 overflow-hidden border-b border-sky-200/90 bg-gradient-to-b from-[#b7dcff] via-[#e4f3ff] to-[#f4faff] sm:rounded-t-2xl">
+        {/* Full-width tricolor wave backdrop so the emblem never looks boxed */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-3 h-[84px] opacity-85"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(255,153,51,0.22) 0%, rgba(255,153,51,0.22) 33%, rgba(255,255,255,0.75) 33%, rgba(255,255,255,0.75) 66%, rgba(34,197,94,0.22) 66%, rgba(34,197,94,0.22) 100%)",
+          }}
+        />
+
+        <div className="relative z-10 flex flex-col items-center px-2 pt-2 pb-1.5">
+          <div className="relative flex w-full items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-b from-[#cfe9ff]/90 via-[#eef8ff]/95 to-[#cfe9ff]/90 px-2 py-1 shadow-[inset_0_1px_2px_rgba(255,255,255,0.95)] ring-1 ring-sky-300/60">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/publiclogo-banner.png.png"
               alt={APP_NAME}
-              className="block max-h-[82px] w-auto max-w-full object-contain"
+              className="block max-h-[86px] w-full object-contain mix-blend-multiply"
             />
           </div>
 
           <h1
             style={{
               fontFamily: "var(--font-baloo-chettan), 'Noto Sans Malayalam', sans-serif",
-              textShadow:
-                "0 1px 0 rgba(255,255,255,0.95), 0 2px 4px rgba(15,76,156,0.22)",
+              background: "linear-gradient(180deg, #1d6fd8 0%, #0f4c9c 100%)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+              filter: "drop-shadow(0 1px 0 rgba(255,255,255,0.95))",
             }}
-            className="mt-1.5 text-center text-[17px] font-extrabold leading-tight tracking-tight text-[#12489a]"
+            className="mt-1 text-center text-[15.5px] font-extrabold leading-tight tracking-tight"
           >
             അത്യാവശ്യ ഫോൺ നമ്പറുകൾ
           </h1>
@@ -273,6 +285,7 @@ export default async function HomePage({
     </div>
   );
 }
+
 
 
 
